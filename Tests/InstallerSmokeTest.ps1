@@ -105,6 +105,7 @@ function RunIsolated([string]$PowerShell, [string]$Script, [int]$TimeoutSeconds 
     try {
         $p = Start-Process -FilePath $PowerShell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $file) `
             -RedirectStandardOutput $out -RedirectStandardError "$out.err" -NoNewWindow -PassThru
+        $null = $p.Handle   # without it, ExitCode stays empty for Start-Process -PassThru
         if (-not $p.WaitForExit($TimeoutSeconds * 1000)) {
             $p.Kill()
             return @("TIMEOUT after $TimeoutSeconds s")
@@ -205,9 +206,26 @@ public interface ICredentialProvider {
 }
 
 public static class CpTest {
+    [DllImport("ole32.dll")]
+    static extern int CoCreateInstance(ref Guid clsid, IntPtr outer, uint context, ref Guid iid,
+        [MarshalAs(UnmanagedType.Interface)] out object instance);
+
+    // pGina's class factory only hands out ICredentialProvider and
+    // ICredentialProviderFilter (like LogonUI asks for them), not IUnknown.
+    static object Create(string iid, List<string> lines, string name) {
+        Guid clsid = new Guid("d0befefb-3d2c-44da-bbad-3b2d04557246");
+        Guid riid = new Guid(iid);
+        object instance;
+        int hr = CoCreateInstance(ref clsid, IntPtr.Zero, 1 /* CLSCTX_INPROC_SERVER */, ref riid, out instance);
+        lines.Add(name + "=" + hr);
+        return instance;
+    }
+
     public static string[] Run() {
         List<string> lines = new List<string>();
-        object provider = Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("d0befefb-3d2c-44da-bbad-3b2d04557246")));
+        object filter = Create("fa6fa76b-66b7-4b11-95f1-86171118e816", lines, "CreateFilter");
+        if (filter != null) Marshal.ReleaseComObject(filter);
+        object provider = Create("d27c3481-5a1c-45b2-8aaa-c20ebbe8229e", lines, "CreateProvider");
         ICredentialProvider cp = (ICredentialProvider)provider;
         lines.Add("SetUsageScenario=" + cp.SetUsageScenario(1, 0));   // CPUS_LOGON
         uint fields;
@@ -232,6 +250,8 @@ public static class CpTest {
 $result = RunIsolated (Join-Path $env:windir 'System32\WindowsPowerShell\v1.0\powershell.exe') $cpTest
 $result | ForEach-Object { Write-Host "        $_" }
 $get = { param($k) ($result | Where-Object { $_ -like "$k=*" } | Select-Object -First 1) -replace "^$k=", '' }
+CheckEqual '64 bit: create ICredentialProviderFilter' '0' (& $get 'CreateFilter')
+CheckEqual '64 bit: create ICredentialProvider' '0' (& $get 'CreateProvider')
 CheckEqual '64 bit: SetUsageScenario(CPUS_LOGON)' '0' (& $get 'SetUsageScenario')
 CheckEqual '64 bit: GetFieldDescriptorCount' '0' (& $get 'GetFieldDescriptorCount')
 Check '64 bit: logon tile has fields' ([int](& $get 'Fields') -gt 0) "fields: $(& $get 'Fields')"

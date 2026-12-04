@@ -28,7 +28,7 @@ sequenceDiagram
 ## Requirements
 
 * `imagex.exe` (from the Windows ADK / WAIK) reachable for `ImagexEX.exe`, which
-  pGina plus installs into its folder.
+  pGina Plus installs into its folder.
 * A share where every user can write their own folder.
 * Enable pgSMB2 for **gateway** and **notification**, Local Machine for gateway.
 * Set a [shutdown delay](../core/service-options.md#shutdown-delay) (30 to 60

@@ -12,4 +12,4 @@ Logs off sessions after a time limit.
 |---|---|
 | Global time limit (minutes) (`GlobalLimit`) | Sessions are logged off after this time. `0` = never |
 
-Only sessions logged on through pGina plus are limited.
+Only sessions logged on through pGina Plus are limited.

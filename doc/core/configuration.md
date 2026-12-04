@@ -4,7 +4,7 @@
 
 # Configuration
 
-Start **pGina plus Configuration** (`pGina.Configuration.exe` in the installation
+Start **pGina Plus Configuration** (`pGina.Configuration.exe` in the installation
 folder) as an administrator. Changes are written with **Apply** or **Save & Close**.
 Most settings take effect immediately; the service reads them for every logon.
 
@@ -44,10 +44,10 @@ See [Credential provider and GINA](credential-provider.md).
 
 ## GINA Options tab (Windows XP only)
 
-Only shown on Windows XP, which pGina plus no longer supports: chained GINA and the
+Only shown on Windows XP, which pGina Plus no longer supports: chained GINA and the
 *Special Action* button.
 
-## Advanced tab *(new in pGina plus)*
+## Advanced tab *(new in pGina Plus)*
 
 All options are disabled by default.
 
@@ -71,7 +71,7 @@ Global settings in `HKLM\SOFTWARE\pGina3`:
 | `ServicePipeName` | `pGinaPipe` | Named pipe between credential provider and service |
 | `MaxClients` | 25 | Concurrent pipe clients |
 | `TraceMsgTraffic` | False | Log every pipe message (very verbose) |
-| `Motd` | `pGina plus %v` | Message of the day |
+| `Motd` | `pGina Plus %v` | Message of the day |
 | `ShowServiceStatusInLogonUi` | True | |
 | `TileImage` | | |
 | `LogonProgressMessage` | `Logging on %u...` | |

@@ -59,7 +59,7 @@ Environment variables (`%PUBLIC%`, ...) are expanded by Windows.
 
 ## Logoff
 
-Notification scripts run only for accounts created by pGina plus (description
+Notification scripts run only for accounts created by pGina Plus (description
 `pGina created`, see [Local Machine](local-machine.md)). At logoff the plugin waits
 until the session is gone (at most 15 minutes) before it runs the logoff
 scripts. Meanwhile new logons of that user are rejected, and a configured

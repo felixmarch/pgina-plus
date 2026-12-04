@@ -9,7 +9,7 @@ authorization, gateway, change password
 
 Authenticates users against an LDAP server (OpenLDAP, 389 DS, Active Directory,
 ...), decides about authorization with group rules, adds users to local groups,
-and changes LDAP / Active Directory passwords. *New in pGina plus:* an attribute
+and changes LDAP / Active Directory passwords. *New in pGina Plus:* an attribute
 converter, more password methods, AD password change, certificate host name
 verification, and no BouncyCastle dependency.
 

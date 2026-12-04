@@ -2,11 +2,11 @@
 
 ---
 
-# Windows accounts *(new in pGina plus)*
+# Windows accounts *(new in pGina Plus)*
 
-By default **every** logon through the pGina plus tile runs the plugins, just like
+By default **every** logon through the pGina Plus tile runs the plugins, just like
 in pGina 3.x. Two optional settings (configuration tool, **Advanced** tab) let
-existing Windows accounts log on through the pGina plus tile **without** running
+existing Windows accounts log on through the pGina Plus tile **without** running
 the plugins, as with the normal Windows logon. They come from the pGina fork.
 
 ## Domain accounts
@@ -45,7 +45,7 @@ administrators or service accounts that must always be able to log on, even if
 the LDAP server is down.
 
 Accounts created by the [Local Machine](../plugins/local-machine.md) plugin of
-pGina plus are marked `pGina created`. Accounts created by pGina 3.x are **not**
+pGina Plus are marked `pGina created`. Accounts created by pGina 3.x are **not**
 marked; if you enable this option, set their description to `pGina created`
 (for example `net user <name> /comment:"pGina created"`), otherwise they are
 treated as plain Windows accounts.

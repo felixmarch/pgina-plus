@@ -2,14 +2,14 @@
 
 ---
 
-# Service options *(new in pGina plus)*
+# Service options *(new in pGina Plus)*
 
 These options are on the **Advanced** tab of the configuration tool. All are off
 by default.
 
 ## E-mail notification
 
-pGina plus can send an e-mail when a plugin throws an unexpected exception, when
+pGina Plus can send an e-mail when a plugin throws an unexpected exception, when
 the logon processing fails internally, and for some plugin events (for example
 pgSMB2 profile problems, temporary profiles).
 
@@ -25,7 +25,7 @@ The mail contains the message, the last 60 entries of the *System* and
 *Application* event logs and the last lines of the pGina log. Mails are sent in the
 background, so a slow SMTP server never delays a logon. The SMTP server's
 certificate is validated normally. (The fork disabled TLS certificate validation
-for the whole service; pGina plus does not.)
+for the whole service; pGina Plus does not.)
 
 > The pGina log can contain user names. Send notifications only to administrators.
 

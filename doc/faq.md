@@ -4,9 +4,9 @@
 
 # FAQ
 
-### What is the difference between pGina plus, pGina and the pGina fork?
+### What is the difference between pGina Plus, pGina and the pGina fork?
 
-pGina plus 1.0.0 = the original pGina 3.2.4.1 (stability, compatibility, plugin
+pGina Plus 1.0.0 = the original pGina 3.2.4.1 (stability, compatibility, plugin
 API) + the features of the pGina fork 3.9.9.x, ported so that nothing changes until
 you enable it. See [FORK-MERGE.md](../FORK-MERGE.md).
 
@@ -17,7 +17,7 @@ settings stay in `HKLM\SOFTWARE\pGina3`, and the plugin folders are the same.
 
 ### Why does the version show 1.0.0 but the DLLs say 3.2.4.1?
 
-1.0.0 is the product version of pGina plus. 3.2.4.1 is the plugin API (.NET
+1.0.0 is the product version of pGina Plus. 3.2.4.1 is the plugin API (.NET
 assembly) version; keeping it means plugins built for pGina 3.x keep working.
 See [Download](download.md#versions).
 
@@ -28,7 +28,7 @@ See [Download](download.md#versions).
   disable the Microsoft one.
 * Boot into **Safe Mode**: third-party credential providers are not loaded, and
   you can log on as a local administrator.
-* Disable the pGina plus credential provider: in Safe Mode with the configuration
+* Disable the pGina Plus credential provider: in Safe Mode with the configuration
   tool (General tab, *Credential Provider/GINA Status*), or from an administrator
   prompt in the installation folder (`--mode enable` turns it on again):
 
@@ -36,7 +36,7 @@ See [Download](download.md#versions).
   pGina.CredentialProvider.Registration.exe --mode disable
   ```
 
-  or uninstall pGina plus from Safe Mode.
+  or uninstall pGina Plus from Safe Mode.
 * Keep a local administrator account that works without the plugins, for example
   with [*Skip plugins for local accounts*](core/windows-accounts.md#local-accounts-not-created-by-pgina)
   or Local Machine authentication.
@@ -73,7 +73,7 @@ bad password counts in AD. Enable *PreferLocalAuthentication* or let users type
 
 `C:\Program Files\pGina\log\pGina.Service.ServiceHost_log.txt`. See [Tools and logs](core/tools.md).
 
-### Does pGina plus work with Remote Desktop?
+### Does pGina Plus work with Remote Desktop?
 
 Yes, see [Remote Desktop, UAC and "Run as"](core/rdp-uac.md) (NLA needs attention).
 

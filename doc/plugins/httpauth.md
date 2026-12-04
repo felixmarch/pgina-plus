@@ -49,7 +49,7 @@ Resolved in this order:
 3. DNS TXT record `pginaloginserver`,
 4. default `https://pginaloginserver/login`.
 
-*Changed in pGina plus:* in the fork, a DNS answer overrode the configured URL and
+*Changed in pGina Plus:* in the fork, a DNS answer overrode the configured URL and
 was written to the registry. A spoofed DNS answer could therefore redirect all
 logons. Now a configured URL always wins and nothing is stored. Use **HTTPS**.
 

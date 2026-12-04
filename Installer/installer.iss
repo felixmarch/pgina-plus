@@ -1,4 +1,4 @@
-#define MyAppName "pGina plus"
+#define MyAppName "pGina Plus"
 #define MyAppVersion "1.0.0"
 #define MyAppPublisher "pGina Team"
 #define MyAppURL "https://github.com/felixmarch/pgina-plus"

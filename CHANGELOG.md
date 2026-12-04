@@ -1,10 +1,10 @@
-pGina plus 1.0.0 (2026/12/04)
+pGina Plus 1.0.0 (2026/12/04)
 ---------------------------
- First release of pGina plus: pGina 3.2.4.1 plus the features of the pGina
+ First release of pGina Plus: pGina 3.2.4.1 plus the features of the pGina
  fork 3.9.9.x. Drop-in replacement for pGina 3.x: same settings, same plugin
  API (assembly version 3.2.4.1). All new behavior is disabled by default.
  See FORK-MERGE.md and doc/ for details.
- - Renamed to pGina plus, product version 1.0.0, installer
+ - Renamed to pGina Plus, product version 1.0.0, installer
    pGinaPlus-1.0.0-setup.exe. Documentation in doc/ (Markdown).
  - Built with Visual Studio 2026 (C++ toolset v145 instead of VS 2013 v120).
    The native parts need the Visual C++ 2015-2026 runtime, which the installer

@@ -1,14 +1,14 @@
-# pGina plus
+# pGina Plus
 
 **Open source Windows authentication, version 1.0.0**
 
-pGina plus is a pluggable open source Credential Provider replacement for
+pGina Plus is a pluggable open source Credential Provider replacement for
 Windows (Windows 7 and later; Windows 10/11 recommended). Plugins are written in managed code and allow for user
 authentication, authorization, session management and logon-time actions: log on
 to Windows with accounts from LDAP / Active Directory, MySQL, RADIUS, Kerberos, SSH,
 HTTP or mail servers, with local accounts created automatically.
 
-pGina plus combines the original [pGina](https://github.com/pgina/pgina) 3.2.4.1
+pGina Plus combines the original [pGina](https://github.com/pgina/pgina) 3.2.4.1
 with the features of the [pGina fork](https://github.com/MutonUfoAI/pgina), and
 keeps the stability and compatibility of the original: it is a drop-in
 replacement for pGina 3.x (same settings, same plugin API), and all new features
@@ -29,5 +29,5 @@ Release notes: [CHANGELOG](CHANGELOG.md) · Merge details: [FORK-MERGE.md](FORK-
 
 ## License
 
-BSD 3-clause, see [LICENSE](LICENSE). pGina plus is based on the work of the pGina
+BSD 3-clause, see [LICENSE](LICENSE). pGina Plus is based on the work of the pGina
 Team and the contributors of the pGina fork; see [Thanks](doc/thanks.md).

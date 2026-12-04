@@ -28,5 +28,5 @@ are not in a domain.
 The plugin needs its native helper `authdll.dll` (32 bit) / `authdllx64.dll` (64 bit)
 next to `pGina.Plugin.Kerberos.dll`; both are installed with the contributed plugins.
 
-*Fixed in pGina plus:* the strings were passed to the native helper in the wrong
+*Fixed in pGina Plus:* the strings were passed to the native helper in the wrong
 character set, an empty password crashed the pGina service, and SSPI handles leaked.

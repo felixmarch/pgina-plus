@@ -1,4 +1,4 @@
-# Builds pGina plus (core, plugins and the NSIS installer) on a GitHub-hosted
+# Builds pGina Plus (core, plugins and the NSIS installer) on a GitHub-hosted
 # Windows runner, so nobody needs a local Visual Studio to get an installer.
 #
 # * Every push to master, every pull request and manual runs ("Run workflow"):
@@ -49,7 +49,7 @@ jobs:
           if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
             throw "Tag $env:GITHUB_REF_NAME doesn't match the installer version $version (expected tag v$version)"
           }
-          Write-Host "pGina plus $version"
+          Write-Host "pGina Plus $version"
 
       - name: Install NSIS
         shell: pwsh
@@ -111,5 +111,5 @@ jobs:
             gh release upload "$TAG" dist/* --clobber
           else
             gh release create "$TAG" dist/* --draft --verify-tag \
-              --title "pGina plus $VERSION" --notes "See CHANGELOG.md."
+              --title "pGina Plus $VERSION" --notes "See CHANGELOG.md."
           fi

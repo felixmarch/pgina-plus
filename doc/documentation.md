@@ -29,7 +29,7 @@
 
 ## Development
 
-* [Building pGina plus](development/README.md)
+* [Building pGina Plus](development/README.md)
 * [Writing a plugin](development/plugins.md)
 
 ## Other

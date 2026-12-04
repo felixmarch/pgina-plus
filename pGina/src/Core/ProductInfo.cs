@@ -31,7 +31,7 @@ using System.Reflection;
 namespace pGina.Core
 {
     /// <summary>
-    /// Product name and version of pGina plus.
+    /// Product name and version of pGina Plus.
     /// The assembly version stays at the plugin API version of the original pGina
     /// (3.2.4.1); the product version comes from AssemblyInformationalVersion.
     /// </summary>
@@ -42,7 +42,7 @@ namespace pGina.Core
             get
             {
                 AssemblyProductAttribute attr = typeof(ProductInfo).Assembly.GetCustomAttributes(typeof(AssemblyProductAttribute), false).OfType<AssemblyProductAttribute>().FirstOrDefault();
-                return (attr == null) ? "pGina plus" : attr.Product;
+                return (attr == null) ? "pGina Plus" : attr.Product;
             }
         }
 
@@ -64,7 +64,7 @@ namespace pGina.Core
         }
 
         /// <summary>
-        /// e.g. "pGina plus 1.0.0"
+        /// e.g. "pGina Plus 1.0.0"
         /// </summary>
         public static string FullName
         {

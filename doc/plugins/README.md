@@ -4,7 +4,7 @@
 
 # Plugins
 
-Plugins do the actual work of pGina plus. Each plugin is enabled per stage on the
+Plugins do the actual work of pGina Plus. Each plugin is enabled per stage on the
 *Plugin Selection* tab of the [configuration tool](../core/configuration.md), and
 the order is set on the *Plugin Order* tab. Stages: **Ae** authentication,
 **Ao** authorization, **Gw** gateway, **N** notification, **CP** change password.

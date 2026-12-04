@@ -4,9 +4,9 @@
 
 # Credential provider and GINA
 
-## The pGina plus tile
+## The pGina Plus tile
 
-On Windows 7 and later, pGina plus adds a tile to the logon screen with:
+On Windows 7 and later, pGina Plus adds a tile to the logon screen with:
 
 * the tile image (General tab, *Tile Image*),
 * the message of the day (*MOTD*, macros `%v` `%i` `%m` `%n` `%d`),
@@ -22,11 +22,11 @@ network credentials).
 
 | Option | Meaning |
 |---|---|
-| Request pGina tile to be the default | Select the pGina plus tile automatically |
+| Request pGina tile to be the default | Select the pGina Plus tile automatically |
 | Hide username field / Hide password field | For plugins that get the credentials elsewhere (smart card, biometrics, ...). The submit button then moves next to the remaining field or the MOTD |
 | Disable Credential Providers | Filter other credential providers (for example the Microsoft password provider) per scenario: logon, unlock, change password, CredUI |
 
-> **Careful when disabling the Microsoft password provider.** If pGina plus cannot
+> **Careful when disabling the Microsoft password provider.** If pGina Plus cannot
 > log you on, you may lock yourself out. Keep a way back; see
 > [FAQ](../faq.md#i-cant-log-on-any-more).
 
@@ -46,6 +46,6 @@ LDAP *Allow empty passwords*) and by Windows policy.
 ## GINA (Windows XP, no longer supported)
 
 The source still contains the GINA of pGina 3.x, which showed a logon dialog on
-Windows XP and chained to `MSGINA.DLL`. pGina plus is built with the Visual Studio
+Windows XP and chained to `MSGINA.DLL`. pGina Plus is built with the Visual Studio
 2026 toolset, which can't produce Windows XP binaries, so the installer no longer
 installs the GINA and refuses to run on Windows XP and Vista. Use pGina 3.2.4.1 there.

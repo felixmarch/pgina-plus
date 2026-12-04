@@ -4,16 +4,16 @@
 
 # Installation
 
-> **Test first.** pGina plus replaces part of the Windows logon. Try your
+> **Test first.** pGina Plus replaces part of the Windows logon. Try your
 > configuration on a test machine, or on a virtual machine with a snapshot, before
-> you roll it out. Always keep a way to log on without pGina plus; see
+> you roll it out. Always keep a way to log on without pGina Plus; see
 > [FAQ: I can't log on any more](faq.md#i-cant-log-on-any-more).
 
 ## Install
 
 1. Log on as an administrator and run `pGinaPlus-1.0.0-setup.exe`.
 2. Choose the components:
-   * **pGina plus** (required): the service, the configuration tool, and the
+   * **pGina Plus** (required): the service, the configuration tool, and the
      credential provider. (Windows XP/Vista and the GINA are not supported any more.)
    * **Core plugins:** Local Machine, LDAP, MySQL, MySQL Logger, Single User,
      Session Limit, Drive Mapper, Sample.
@@ -25,7 +25,7 @@
 3. At the end, the installer runs `pGina.InstallUtil.exe post-install`. This
    registers the service, registers the credential provider and sets default
    settings.
-4. Start the **pGina plus Configuration** tool (`pGina.Configuration.exe`) and
+4. Start the **pGina Plus Configuration** tool (`pGina.Configuration.exe`) and
    configure the plugins. See [Configuration](core/configuration.md).
 
 Installation folder: `C:\Program Files\pGina` (the same as pGina 3.x).

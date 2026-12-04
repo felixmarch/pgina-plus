@@ -6,7 +6,7 @@
 
 When a user presses **Ctrl+Alt+Del → Change a password** and selects the pGina
 plus tile, the credential provider shows *old password*, *new password* and
-*confirm*. pGina plus then:
+*confirm*. pGina Plus then:
 
 1. checks that the new password and the confirmation are equal (empty fields are
    allowed and compared as empty strings),
@@ -16,7 +16,7 @@ plus tile, the credential provider shows *old password*, *new password* and
 4. reports success if **at least one plugin succeeded**, with that plugin's
    message, or otherwise the message of the last plugin that failed.
 
-pGina plus handles the change completely; Windows does not process it again.
+pGina Plus handles the change completely; Windows does not process it again.
 
 ## Plugins that support it
 

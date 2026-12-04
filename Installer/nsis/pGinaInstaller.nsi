@@ -1,6 +1,6 @@
-# NSIS Installer config file for pGina plus
+# NSIS Installer config file for pGina Plus
 #
-# pGina plus installs into the same folder, with the same service name and
+# pGina Plus installs into the same folder, with the same service name and
 # settings (HKLM\SOFTWARE\pGina3) as the original pGina, so it upgrades an
 # existing pGina 3.x installation in place.
 #
@@ -12,7 +12,7 @@
 !include x64.nsh
 !include MUI2.nsh
 
-!define APPNAME "pGina plus"
+!define APPNAME "pGina Plus"
 !define VERSION "1.0.0"
 !define VERSION4 "1.0.0.0"  ; VIProductVersion needs 4 numbers
 
@@ -51,8 +51,8 @@ OutFile "pGinaPlus-${VERSION}-setup.exe" ; Output file
 
 VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductName" "${APPNAME} Setup"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "CompanyName" "pGina Team"
-VIAddVersionKey /LANG=${LANG_ENGLISH} "FileDescription" "pGina plus installer"
-VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "2014 pGina Team, 2026 pGina plus contributors"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "FileDescription" "pGina Plus installer"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "2014 pGina Team, 2026 pGina Plus contributors"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "FileVersion" ${VERSION}
 VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductVersion" ${VERSION}
 VIProductVersion ${VERSION4}
@@ -92,7 +92,7 @@ FunctionEnd
 #############################################
 
 
-Section "pGina plus" InstallpGina 
+Section "pGina Plus" InstallpGina 
   SectionIn RO ; Make this option read-only
 
   SetOutPath $INSTDIR
@@ -191,7 +191,7 @@ SectionEnd
 #######################################
 # Descriptions
 #######################################
-LangString DESC_InstallpGina ${LANG_ENGLISH} "Install pGina plus (required)."
+LangString DESC_InstallpGina ${LANG_ENGLISH} "Install pGina Plus (required)."
 LangString DESC_InstallCorePlugins ${LANG_ENGLISH} "Install the core plugins."
 LangString DESC_InstallContribPlugins ${LANG_ENGLISH} "Install community contributed plugins (Kerberos, HttpAuth, SSHAuth, MultiEmail, scripting, pgSMB2, ...). They are disabled until enabled in the configuration."
 LangString DESC_InstallVCRedist ${LANG_ENGLISH} "Visual C++ runtime 2015-2026, required by the credential provider. Nothing changes if it is already installed."

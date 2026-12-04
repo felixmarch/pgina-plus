@@ -4,7 +4,7 @@
 
 # Architecture
 
-pGina plus has three parts:
+pGina Plus has three parts:
 
 ```mermaid
 flowchart LR
@@ -21,7 +21,7 @@ flowchart LR
 ## Credential Provider / GINA (native code)
 
 On Windows 7 and later, the **credential provider** is a COM DLL loaded by
-LogonUI. It shows the pGina plus tile (user name, password, message of the day)
+LogonUI. It shows the pGina Plus tile (user name, password, message of the day)
 for logon, unlock, change password and CredUI ("Run as", UAC). When the user
 submits the tile, it sends the credentials to the service through the named pipe
 `\\.\pipe\pGinaPipe` and waits for the result.
@@ -32,7 +32,7 @@ plugin creates a local account, or Single User maps everybody to one account. Th
 credential provider passes them to Windows, which performs the actual logon. So in
 the end, Windows always logs on to a real Windows account (local or domain).
 
-On Windows XP the **GINA** did the same job in pGina 3.x; pGina plus no longer
+On Windows XP the **GINA** did the same job in pGina 3.x; pGina Plus no longer
 supports Windows XP (see [Credential provider](credential-provider.md#gina-windows-xp-no-longer-supported)).
 
 If the service is not running, the tile shows the service status and hides the

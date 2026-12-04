@@ -61,7 +61,7 @@ plugins add groups (LDAP, MySQL), map the user to a shared account
 
 When Windows reports a session event, every plugin enabled for notification is
 called. Events include logon, logoff, lock, unlock, and remote connect and
-disconnect. For a session that was logged on through pGina plus, the plugin also
+disconnect. For a session that was logged on through pGina Plus, the plugin also
 gets the properties of that logon (user information, results of the stages).
 Examples: [MySQL Logger](../plugins/mysql-logger.md),
 [Session Limit](../plugins/session-limit.md), [Drive Mapper](../plugins/drive-mapper.md),
@@ -70,7 +70,7 @@ Examples: [MySQL Logger](../plugins/mysql-logger.md),
 ## User information
 
 All plugins of one logon share a *UserInformation* object: user name, password,
-domain, groups, full name, description and SID. pGina plus also adds e-mail,
+domain, groups, full name, description and SID. pGina Plus also adds e-mail,
 logon script, profile/home settings and script settings. A plugin can read what
 an earlier plugin wrote. For example, the [LDAP attribute converter](../plugins/ldap.md#attribute-converter)
 fills in `Email` or `usri4_profile`, and the Local Machine plugin then applies them

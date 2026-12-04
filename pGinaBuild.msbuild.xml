@@ -1,6 +1,6 @@
 <Project DefaultTargets="BuildAll" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <!--
-    pGina plus build script, for the MSBuild of Visual Studio 2026 (toolset v145):
+    pGina Plus build script, for the MSBuild of Visual Studio 2026 (toolset v145):
 
       msbuild pGinaBuild.msbuild.xml                  core + plugins
       msbuild pGinaBuild.msbuild.xml /t:Installer     core + plugins + NSIS installer

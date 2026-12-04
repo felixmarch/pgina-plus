@@ -17,7 +17,7 @@ Open an issue: <https://github.com/felixmarch/pgina-plus/issues>
 
 Please include:
 
-* the pGina plus version (configuration tool, bottom left) and Windows version,
+* the pGina Plus version (configuration tool, bottom left) and Windows version,
 * which plugins are enabled for which stage, and their order,
 * the relevant part of the log, **with passwords and other secrets removed**,
 * what you expected and what happened.

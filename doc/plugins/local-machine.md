@@ -8,7 +8,7 @@ GUID `12FA152D-A2E3-4C8D-9535-5DCD49DFCB6D` · Stages: authentication,
 authorization, gateway, notification *(new)*, change password · Enabled by default
 for authentication and gateway.
 
-Manages the local Windows accounts of pGina plus users and authenticates against
+Manages the local Windows accounts of pGina Plus users and authenticates against
 the local account database (SAM).
 
 ## Authentication
@@ -53,7 +53,7 @@ Options:
   logon** (`RemoveProfiles`). Temporary accounts are deleted, including the profile
   and *(new)* leftover `ProfileList` registry keys.
 * **Scramble password after logout** (`ScramblePasswords`): set a random password
-  after logout, so the cached local password can't be used without pGina plus.
+  after logout, so the cached local password can't be used without pGina Plus.
   * **Only scramble when LocalMachine authentication fails or does not execute**
     (`ScramblePasswordsWhenLMAuthFails`).
   * **Never scramble the passwords for these accounts** (`ScramblePasswordsExceptions`).
@@ -64,7 +64,7 @@ Cleanup (scramble/remove) runs in the background every `BackgroundTimerSeconds`
 ## Notification *(new, optional)*
 
 Only active if you enable Local Machine for the **Notification** stage. At logon of
-an account created by pGina plus (not by pgSMB2), it:
+an account created by pGina Plus (not by pgSMB2), it:
 
 * runs the user's **logon script** (`LoginScript`, for example from the LDAP
   attribute converter) in the user's session,

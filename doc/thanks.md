@@ -4,7 +4,7 @@
 
 # Thanks
 
-pGina plus stands on the work of many people.
+pGina Plus stands on the work of many people.
 
 **pGina (original):** the pGina Team, especially Nate Yocom, David Wolff and Oooska
 (Evan Horne), and all contributors to <https://github.com/pgina/pgina>, including:
@@ -15,7 +15,7 @@ pGina plus stands on the work of many people.
 * Lothar Behrens, filipvh, viking: fixes and LDAP features
 
 **pGina fork:** MutonUfoAI and the contributors to <https://github.com/MutonUfoAI/pgina>,
-whose features are merged into pGina plus:
+whose features are merged into pGina Plus:
 
 * Seth Walsh: Kerberos plugin
 * Manuel Pérez Ayala: MultiEmail plugin

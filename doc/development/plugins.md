@@ -4,7 +4,7 @@
 
 # Writing a plugin
 
-A plugin is a .NET Framework 4.0 class library. pGina plus loads every DLL in the
+A plugin is a .NET Framework 4.0 class library. pGina Plus loads every DLL in the
 plugin folders and creates every public class that implements `IPluginBase`.
 
 ## Project setup

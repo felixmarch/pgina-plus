@@ -2,7 +2,7 @@
 
 ---
 
-# Development: building pGina plus
+# Development: building pGina Plus
 
 * Source: <https://github.com/felixmarch/pgina-plus>
 * Writing your own plugin: [Writing a plugin](plugins.md)
@@ -12,7 +12,7 @@
 * **Visual Studio 2026** (Community is fine) with the workloads *Desktop development
   with C++* (MSVC toolset **v145**, Windows 10/11 SDK) and *.NET desktop development*.
   pGina 3.x used Visual Studio 2013 (v120); the C++ projects were retargeted for
-  pGina plus 1.0.0.
+  pGina Plus 1.0.0.
 * The .NET Framework 4.0 reference assemblies are optional. Visual Studio 2026 no
   longer installs them; then the build script compiles against the installed .NET
   Framework 4.x automatically. The assemblies still target .NET 4.0.
@@ -105,7 +105,7 @@ The installers built by GitHub are not code-signed (neither are local builds).
 
 ## Compatibility rules
 
-pGina plus is a drop-in replacement for pGina 3.x. Please keep it that way:
+pGina Plus is a drop-in replacement for pGina 3.x. Please keep it that way:
 
 * Only **add** to the public API of Abstractions, Shared and Core; never remove or
   change a signature.
@@ -121,4 +121,4 @@ pGina plus is a drop-in replacement for pGina 3.x. Please keep it that way:
   `pGina` service first.
 * The *Simulation* tab of the configuration tool runs the plugins without logging off.
 * Credential provider: test in a virtual machine and attach a debugger to `LogonUI.exe`;
-  keep a snapshot and a way to log on without pGina plus.
+  keep a snapshot and a way to log on without pGina Plus.

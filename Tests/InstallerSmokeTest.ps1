@@ -223,7 +223,7 @@ public static class CpTest {
 
     public static string[] Run() {
         List<string> lines = new List<string>();
-        object filter = Create("fa6fa76b-66b7-4b11-95f1-86171118e816", lines, "CreateFilter");
+        object filter = Create("a5da53f9-d475-4080-a120-910c4a739880", lines, "CreateFilter");
         if (filter != null) Marshal.ReleaseComObject(filter);
         object provider = Create("d27c3481-5a1c-45b2-8aaa-c20ebbe8229e", lines, "CreateProvider");
         ICredentialProvider cp = (ICredentialProvider)provider;

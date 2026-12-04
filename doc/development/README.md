@@ -89,7 +89,7 @@ Making a release (maintainers):
 
 1. Change the product version everywhere (see [Versions](#versions)) and add the
    changes to `CHANGELOG.md`.
-2. Commit, then tag and push: `git tag v1.0.1` and `git push origin master v1.0.1`.
+2. Commit, then tag and push: `git tag v1.0.2` and `git push origin master v1.0.2`.
    The build fails if the tag doesn't match `VERSION` in `pGinaInstaller.nsi`.
 3. When the workflow has finished, review the draft release on GitHub, write
    the release notes and publish it.
@@ -100,7 +100,7 @@ The installers built by GitHub are not code-signed (neither are local builds).
 
 * **Product version** (`AssemblyInformationalVersion`, `AssemblyFileVersion`,
   `Installer/nsis/pGinaInstaller.nsi` `VERSION`, and the VERSIONINFO of
-  `CredentialProvider.rc` and `Gina.rc`): 1.0.1. Change all of them for a release.
+  `CredentialProvider.rc` and `Gina.rc`): 1.0.2. Change all of them for a release.
 * **Assembly version** (`AssemblyVersion` in `pGina/src/Core/Properties/SharedAssemblyInfo.cs`):
   the plugin API version, 3.2.4.1. Change it only if the plugin API changes
   incompatibly.

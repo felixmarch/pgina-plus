@@ -1,5 +1,5 @@
 #define MyAppName "pGina Plus"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.2"
 #define MyAppPublisher "pGina Team"
 #define MyAppURL "https://github.com/felixmarch/pgina-plus"
 #define MyAppExeName "pGina.Configuration.exe"

@@ -4,13 +4,13 @@
 
 # Download
 
-## Current release: pGina Plus 1.0.1
+## Current release: pGina Plus 1.0.2
 
 * Releases and installers: <https://github.com/felixmarch/pgina-plus/releases>
-* Source code of 1.0.1: tag [`v1.0.1`](https://github.com/felixmarch/pgina-plus/tree/v1.0.1)
+* Source code of 1.0.2: tag [`v1.0.2`](https://github.com/felixmarch/pgina-plus/tree/v1.0.2)
 * What changed: [CHANGELOG](../CHANGELOG.md), [FORK-MERGE.md](../FORK-MERGE.md)
 
-The installer is called `pGinaPlus-1.0.1-setup.exe`. If a release has no installer
+The installer is called `pGinaPlus-1.0.2-setup.exe`. If a release has no installer
 attached, build it from source as described in [Development](development/README.md),
 or let GitHub build it for you (see [Building on GitHub](development/README.md#building-on-github)).
 Installers of the latest development version are available as artifacts of the
@@ -31,13 +31,14 @@ Installers of the latest development version are available as artifacts of the
 
 | Version | Notes |
 |---|---|
+| pGina Plus 1.0.2 | Silent install (`/S`) fixed; regression tests and installer smoke test in the build. Plugin API 3.2.4.1. |
 | pGina Plus 1.0.1 | Product name spelled "pGina Plus", installer built by GitHub Actions. Plugin API 3.2.4.1. |
 | pGina Plus 1.0.0 | First release: pGina 3.2.4.1 plus the features of the pGina fork 3.9.9.12. Plugin API 3.2.4.1. |
 | pGina 3.2.4.1 | Last release of the original pGina, <https://github.com/pgina/pgina> |
 | pGina fork 3.9.9.x | <https://github.com/MutonUfoAI/pgina> |
 
 pGina Plus reports its product version (for example in the configuration
-tool and in the `%v` macro of the logon message) as **1.0.1**. The .NET assembly
+tool and in the `%v` macro of the logon message) as **1.0.2**. The .NET assembly
 version is kept at **3.2.4.1**, because that is the plugin API version: plugins
 built for pGina 3.x bind to it unchanged.
 

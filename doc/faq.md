@@ -15,9 +15,9 @@ you enable it. See [FORK-MERGE.md](../FORK-MERGE.md).
 Yes. The plugin API is unchanged (assembly version 3.2.4.1, nothing removed), the
 settings stay in `HKLM\SOFTWARE\pGina3`, and the plugin folders are the same.
 
-### Why does the version show 1.0.1 but the DLLs say 3.2.4.1?
+### Why does the version show 1.0.2 but the DLLs say 3.2.4.1?
 
-1.0.1 is the product version of pGina Plus. 3.2.4.1 is the plugin API (.NET
+1.0.2 is the product version of pGina Plus. 3.2.4.1 is the plugin API (.NET
 assembly) version; keeping it means plugins built for pGina 3.x keep working.
 See [Download](download.md#versions).
 

@@ -13,8 +13,8 @@
 !include MUI2.nsh
 
 !define APPNAME "pGina Plus"
-!define VERSION "1.0.1"
-!define VERSION4 "1.0.1.0"  ; VIProductVersion needs 4 numbers
+!define VERSION "1.0.2"
+!define VERSION4 "1.0.2.0"  ; VIProductVersion needs 4 numbers
 
 RequestExecutionLevel admin  ; Require admin rights
 

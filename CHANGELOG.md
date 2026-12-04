@@ -1,4 +1,4 @@
-Unreleased
+pGina Plus 1.0.2 (2026/12/05)
 ---------------------------
  - Regression tests run by the GitHub workflow after every build: plugin API
    compatibility (Tests/api-baseline.txt), plugin loading, LDAP hash methods and

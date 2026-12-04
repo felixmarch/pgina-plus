@@ -21,5 +21,5 @@ using System.Runtime.InteropServices;
 // pGina 3.2.4.1, so plugins built for pGina 3.x keep working unchanged.
 [assembly: AssemblyVersion("3.2.4.1")]
 // Product version of pGina Plus
-[assembly: AssemblyFileVersion("1.0.1.0")]
-[assembly: AssemblyInformationalVersion("1.0.1")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyInformationalVersion("1.0.2")]

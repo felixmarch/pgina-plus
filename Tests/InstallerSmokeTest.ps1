@@ -21,7 +21,7 @@
   Windows PowerShell 5.1 (powershell.exe), run as administrator.
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File Tests\InstallerSmokeTest.ps1 -Installer Installer\nsis\pGinaPlus-1.0.1-setup.exe
+  powershell -ExecutionPolicy Bypass -File Tests\InstallerSmokeTest.ps1 -Installer Installer\nsis\pGinaPlus-1.0.2-setup.exe
 #>
 param(
     [string]$Installer,

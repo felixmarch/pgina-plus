@@ -11,7 +11,11 @@
 * What changed: [CHANGELOG](../CHANGELOG.md), [FORK-MERGE.md](../FORK-MERGE.md)
 
 The installer is called `pGinaPlus-1.0.0-setup.exe`. If a release has no installer
-attached, build it from source as described in [Development](development/README.md).
+attached, build it from source as described in [Development](development/README.md),
+or let GitHub build it for you (see [Building on GitHub](development/README.md#building-on-github)).
+Installers of the latest development version are available as artifacts of the
+[Build workflow runs](https://github.com/felixmarch/pgina/actions/workflows/build.yml)
+(you must be signed in to GitHub to download them).
 
 ## Requirements
 

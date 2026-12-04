@@ -61,6 +61,39 @@ The installed native DLLs need the Visual C++ 2015-2026 runtime (the installer
 installs it). Windows XP/Vista can't be targeted with the v145 toolset; the
 installer refuses to run there.
 
+## Building on GitHub
+
+You don't need Visual Studio on your own computer: the workflow
+[`.github/workflows/build.yml`](../../.github/workflows/build.yml) runs the same
+build (`msbuild pGinaBuild.msbuild.xml /t:Installer`) on a GitHub-hosted
+Windows Server 2025 runner with Visual Studio 2026. It downloads NSIS
+(checked against its published SHA-1) and takes the Visual C++ runtime
+installers from the runner's Visual Studio.
+
+| Event | Result |
+|---|---|
+| Push to `master`, pull request | Installer as a workflow artifact |
+| *Run workflow* button (Actions tab → *Build*) | Installer as a workflow artifact, for any branch |
+| Push of a tag `v<version>` | Also attached to the GitHub release of the tag; if there is none yet, a **draft** release is created |
+
+To get an installer from your own fork: fork the repository, enable Actions in
+the fork (*Actions* tab), push your branch or click *Run workflow*, then download
+the artifact `pGinaPlus-<version>-setup` from the run's summary page (it contains
+the installer and its SHA-256). Artifacts are kept for 90 days by default.
+Opening a pull request builds it as well, so reviewers can download and test the
+installer of the pull request.
+
+Making a release (maintainers):
+
+1. Change the product version everywhere (see [Versions](#versions)) and add the
+   changes to `CHANGELOG.md`.
+2. Commit, then tag and push: `git tag v1.0.1` and `git push origin master v1.0.1`.
+   The build fails if the tag doesn't match `VERSION` in `pGinaInstaller.nsi`.
+3. When the workflow has finished, review the draft release on GitHub, write
+   the release notes and publish it.
+
+The installers built by GitHub are not code-signed (neither are local builds).
+
 ## Versions
 
 * **Product version** (`AssemblyInformationalVersion`, `AssemblyFileVersion`,

@@ -1,0 +1,115 @@
+# Builds pGina plus (core, plugins and the NSIS installer) on a GitHub-hosted
+# Windows runner, so nobody needs a local Visual Studio to get an installer.
+#
+# * Every push to master, every pull request and manual runs ("Run workflow"):
+#   the installer is uploaded as a workflow artifact (Actions tab -> run -> Artifacts).
+# * Pushing a tag v<version> (e.g. v1.0.1): additionally attaches the installer to the
+#   GitHub release of that tag. If the release doesn't exist yet, a draft release is
+#   created, to be reviewed and published by a maintainer.
+#
+# See doc/development/README.md ("Building on GitHub").
+name: Build
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build installer
+    # Windows Server 2025 with Visual Studio 2026 (MSVC toolset v145, as used by the projects)
+    runs-on: windows-2025
+    env:
+      NSIS_VERSION: '3.13'
+      # SHA-1 published by SourceForge for nsis-3.13.zip
+      NSIS_SHA1: db14f8af2ea346b786c6ae19343f61aaf5e09b8e
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the product version
+        id: version
+        shell: pwsh
+        run: |
+          $m = Select-String -Path Installer\nsis\pGinaInstaller.nsi -Pattern '^!define VERSION "([^"]+)"'
+          if (-not $m) { throw 'VERSION not found in pGinaInstaller.nsi' }
+          $version = $m.Matches[0].Groups[1].Value
+          "version=$version" >> $env:GITHUB_OUTPUT
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME doesn't match the installer version $version (expected tag v$version)"
+          }
+          Write-Host "pGina plus $version"
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'nsis.zip'
+          curl.exe -fsSL --retry 5 -o $zip "https://downloads.sourceforge.net/project/nsis/NSIS%203/$env:NSIS_VERSION/nsis-$env:NSIS_VERSION.zip"
+          $hash = (Get-FileHash $zip -Algorithm SHA1).Hash
+          if ($hash -ne $env:NSIS_SHA1) { throw "nsis.zip: unexpected SHA-1 $hash" }
+          Expand-Archive $zip -DestinationPath $env:RUNNER_TEMP
+          "MAKENSIS=$env:RUNNER_TEMP\nsis-$env:NSIS_VERSION\makensis.exe" >> $env:GITHUB_ENV
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
+          if (-not $msbuild) { throw 'MSBuild not found' }
+          & $msbuild -version
+          & $msbuild pGinaBuild.msbuild.xml -t:Installer -nologo -v:minimal "-p:MakeNsis=$env:MAKENSIS"
+          if ($LASTEXITCODE -ne 0) { throw "MSBuild failed ($LASTEXITCODE)" }
+
+      - name: Checksum
+        shell: pwsh
+        run: |
+          $setup = Get-Item Installer\nsis\pGinaPlus-*-setup.exe
+          $sha = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          "$sha *$($setup.Name)" | Set-Content -Encoding ascii "$($setup.FullName).sha256"
+          "### $($setup.Name)`n`nSHA-256 ``$sha``, $($setup.Length) bytes (not code-signed)" >> $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pGinaPlus-${{ steps.version.outputs.version }}-setup
+          path: |
+            Installer/nsis/pGinaPlus-*-setup.exe
+            Installer/nsis/pGinaPlus-*-setup.exe.sha256
+          if-no-files-found: error
+
+  release:
+    name: Attach to release
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: pGinaPlus-${{ needs.build.outputs.version }}-setup
+          path: dist
+
+      - name: Upload to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --draft --verify-tag \
+              --title "pGina plus $VERSION" --notes "See CHANGELOG.md."
+          fi

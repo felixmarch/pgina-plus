@@ -71,6 +71,11 @@ $Password = 'Aa1!' + (-join ($bytes | ForEach-Object { $chars[$_ % $chars.Length
 if (Get-LocalUser -Name $User -ErrorAction SilentlyContinue) { Remove-LocalUser -Name $User }
 New-LocalUser -Name $User -Password (ConvertTo-SecureString $Password -AsPlainText -Force) -PasswordNeverExpires -Description 'pGina SSHAuth test' | Out-Null
 Write-Host "        local user $User created"
+# The sshd_config of Windows Server 2025 has "AllowGroups administrators "openssh users""
+if (Get-LocalGroup -Name 'OpenSSH Users' -ErrorAction SilentlyContinue) {
+    Add-LocalGroupMember -Group 'OpenSSH Users' -Member $User
+    Write-Host "        $User added to the group OpenSSH Users"
+}
 
 # ---------------------------------------------------------------------------
 # The calls run in separate 64 and 32 bit Windows PowerShell processes; the

@@ -112,8 +112,10 @@ namespace pGina.Configuration
                 MessageBox.Show(string.Format("Unable to load full plugin list: {0}", e.Message), "Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
 
+            InitAdvancedTab();
             InitSimulationTab();
-            LoadGeneralSettings();            
+            LoadGeneralSettings();
+            LoadAdvancedSettings();            
         }
 
         private void VerifyRegistryAccess()
@@ -891,6 +893,9 @@ namespace pGina.Configuration
 
             // Save logon progress setting
             Settings.Get.LogonProgressMessage = tbLogonProgressMessage.Text;
+
+            // Settings of the features ported from the pGina fork
+            this.SaveAdvancedSettings();
 
             if (Abstractions.Windows.OsInfo.IsVistaOrLater())
                 this.SaveCpSettings();

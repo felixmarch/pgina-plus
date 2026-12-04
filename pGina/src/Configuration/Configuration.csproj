@@ -101,6 +101,9 @@
     <Compile Include="ConfigurationUI.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="ConfigurationUI.Advanced.cs">
+      <DependentUpon>ConfigurationUI.cs</DependentUpon>
+    </Compile>
     <Compile Include="ConfigurationUI.Designer.cs">
       <DependentUpon>ConfigurationUI.cs</DependentUpon>
     </Compile>

@@ -14,6 +14,15 @@ keeps the stability and compatibility of the original: it is a drop-in
 replacement for pGina 3.x (same settings, same plugin API), and all new features
 are opt-in.
 
+## Download
+
+**[Download the latest release](https://github.com/felixmarch/pgina-plus/releases/latest)**
+(installer `pGinaPlus-<version>-setup.exe` with its SHA-256 checksum). Older
+versions: [all releases](https://github.com/felixmarch/pgina-plus/releases).
+
+[![Build](https://github.com/felixmarch/pgina-plus/actions/workflows/build.yml/badge.svg)](https://github.com/felixmarch/pgina-plus/actions/workflows/build.yml)
+The installers are built by GitHub Actions; see [Building on GitHub](doc/development/README.md#building-on-github).
+
 ## Documentation
 
 **[Read the documentation](doc/README.md)**, browsable right here on GitHub:

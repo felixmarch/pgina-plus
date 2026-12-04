@@ -43,9 +43,9 @@ The credential provider now passes an empty password to Windows instead of faili
 Whether an empty password is accepted is still decided by the plugins (for example,
 LDAP *Allow empty passwords*) and by Windows policy.
 
-## GINA (Windows XP)
+## GINA (Windows XP, no longer supported)
 
-The GINA shows a pGina plus logon dialog and chains to the original GINA
-(`MSGINA.DLL`) for everything else. Options are on the *GINA Options* tab. The
-newer credential provider features (last user name, CredUI) are not available
-with the GINA.
+The source still contains the GINA of pGina 3.x, which showed a logon dialog on
+Windows XP and chained to `MSGINA.DLL`. pGina plus is built with the Visual Studio
+2026 toolset, which can't produce Windows XP binaries, so the installer no longer
+installs the GINA and refuses to run on Windows XP and Vista. Use pGina 3.2.4.1 there.

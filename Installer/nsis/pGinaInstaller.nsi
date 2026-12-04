@@ -59,6 +59,15 @@ VIProductVersion ${VERSION4}
 ########################
 # Functions            #
 ########################
+Function .onInit
+  # The native parts are built with the Visual Studio 2026 toolset (v145), which
+  # can't target Windows XP / Vista, so only the credential provider is installed.
+  ${IfNot} ${AtLeastWin7}
+    MessageBox MB_OK|MB_ICONSTOP "${APPNAME} requires Windows 7 or later (Windows 10 or later recommended)."
+    Abort
+  ${EndIf}
+FunctionEnd
+
 Function GuiInit
   # Determine the installation directory.  If were 64 bit, use
   # PROGRAMFILES64, otherwise, use PROGRAMFILES. 
@@ -88,17 +97,11 @@ Section "pGina plus" InstallpGina
   File "..\..\pGina\src\bin\log4net.xml"
   File "..\..\pGina\src\bin\*.config"
 
-  ${If} ${AtLeastWin7}
-    SetOutPath $INSTDIR\Win32
-    File "..\..\pGina\src\bin\Win32\pGinaCredentialProvider.dll"
-    SetOutPath $INSTDIR\x64
-    File "..\..\pGina\src\bin\x64\pGinaCredentialProvider.dll"
-  ${Else}
-    SetOutPath $INSTDIR\Win32
-    File "..\..\pGina\src\bin\Win32\pGinaGINA.dll"
-    SetOutPath $INSTDIR\x64
-    File "..\..\pGina\src\bin\x64\pGinaGINA.dll"
-  ${EndIf}
+  # Credential provider (Windows 7 and later, .onInit refuses older systems)
+  SetOutPath $INSTDIR\Win32
+  File "..\..\pGina\src\bin\Win32\pGinaCredentialProvider.dll"
+  SetOutPath $INSTDIR\x64
+  File "..\..\pGina\src\bin\x64\pGinaCredentialProvider.dll"
 
    WriteUninstaller "$INSTDIR\pGina-Uninstall.exe"
 SectionEnd
@@ -115,16 +118,19 @@ Section "Contributed plugins" InstallContribPlugins
   File /nonfatal "..\..\Plugins\Contrib\bin\*.exe"
 SectionEnd
 
-Section /o "Visual C++ redistributable package" InstallVCRedist
-  SetOutPath $INSTDIR 
+Section "Visual C++ runtime (2015-2026)" InstallVCRedist
+  # Required by the credential provider and the native plugin helpers.
+  # Copy vc_redist.x86.exe and vc_redist.x64.exe from the Visual Studio folder
+  # VC\Redist\MSVC\v145 into this folder before building the installer.
+  # 64 bit Windows needs both: 32 bit programs (CredUI) load the 32 bit
+  # credential provider. Nothing changes if the runtime is already installed.
+  InitPluginsDir
+  SetOutPath $PLUGINSDIR
+  File "vc_redist.x86.exe"
+  ExecWait '"$PLUGINSDIR\vc_redist.x86.exe" /install /quiet /norestart'
   ${If} ${RunningX64}
-     File "vcredist_x64.exe"
-     ExecWait "$INSTDIR\vcredist_x64.exe"
-     Delete $INSTDIR\vcredist_x64.exe
-  ${Else}
-     File "vcredist_x86.exe"
-     ExecWait "$INSTDIR\vcredist_x86.exe"
-     Delete $INSTDIR\vcredist_x86.exe
+    File "vc_redist.x64.exe"
+    ExecWait '"$PLUGINSDIR\vc_redist.x64.exe" /install /quiet /norestart'
   ${EndIf}
 SectionEnd
 
@@ -184,7 +190,7 @@ SectionEnd
 LangString DESC_InstallpGina ${LANG_ENGLISH} "Install pGina plus (required)."
 LangString DESC_InstallCorePlugins ${LANG_ENGLISH} "Install the core plugins."
 LangString DESC_InstallContribPlugins ${LANG_ENGLISH} "Install community contributed plugins (Kerberos, HttpAuth, SSHAuth, MultiEmail, scripting, pgSMB2, ...). They are disabled until enabled in the configuration."
-LangString DESC_InstallVCRedist ${LANG_ENGLISH} "Visual C++ redistributable package is required. However, it may already be installed on your system."
+LangString DESC_InstallVCRedist ${LANG_ENGLISH} "Visual C++ runtime 2015-2026, required by the credential provider. Nothing changes if it is already installed."
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
   !insertmacro MUI_DESCRIPTION_TEXT ${InstallpGina} $(DESC_InstallpGina)

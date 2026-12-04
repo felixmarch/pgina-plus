@@ -32,7 +32,8 @@ plugin creates a local account, or Single User maps everybody to one account. Th
 credential provider passes them to Windows, which performs the actual logon. So in
 the end, Windows always logs on to a real Windows account (local or domain).
 
-On Windows XP the **GINA** does the same job.
+On Windows XP the **GINA** did the same job in pGina 3.x; pGina plus no longer
+supports Windows XP (see [Credential provider](credential-provider.md#gina-windows-xp-no-longer-supported)).
 
 If the service is not running, the tile shows the service status and hides the
 user name and password fields.

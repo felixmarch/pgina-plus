@@ -42,10 +42,10 @@ plugins inside the configuration tool. **Show Log** shows the log of the run.
 
 See [Credential provider and GINA](credential-provider.md).
 
-## GINA Options tab (Windows XP)
+## GINA Options tab (Windows XP only)
 
-Chained GINA (normally `MSGINA.DLL`) and the optional *Special Action* button
-(shutdown, restart, sleep, hibernate).
+Only shown on Windows XP, which pGina plus no longer supports: chained GINA and the
+*Special Action* button.
 
 ## Advanced tab *(new in pGina plus)*
 

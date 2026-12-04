@@ -14,12 +14,14 @@
 1. Log on as an administrator and run `pGinaPlus-1.0.0-setup.exe`.
 2. Choose the components:
    * **pGina plus** (required): the service, the configuration tool, and the
-     credential provider (Windows 7 and later) or the GINA (Windows XP).
+     credential provider. (Windows XP/Vista and the GINA are not supported any more.)
    * **Core plugins:** Local Machine, LDAP, MySQL, MySQL Logger, Single User,
      Session Limit, Drive Mapper, Sample.
    * **Contributed plugins:** Kerberos, HttpAuth, SSHAuth, MultiEmail, Email,
      RADIUS, Username Modification, Single User Switcher, scripting, pgSMB2.
-   * **Visual C++ redistributable:** select it if it is not installed yet.
+   * **Visual C++ runtime (2015-2026):** selected by default and installed silently
+     (x86, and x64 on 64-bit Windows). It is required by the credential provider; if
+     a newer version is already installed, nothing changes.
 3. At the end, the installer runs `pGina.InstallUtil.exe post-install`. This
    registers the service, registers the credential provider and sets default
    settings.
@@ -34,7 +36,7 @@ Installation folder: `C:\Program Files\pGina` (the same as pGina 3.x).
 | `pGina.Configuration.exe` | Configuration tool |
 | `encryptsetting.exe` | Store encrypted settings, see [Tools](core/tools.md) |
 | `ImagexEX.exe` | Helper of the pgSMB2 plugin |
-| `Win32\`, `x64\` | Credential provider / GINA DLLs |
+| `Win32\`, `x64\` | Credential provider DLLs (32 bit for CredUI in 32-bit programs, 64 bit for LogonUI) |
 | `Plugins\Core\`, `Plugins\Contrib\` | Plugins (plus native helper DLLs and `proquota.exe`) |
 | `log\` | Log files |
 

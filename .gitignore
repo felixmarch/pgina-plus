@@ -19,3 +19,12 @@ Installer/Output
 
 # Installer pre-processor
 Installer/PreprocessedpGina0.iss
+
+# Build inputs of the installer (copied from Visual Studio, see doc/development)
+Installer/nsis/vc_redist.*.exe
+Installer/nsis/*-setup.exe
+# local plugin output
+Plugins/Contrib/GetLogonScriptFromLDAP/output/
+# native build intermediates
+Plugins/Contrib/Kerberos/authdll/Release/
+Plugins/Contrib/SSHAuth/SSHAuthNative/Release/

@@ -17,10 +17,11 @@ attached, build it from source as described in [Development](development/README.
 
 | | |
 |---|---|
-| Windows 7, 8, 8.1, 10, 11, Server 2008 R2 and later (32 and 64 bit) | Credential Provider |
-| Windows XP / Server 2003 | GINA (legacy) |
-| .NET Framework 4.0 or later | The installer checks for it and installs it if needed |
-| Visual C++ 2013 redistributable | Optional installer component, needed by the native parts |
+| Windows 10, 11, Server 2016 and later (32 and 64 bit) | Recommended |
+| Windows 7 SP1, 8.1, Server 2008 R2 / 2012 R2 | Should work, not tested with the Visual Studio 2026 build |
+| Windows XP / Vista | **Not supported** any more (the VS 2026 toolset can't build for them); use pGina 3.2.4.1 |
+| .NET Framework 4.0 or later (4.8 recommended) | The installer checks for it and installs it if needed |
+| Visual C++ runtime 2015-2026 (x86 and x64) | Installed by the installer (selected by default); required by the credential provider |
 
 ## Versions
 

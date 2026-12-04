@@ -1,6 +1,22 @@
 <Project DefaultTargets="BuildAll" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    pGina plus build script, for the MSBuild of Visual Studio 2026 (toolset v145):
+
+      msbuild pGinaBuild.msbuild.xml                  core + plugins
+      msbuild pGinaBuild.msbuild.xml /t:Installer     core + plugins + NSIS installer
+
+    See doc/development/README.md.
+  -->
   <PropertyGroup>
     <Configuration>Release</Configuration>
+    <!-- Current Visual Studio versions no longer install the .NET Framework 4.0
+         reference assemblies. If they are missing, compile against the installed
+         .NET Framework 4.x instead (the assemblies still target .NET 4.0). -->
+    <NetFx40RefPath>$(MSBuildProgramFiles32)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.0</NetFx40RefPath>
+    <NetFxOverride Condition="!Exists('$(NetFx40RefPath)\mscorlib.dll')">FrameworkPathOverride=$(WINDIR)\Microsoft.NET\Framework\v4.0.30319</NetFxOverride>
+    <!-- NSIS compiler, override with /p:MakeNsis=... -->
+    <MakeNsis Condition="'$(MakeNsis)' == '' and Exists('$(MSBuildProgramFiles32)\NSIS\makensis.exe')">$(MSBuildProgramFiles32)\NSIS\makensis.exe</MakeNsis>
+    <MakeNsis Condition="'$(MakeNsis)' == ''">makensis.exe</MakeNsis>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,25 +37,25 @@
   <Target Name="BuildCore">
     <!-- Build 64 bit platform -->
     <MSBuild Projects="@(CoreSolution)" ContinueOnError="false"
-             Properties="Configuration=$(Configuration);Platform=x64">
+             Properties="Configuration=$(Configuration);Platform=x64;$(NetFxOverride)">
     </MSBuild>
     <!-- Build 32 bit platform -->
     <MSBuild Projects="@(CoreSolution)" ContinueOnError="false"
-             Properties="Configuration=$(Configuration);Platform=Win32">
+             Properties="Configuration=$(Configuration);Platform=Win32;$(NetFxOverride)">
     </MSBuild>
   </Target>
 
   <!-- Build all plugins (native parts of plugins are built for 32 bit here) -->
   <Target Name="BuildPlugins">
     <MSBuild Projects="@(PluginSolutions)" ContinueOnError="false"
-             Properties="Configuration=$(Configuration);Platform=Any CPU">
+             Properties="Configuration=$(Configuration);Platform=Any CPU;$(NetFxOverride)">
     </MSBuild>
   </Target>
 
   <!-- Build the 64 bit native parts of plugins -->
   <Target Name="BuildNativePlugins">
     <MSBuild Projects="@(NativePluginSolutions)" ContinueOnError="false"
-             Properties="Configuration=$(Configuration);Platform=x64">
+             Properties="Configuration=$(Configuration);Platform=x64;$(NetFxOverride)">
     </MSBuild>
   </Target>
 
@@ -53,12 +69,25 @@
     </MSBuild>
   </Target>
 
+  <!-- Build everything and the NSIS installer (Installer\nsis\pGinaPlus-<version>-setup.exe).
+       Needs NSIS 3 with the DotNetChecker plugin. The Visual C++ runtime installers are
+       copied from the Visual Studio used for the build ($(VCToolsRedistDir) or VCINSTALLDIR). -->
+  <Target Name="Installer" DependsOnTargets="BuildAll">
+    <PropertyGroup>
+      <VCRedistDir Condition="'$(VCRedistDir)' == '' and '$(VCINSTALLDIR)' != ''">$(VCINSTALLDIR)Redist\MSVC\v145\</VCRedistDir>
+      <VCRedistDir Condition="'$(VCRedistDir)' == ''">$(MSBuildExtensionsPath)\..\VC\Redist\MSVC\v145\</VCRedistDir>
+    </PropertyGroup>
+    <Error Condition="!Exists('$(VCRedistDir)vc_redist.x64.exe')" Text="Visual C++ runtime installers not found in $(VCRedistDir), set /p:VCRedistDir=..." />
+    <Copy SourceFiles="$(VCRedistDir)vc_redist.x86.exe;$(VCRedistDir)vc_redist.x64.exe" DestinationFolder="Installer\nsis" />
+    <Exec Command="&quot;$(MakeNsis)&quot; /V2 pGinaInstaller.nsi" WorkingDirectory="Installer\nsis" />
+  </Target>
+
   <!-- Clean up -->
   <Target Name="Clean">
-    <MSBuild Projects="@(CoreSolution)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=x64" />
-    <MSBuild Projects="@(CoreSolution)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=Win32" />
-    <MSBuild Projects="@(PluginSolutions)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=Any CPU" />
-    <MSBuild Projects="@(NativePluginSolutions)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=x64" />
+    <MSBuild Projects="@(CoreSolution)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=x64;$(NetFxOverride)" />
+    <MSBuild Projects="@(CoreSolution)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=Win32;$(NetFxOverride)" />
+    <MSBuild Projects="@(PluginSolutions)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=Any CPU;$(NetFxOverride)" />
+    <MSBuild Projects="@(NativePluginSolutions)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=x64;$(NetFxOverride)" />
     <RemoveDir Directories="@(OutputDirectories)" />
   </Target>
 

@@ -88,8 +88,10 @@ were fixed:
   the plugin fails authentication with a clear error.
 
 The 64-bit Kerberos DLL (`authdllx64.dll`) is built by the new `BuildNativePlugins`
-target, which is part of `BuildAll`. The native projects use the original pGina's
-v120 (VS 2013) toolset.
+target, which is part of `BuildAll`. For the 1.0.0 release all native projects were
+retargeted from the VS 2013 toolset (v120) to the VS 2026 toolset (v145). They now
+need the Visual C++ 2015-2026 runtime, which the installer installs, and Windows
+XP/Vista are no longer supported.
 
 ## Enhancements of existing plugins
 
@@ -164,7 +166,10 @@ Done on a machine with the .NET Framework 4 build tools only (no Visual Studio):
 * Unit checks of the new LDAP hash methods (MD4/NT/LM/SHA/MD5 test vectors) and the
   certificate host name matching (SAN, IP, CN, wildcard, negative cases).
 
-**Not verified here:** the C++ parts (credential provider changes and the Kerberos
-`authdll`) were not compiled, because no C++ compiler was available. Nothing was
-tested on a real logon. Please build with Visual Studio 2013 and test the logon,
-unlock, change password and the new plugins on a test machine before deploying.
+For the 1.0.0 release, everything was also built with Visual Studio 2026 (toolset
+v145), including the C++ parts: credential provider and GINA for x64 and Win32,
+and the Kerberos `authdll` for both platforms. They compile without errors, and the
+DLLs export the expected entry points (`DllGetClassObject`, `auth_user`).
+
+**Not verified:** nothing was tested on a real logon. Test the logon, unlock,
+change password and the plugins you use on a test machine before deploying.

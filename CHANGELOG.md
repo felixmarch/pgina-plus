@@ -6,6 +6,10 @@ pGina plus 1.0.0 (2026/12/04)
  See FORK-MERGE.md and doc/ for details.
  - Renamed to pGina plus, product version 1.0.0, installer
    pGinaPlus-1.0.0-setup.exe. Documentation in doc/ (Markdown).
+ - Built with Visual Studio 2026 (C++ toolset v145 instead of VS 2013 v120).
+   The native parts need the Visual C++ 2015-2026 runtime, which the installer
+   now installs by default (x86 and x64). Windows XP/Vista and the GINA are no
+   longer supported.
  - Core: optional domain logon / local account logon without plugins,
    last user name in the logon screen, e-mail error notification,
    shutdown delay for plugin logoff work (IPluginLogoffRequestAddTime),

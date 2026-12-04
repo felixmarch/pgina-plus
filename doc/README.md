@@ -7,7 +7,7 @@
 **Open source Windows authentication**
 
 pGina plus is a pluggable, open source replacement for the Windows logon
-(a Credential Provider on Windows 7 and later, a GINA on Windows XP).
+(a Credential Provider for Windows 7 and later; Windows 10/11 recommended).
 It lets Windows users log on with accounts that are kept somewhere else, such as an
 LDAP or Active Directory server, a MySQL database, a RADIUS, Kerberos, SSH, HTTP or
 mail server. Local Windows accounts are created and maintained automatically.

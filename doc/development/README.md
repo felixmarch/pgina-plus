@@ -9,14 +9,18 @@
 
 ## Requirements
 
-* **Visual Studio 2013** with C++ (toolset v120) and C#. Newer Visual Studio
-  versions work if the v120 toolset is installed, or after retargeting the C++
-  projects.
-* .NET Framework 4.0 targeting pack
-* Windows SDK (included with Visual Studio)
+* **Visual Studio 2026** (Community is fine) with the workloads *Desktop development
+  with C++* (MSVC toolset **v145**, Windows 10/11 SDK) and *.NET desktop development*.
+  pGina 3.x used Visual Studio 2013 (v120); the C++ projects were retargeted for
+  pGina plus 1.0.0.
+* The .NET Framework 4.0 reference assemblies are optional. Visual Studio 2026 no
+  longer installs them; then the build script compiles against the installed .NET
+  Framework 4.x automatically. The assemblies still target .NET 4.0.
 * For the installer: [NSIS 3](https://nsis.sourceforge.io/) with the
-  [DotNetChecker](https://github.com/ProjectHuman/NsisDotNetChecker) plugin, and
-  `vcredist_x86.exe` / `vcredist_x64.exe` (Visual C++ 2013) in `Installer\nsis`.
+  [DotNetChecker](https://github.com/ProjectHuman/NsisDotNetChecker) plugin
+  (`DotNetChecker.nsh` into NSIS `Include`, `DotNetChecker.dll` into
+  `Plugins\x86-unicode`). The Visual C++ runtime installers are copied from Visual
+  Studio (`VC\Redist\MSVC\v145`) by the build script.
 
 ## Repository layout
 
@@ -30,10 +34,16 @@
 
 ## Build
 
-From a *Developer Command Prompt for VS2013* in the repository root:
+From a *Developer Command Prompt for VS 2026* in the repository root:
 
 ```
 msbuild pGinaBuild.msbuild.xml
+```
+
+or, to build everything and the installer:
+
+```
+msbuild pGinaBuild.msbuild.xml /t:Installer
 ```
 
 | Target | Builds |
@@ -43,16 +53,15 @@ msbuild pGinaBuild.msbuild.xml
 | `BuildPlugins` | every `Plugins/**/*.sln` (Any CPU; native parts 32 bit) → `Plugins/Core/bin`, `Plugins/Contrib/bin` |
 | `BuildNativePlugins` | 64 bit native parts of plugins (Kerberos `authdllx64.dll`) |
 | `BuildSSHAuthNative` | *optional*, SSHAuth native DLLs; needs libssh2/OpenSSL/zlib, see [SSHAuth](../plugins/sshauth.md) |
+| `Installer` | `BuildAll`, copies `vc_redist.x86.exe`/`vc_redist.x64.exe` from Visual Studio and runs NSIS → `Installer\nsis\pGinaPlus-1.0.0-setup.exe` |
 | `Clean` | removes all outputs |
 
-Then build the installer:
+Options: `/p:MakeNsis=<path to makensis.exe>` (default `C:\Program Files (x86)\NSIS\makensis.exe`),
+`/p:VCRedistDir=<folder with vc_redist.*.exe>`.
 
-```
-cd Installer\nsis
-makensis pGinaInstaller.nsi
-```
-
-Result: `Installer\nsis\pGinaPlus-1.0.0-setup.exe`.
+The installed native DLLs need the Visual C++ 2015-2026 runtime (the installer
+installs it). Windows XP/Vista can't be targeted with the v145 toolset; the
+installer refuses to run there.
 
 ## Versions
 

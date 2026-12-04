@@ -2,8 +2,8 @@
 
 **Open source Windows authentication, version 1.0.0**
 
-pGina plus is a pluggable open source Credential Provider (and GINA) replacement
-for Windows. Plugins are written in managed code and allow for user
+pGina plus is a pluggable open source Credential Provider replacement for
+Windows (Windows 7 and later; Windows 10/11 recommended). Plugins are written in managed code and allow for user
 authentication, authorization, session management and logon-time actions: log on
 to Windows with accounts from LDAP / Active Directory, MySQL, RADIUS, Kerberos, SSH,
 HTTP or mail servers, with local accounts created automatically.

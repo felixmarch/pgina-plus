@@ -51,7 +51,9 @@ namespace pGina.Plugin.Ldap
             InitializeComponent();
             
             InitUI();
+            InitForkUI();
             LoadSettings();
+            LoadForkSettings();
             UpdateSslElements();
             UpdateAuthenticationElements();
 
@@ -391,6 +393,7 @@ namespace pGina.Plugin.Ldap
 
         private void StoreSettings()
         {
+            StoreForkSettings();
             Settings.Store.LdapHost = Regex.Split(ldapHostTextBox.Text.Trim(), @"\s+"); 
             Settings.Store.LdapPort = Convert.ToInt32(ldapPortTextBox.Text.Trim());
             Settings.Store.LdapTimeout = Convert.ToInt32(timeoutTextBox.Text.Trim());

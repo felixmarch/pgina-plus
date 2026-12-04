@@ -51,6 +51,18 @@ namespace pGina.Plugin.Ldap
         {
             m_settings = new pGinaDynamicSettings(LdapPlugin.LdapUuid);
 
+            // Verify that the server certificate was issued for the LDAP host name
+            // (security fix ported from the pGina fork, by Emmanuel Dreyfus).
+            // Enabled for new installations. Existing configurations keep the old
+            // behavior until the administrator enables it, because the check fails
+            // when the server is configured by IP address or by an alias that is not
+            // part of the certificate.
+            if (!HasSetting("VerifyCertHostname"))
+            {
+                bool existingConfiguration = HasSetting("LdapHost");
+                m_settings.SetSetting("VerifyCertHostname", !existingConfiguration);
+            }
+
             // Set default values for settings (if not already set)
             m_settings.SetDefault("LdapHost", new string[] { "ldap.example.com" });
             m_settings.SetDefault("LdapPort", 389);
@@ -85,10 +97,27 @@ namespace pGina.Plugin.Ldap
 
             // Change password
             m_settings.SetDefault("ChangePasswordAttributes",
-                new string[] { 
+                new string[] {
                     new PasswordAttributeEntry { Name = "userPassword", Method = HashMethod.SHA1 }.ToRegistryString()
                 }
             );
+
+            // Attribute converter (ported from the pGina fork): copy LDAP attributes of
+            // the user into UserInformation properties, entries are "Property\tattribute"
+            m_settings.SetDefault("AttribConv", new string[] { });
+        }
+
+        private static bool HasSetting(string name)
+        {
+            try
+            {
+                m_settings.GetSetting(name);
+                return true;
+            }
+            catch (KeyNotFoundException)
+            {
+                return false;
+            }
         }
     }
 }

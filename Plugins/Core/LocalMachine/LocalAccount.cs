@@ -392,6 +392,15 @@ namespace pGina.Plugin.LocalMachine
             {
                 if(!string.IsNullOrEmpty(info.Description)) userDe.Properties["Description"].Value = info.Description;
                 if(!string.IsNullOrEmpty(info.Fullname)) userDe.Properties["FullName"].Value = info.Fullname;
+
+                // Home directory and roaming profile, if a plugin provided them (e.g. the
+                // LDAP plugin's attribute converter), ported from the pGina fork.
+                // pgSMB2 manages the profile of its users itself.
+                bool pgSMB = !string.IsNullOrEmpty(info.Description) && info.Description.Contains("pgSMB");
+                if (!string.IsNullOrEmpty(info.usri4_home_dir)) userDe.Properties["HomeDirectory"].Value = info.usri4_home_dir.Replace("%u", info.Username);
+                if (!string.IsNullOrEmpty(info.usri4_home_dir_drive)) userDe.Properties["HomeDirDrive"].Value = info.usri4_home_dir_drive;
+                if (!pgSMB && !string.IsNullOrEmpty(info.usri4_profile)) userDe.Properties["Profile"].Value = info.usri4_profile.Replace("%u", info.Username);
+
                 userDe.Invoke("SetPassword", new object[] { info.Password });
                 userDe.CommitChanges();                
             }
@@ -521,6 +530,9 @@ namespace pGina.Plugin.LocalMachine
                         RecurseDelete(usersProfileDir);
                         // Now remove it from the registry as well
                         Abstractions.WindowsApi.pInvokes.DeleteProfile(userPrincipal.Sid);
+                        // and remove leftover ProfileList keys (%SID% and %SID%.bak of a
+                        // temporary profile), ported from the pGina fork
+                        Abstractions.Windows.User.DelProfileList(userPrincipal.Sid.ToString());
                     }
                 }
                 catch (KeyNotFoundException) 

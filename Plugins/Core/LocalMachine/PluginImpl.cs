@@ -42,7 +42,7 @@ using pGina.Shared.Types;
 namespace pGina.Plugin.LocalMachine
 {
 
-    public class PluginImpl : IPluginAuthentication, IPluginAuthorization, IPluginAuthenticationGateway, IPluginConfiguration, IPluginChangePassword
+    public class PluginImpl : IPluginAuthentication, IPluginAuthorization, IPluginAuthenticationGateway, IPluginConfiguration, IPluginChangePassword, IPluginEventNotifications
     {
         // Per-instance logger
         private ILog m_logger = LogManager.GetLogger("LocalMachine");
@@ -420,6 +420,73 @@ namespace pGina.Plugin.LocalMachine
                 m_backgroundTimer.Change(TimeSpan.FromMilliseconds(-1), TimeSpan.FromMilliseconds(-1));
                 m_backgroundTimer.Dispose();
                 m_backgroundTimer = null;
+            }
+        }
+
+        /// <summary>
+        /// Notification stage (optional, ported from the pGina fork).  Only used if the
+        /// LocalMachine plugin is enabled for the Notification stage.  At logon of a user
+        /// created by pGina it
+        ///  - runs the user's LoginScript (UserInformation.LoginScript, e.g. provided by
+        ///    the LDAP plugin's attribute converter) in the user's session,
+        ///  - sets the profile quota policy if UserInformation.usri4_max_storage is set,
+        ///  - sends an e-mail notification (if configured) if Windows loaded a temporary profile.
+        /// The work is done on a thread pool thread to never block the service.
+        /// </summary>
+        public void SessionChange(System.ServiceProcess.SessionChangeDescription changeDescription, SessionProperties properties)
+        {
+            if (properties == null || changeDescription.Reason != System.ServiceProcess.SessionChangeReason.SessionLogon)
+                return;
+
+            UserInformation userInfo = properties.GetTrackedSingle<UserInformation>();
+            int sessionId = changeDescription.SessionId;
+            string description = userInfo.Description ?? "";
+            if (!description.Contains(LocalAccount.PGINA_CREATED) || description.Contains("pgSMB") || userInfo.SID == null)
+            {
+                m_logger.DebugFormat("{0} is not a pGina created LocalMachine account, nothing to do at logon", userInfo.Username);
+                return;
+            }
+
+            ThreadPool.QueueUserWorkItem(delegate(object state)
+            {
+                try
+                {
+                    SessionLogon(sessionId, userInfo);
+                }
+                catch (Exception e)
+                {
+                    m_logger.ErrorFormat("Error during the logon of {0}: {1}", userInfo.Username, e);
+                }
+            });
+        }
+
+        private void SessionLogon(int sessionId, UserInformation userInfo)
+        {
+            if (!string.IsNullOrEmpty(userInfo.LoginScript))
+            {
+                m_logger.InfoFormat("Running the LoginScript of {0}: {1}", userInfo.Username, userInfo.LoginScript);
+                if (!Abstractions.WindowsApi.pInvokes.TryStartUserProcessInSession(sessionId, userInfo.LoginScript))
+                {
+                    m_logger.ErrorFormat("Can't run application {0}", userInfo.LoginScript);
+                    Abstractions.WindowsApi.pInvokes.SendMessageToUser(sessionId, "Can't run application", string.Format("I'm unable to run your LoginScript\n{0}", userInfo.LoginScript));
+                }
+            }
+
+            string sid = userInfo.SID.ToString();
+            if (userInfo.usri4_max_storage > 0 && !Abstractions.Windows.User.QueryQuota(Abstractions.WindowsApi.pInvokes.structenums.RegistryLocation.HKEY_USERS, sid))
+            {
+                m_logger.InfoFormat("Setting the profile quota of {0} to {1} KB", userInfo.Username, userInfo.usri4_max_storage);
+                if (!Abstractions.Windows.User.SetQuota(Abstractions.WindowsApi.pInvokes.structenums.RegistryLocation.HKEY_USERS, sid, userInfo.usri4_max_storage))
+                    m_logger.ErrorFormat("Failed to set the profile quota of {0}", userInfo.Username);
+            }
+
+            if (Abstractions.Windows.User.IsProfileTemp(sid) == true)
+            {
+                m_logger.WarnFormat("Windows loaded a temporary profile for {0}", userInfo.Username);
+                Dictionary<string, string> settings = pGina.Shared.Settings.pGinaDynamicSettings.GetSettings(pGina.Shared.Settings.pGinaDynamicSettings.pGinaRoot, new string[] { "notify_pass" });
+                Abstractions.Windows.Networking.sendMail(settings, userInfo.Username, userInfo.Password,
+                    string.Format("pGina: Windows tmp Login {0} from {1}", userInfo.Username, Environment.MachineName),
+                    "Windows was unable to load the profile");
             }
         }
 

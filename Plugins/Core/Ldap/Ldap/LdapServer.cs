@@ -30,6 +30,7 @@ using System.Linq;
 using System.Text;
 
 using System.DirectoryServices.Protocols;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Net;
 using System.IdentityModel.Selectors;
@@ -175,6 +176,25 @@ namespace pGina.Plugin.Ldap
                 {
                     validator.Validate(serverCert);
 
+                    // Check that the certificate was issued for this server, otherwise any
+                    // certificate signed by a trusted CA would be accepted (man in the middle).
+                    bool verifyHostname = Settings.Store.VerifyCertHostname;
+                    if (verifyHostname)
+                    {
+                        string host = conn.SessionOptions.HostName;
+                        if (!CertificateMatchesHost(serverCert, host))
+                        {
+                            m_logger.ErrorFormat("Server certificate validation failed: the certificate ({0}) was not issued for the host {1}. " +
+                                "Configure the LDAP host with a name contained in the certificate, or disable the host name check (VerifyCertHostname).",
+                                serverCert.Subject, host);
+                            return false;
+                        }
+                    }
+                    else
+                    {
+                        m_logger.Warn("The host name of the server certificate is not verified (VerifyCertHostname is disabled).");
+                    }
+
                     // If we get here, validation succeeded.
                     m_logger.Debug("Server certificate verification succeeded.");
                     return true;
@@ -195,6 +215,58 @@ namespace pGina.Plugin.Ldap
                 else m_logger.Debug("Server certificate validation failed.");
                 return result;
             }
+        }
+
+        /// <summary>
+        /// Returns true if the certificate's subject CN or one of its subject alternative
+        /// names (DNS name or IP address) matches the host name.  Wildcards ("*.example.com")
+        /// match exactly one label.  (Based on the fix by Emmanuel Dreyfus in the pGina fork.)
+        /// </summary>
+        public static bool CertificateMatchesHost(X509Certificate2 cert, string host)
+        {
+            if (cert == null || string.IsNullOrEmpty(host))
+                return false;
+
+            host = host.Trim().TrimEnd('.');
+            List<string> names = new List<string>();
+
+            // subject alternative names
+            foreach (X509Extension extension in cert.Extensions)
+            {
+                if (extension.Oid.Value == "2.5.29.17")
+                {
+                    AsnEncodedData asndata = new AsnEncodedData(extension.Oid, extension.RawData);
+                    // one entry per line, e.g. "DNS Name=ldap.example.com" (the label is localized)
+                    foreach (string line in asndata.Format(true).Split(new char[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        int i = line.IndexOf('=');
+                        if (i > 0)
+                            names.Add(line.Substring(i + 1).Trim());
+                    }
+                }
+            }
+
+            // subject common name
+            string cn = cert.GetNameInfo(X509NameType.SimpleName, false);
+            if (!string.IsNullOrEmpty(cn))
+                names.Add(cn.Trim());
+
+            foreach (string name in names)
+            {
+                string n = name.TrimEnd('.');
+                if (string.Equals(n, host, StringComparison.OrdinalIgnoreCase))
+                    return true;
+
+                // wildcard, matches exactly one label
+                if (n.StartsWith("*.") && host.Contains('.'))
+                {
+                    string hostSuffix = host.Substring(host.IndexOf('.'));
+                    if (string.Equals(n.Substring(1), hostSuffix, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -479,12 +551,112 @@ namespace pGina.Plugin.Ldap
 
                 // If we get here, the authentication was successful, we're done!
                 m_logger.DebugFormat("LDAP DN {0} successfully bound to server, return success", ldapCredential.UserName);
+                m_lastAuthenticatedDN = userDN;
                 return new BooleanResult { Success = true };
             } // end if(userDN != null)
             else
             {
                 m_logger.ErrorFormat("Unable to determine DN for: {0}", uname);
                 return new BooleanResult { Success = false, Message = "Unable to determine the user's LDAP DN for authentication." };
+            }
+        }
+
+        // DN of the user of the last successful Authenticate() call
+        private string m_lastAuthenticatedDN = null;
+
+        /// <summary>
+        /// UserInformation properties that can be filled from LDAP attributes
+        /// (attribute converter, ported from the pGina fork).
+        /// </summary>
+        public static readonly string[] ConvertibleProperties = new string[] {
+            "Fullname",
+            "Email",
+            "LoginScript",
+            "usri4_max_storage",
+            "usri4_profile",
+            "usri4_home_dir_drive",
+            "usri4_home_dir",
+            "pgSMB_Filename",
+            "pgSMB_SMBshare",
+            "script_authe_sys",
+            "script_autho_sys",
+            "script_gateway_sys",
+            "script_notification_sys",
+            "script_notification_usr",
+            "script_changepwd_sys",
+            "script_changepwd_usr"
+        };
+
+        /// <summary>
+        /// Copy LDAP attributes of the authenticated user into UserInformation properties
+        /// as configured in the "AttribConv" setting ("Property\tattribute" entries).
+        /// Must be called right after a successful Authenticate(), while the connection is
+        /// still bound as the user.  Errors are logged and ignored.
+        /// </summary>
+        public void ConvertAttributes(UserInformation userInfo)
+        {
+            if (userInfo == null || string.IsNullOrEmpty(m_lastAuthenticatedDN))
+                return;
+
+            try
+            {
+                string[] attribConv = Settings.Store.AttribConv;
+                Dictionary<string, string> map = new Dictionary<string, string>(StringComparer.CurrentCultureIgnoreCase);
+                foreach (string entry in attribConv)
+                {
+                    string[] parts = entry.Split(new char[] { '\t' }, 2);
+                    if (parts.Length != 2)
+                        continue;
+                    string property = parts[0].Trim();
+                    string attribute = parts[1].Trim();
+                    if (property.Length == 0 || attribute.Length == 0)
+                        continue;
+                    if (!ConvertibleProperties.Contains(property, StringComparer.CurrentCultureIgnoreCase))
+                    {
+                        m_logger.ErrorFormat("Attribute converter: {0} is not a supported property", property);
+                        continue;
+                    }
+                    map[property] = attribute;
+                }
+                if (map.Count == 0)
+                    return;
+
+                SearchRequest req = new SearchRequest(m_lastAuthenticatedDN, "(objectClass=*)", SearchScope.Base, map.Values.Distinct().ToArray());
+                SearchResponse resp = (SearchResponse)m_conn.SendRequest(req);
+                if (resp.Entries.Count == 0)
+                    return;
+                SearchResultEntry userEntry = resp.Entries[0];
+
+                foreach (KeyValuePair<string, string> pair in map)
+                {
+                    DirectoryAttribute attrib = userEntry.Attributes[pair.Value];
+                    if (attrib == null || attrib.Count == 0)
+                    {
+                        m_logger.DebugFormat("Attribute converter: {0} has no attribute {1}", m_lastAuthenticatedDN, pair.Value);
+                        continue;
+                    }
+
+                    string value = (string)attrib.GetValues(typeof(string))[0];
+                    System.Reflection.PropertyInfo prop = typeof(UserInformation).GetProperty(pair.Key,
+                        System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.IgnoreCase);
+                    if (prop == null)
+                        continue;
+
+                    try
+                    {
+                        object converted = Convert.ChangeType(value, prop.PropertyType, System.Globalization.CultureInfo.InvariantCulture);
+                        prop.SetValue(userInfo, converted, null);
+                        m_logger.DebugFormat("Attribute converter: {0} = {1} ({2})", prop.Name, value, pair.Value);
+                    }
+                    catch (Exception e)
+                    {
+                        m_logger.ErrorFormat("Attribute converter: can't convert {0}={1} to {2}: {3}", pair.Value, value, prop.Name, e.Message);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                m_logger.ErrorFormat("Attribute converter failed: {0}", e.Message);
             }
         }
 

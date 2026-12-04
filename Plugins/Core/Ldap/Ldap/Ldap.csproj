@@ -34,9 +34,6 @@
     <Reference Include="Abstractions">
       <HintPath>..\..\..\SDK\Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="BouncyCastle.Crypto">
-      <HintPath>..\..\..\lib\BouncyCastle.Crypto.dll</HintPath>
-    </Reference>
     <Reference Include="log4net">
       <HintPath>..\..\..\SDK\log4net.dll</HintPath>
     </Reference>
@@ -60,6 +57,9 @@
     <Compile Include="CPAttributeSettings.cs" />
     <Compile Include="Configuration.cs">
       <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Configuration.Fork.cs">
+      <DependentUpon>Configuration.cs</DependentUpon>
     </Compile>
     <Compile Include="Configuration.Designer.cs">
       <DependentUpon>Configuration.cs</DependentUpon>

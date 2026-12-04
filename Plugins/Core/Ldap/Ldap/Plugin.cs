@@ -88,7 +88,17 @@ namespace pGina.Plugin.Ldap
 
                 // Authenticate the login
                 m_logger.DebugFormat("Attempting authentication for {0}", userInfo.Username);
-                return server.Authenticate(userInfo.Username, userInfo.Password);
+                BooleanResult result = server.Authenticate(userInfo.Username, userInfo.Password);
+
+                // Copy configured LDAP attributes into the user information
+                // (attribute converter, ported from the pGina fork; no-op if not configured)
+                if (result.Success)
+                {
+                    server.ConvertAttributes(userInfo);
+                    properties.AddTrackedSingle<Shared.Types.UserInformation>(userInfo);
+                }
+
+                return result;
             }
             catch (Exception e)
             {
@@ -383,6 +393,28 @@ namespace pGina.Plugin.Ldap
                 foreach (PasswordAttributeEntry entry in attribs)
                 {
                     PasswordHashMethod hasher = PasswordHashMethod.methods[entry.Method];
+
+                    if (hasher.IsADPassword)
+                    {
+                        // Change an Active Directory password with NetUserChangePassword
+                        // (ported from the pGina fork, issue MutonUfoAI/pgina#107)
+                        string[] hosts = Settings.Store.LdapHost;
+                        string message = "No LDAP host configured";
+                        bool changed = false;
+                        foreach (string host in hosts)
+                        {
+                            m_logger.DebugFormat("Changing the Active Directory password of {0} on {1}", cpInfo.Username, host);
+                            message = Abstractions.WindowsApi.pInvokes.UserChangePassword(host, cpInfo.Username, cpInfo.OldPassword, cpInfo.NewPassword);
+                            if (string.IsNullOrEmpty(message))
+                            {
+                                changed = true;
+                                break;
+                            }
+                        }
+                        if (!changed)
+                            return new BooleanResult { Success = false, Message = "Failed to change the Active Directory password.\n" + message };
+                        continue;
+                    }
 
                     m_logger.DebugFormat("Setting attribute {0} using hash method {1}", entry.Name, hasher.Name);
                     serv.SetUserAttribute(cpInfo.Username, entry.Name, hasher.hash(cpInfo.NewPassword));

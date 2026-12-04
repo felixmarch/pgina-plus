@@ -1,3 +1,13 @@
+pGina Plus 1.0.1 (2026/12/04)
+---------------------------
+ - The product name is now spelled "pGina Plus" everywhere (installer,
+   version information, configuration tool, default logon message, docs).
+ - The installer is built by GitHub Actions (.github/workflows/build.yml) on
+   a GitHub-hosted Windows runner with Visual Studio 2026; pushing a tag
+   v<version> attaches it to the release. See doc/development/README.md.
+ - The repository moved to https://github.com/felixmarch/pgina-plus.
+ No functional changes compared to 1.0.0.
+
 pGina Plus 1.0.0 (2026/12/04)
 ---------------------------
  First release of pGina Plus: pGina 3.2.4.1 plus the features of the pGina

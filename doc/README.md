@@ -14,7 +14,7 @@ mail server. Local Windows accounts are created and maintained automatically.
 Plugins are written in managed code (.NET) and handle authentication,
 authorization, account management and logon-time actions.
 
-pGina Plus 1.0.0 is based on the original
+pGina Plus is based on the original
 [pGina](https://github.com/pgina/pgina) 3.2.4.1 and adds the features of the
 [pGina fork](https://github.com/MutonUfoAI/pgina) 3.9.9.x. The original's
 stability and compatibility come first:

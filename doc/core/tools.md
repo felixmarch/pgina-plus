@@ -16,7 +16,7 @@ Log files are written to the `log` folder of the installation folder, for exampl
 
 The logging is configured in `log4net.config` in the installation folder (log4net
 1.2.x syntax). The service logs its product version and plugin API version at
-start, for example `Starting service: pGina Plus 1.0.0 (plugin API 3.2.4.1)`.
+start, for example `Starting service: pGina Plus 1.0.1 (plugin API 3.2.4.1)`.
 
 `TraceMsgTraffic = True` in `HKLM\SOFTWARE\pGina3` additionally logs every message
 between the credential provider and the service (very verbose).

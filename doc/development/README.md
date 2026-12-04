@@ -51,7 +51,7 @@ msbuild pGinaBuild.msbuild.xml /t:Installer
 | `BuildPlugins` | every `Plugins/**/*.sln` (Any CPU; native parts 32 bit) → `Plugins/Core/bin`, `Plugins/Contrib/bin` |
 | `BuildNativePlugins` | 64 bit native parts of plugins (Kerberos `authdllx64.dll`) |
 | `BuildSSHAuthNative` | *optional*, SSHAuth native DLLs; needs libssh2/OpenSSL/zlib, see [SSHAuth](../plugins/sshauth.md) |
-| `Installer` | `BuildAll`, copies `vc_redist.x86.exe`/`vc_redist.x64.exe` from Visual Studio and runs NSIS → `Installer\nsis\pGinaPlus-1.0.0-setup.exe` |
+| `Installer` | `BuildAll`, copies `vc_redist.x86.exe`/`vc_redist.x64.exe` from Visual Studio and runs NSIS → `Installer\nsis\pGinaPlus-<version>-setup.exe` |
 | `Clean` | removes all outputs |
 
 Options: `/p:MakeNsis=<path to makensis.exe>` (default `C:\Program Files (x86)\NSIS\makensis.exe`),
@@ -98,7 +98,7 @@ The installers built by GitHub are not code-signed (neither are local builds).
 
 * **Product version** (`AssemblyInformationalVersion`, `AssemblyFileVersion`,
   `Installer/nsis/pGinaInstaller.nsi` `VERSION`, and the VERSIONINFO of
-  `CredentialProvider.rc` and `Gina.rc`): 1.0.0. Change all of them for a release.
+  `CredentialProvider.rc` and `Gina.rc`): 1.0.1. Change all of them for a release.
 * **Assembly version** (`AssemblyVersion` in `pGina/src/Core/Properties/SharedAssemblyInfo.cs`):
   the plugin API version, 3.2.4.1. Change it only if the plugin API changes
   incompatibly.

@@ -4,7 +4,7 @@
 
 # Development: building pGina plus
 
-* Source: <https://github.com/felixmarch/pgina>
+* Source: <https://github.com/felixmarch/pgina-plus>
 * Writing your own plugin: [Writing a plugin](plugins.md)
 
 ## Requirements

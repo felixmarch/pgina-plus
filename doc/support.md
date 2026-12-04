@@ -13,7 +13,7 @@
 
 ## Report a bug or ask a question
 
-Open an issue: <https://github.com/felixmarch/pgina/issues>
+Open an issue: <https://github.com/felixmarch/pgina-plus/issues>
 
 Please include:
 
@@ -30,7 +30,7 @@ vulnerability*), if enabled, or contact the maintainer through GitHub.
 
 ## Contributing
 
-Pull requests are welcome: <https://github.com/felixmarch/pgina/pulls>.
+Pull requests are welcome: <https://github.com/felixmarch/pgina-plus/pulls>.
 See [Development](development/README.md).
 
 ## Related projects

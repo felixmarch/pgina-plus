@@ -6,15 +6,15 @@
 
 ## Current release: pGina plus 1.0.0
 
-* Releases and installers: <https://github.com/felixmarch/pgina/releases>
-* Source code of 1.0.0: tag [`v1.0.0`](https://github.com/felixmarch/pgina/tree/v1.0.0)
+* Releases and installers: <https://github.com/felixmarch/pgina-plus/releases>
+* Source code of 1.0.0: tag [`v1.0.0`](https://github.com/felixmarch/pgina-plus/tree/v1.0.0)
 * What changed: [CHANGELOG](../CHANGELOG.md), [FORK-MERGE.md](../FORK-MERGE.md)
 
 The installer is called `pGinaPlus-1.0.0-setup.exe`. If a release has no installer
 attached, build it from source as described in [Development](development/README.md),
 or let GitHub build it for you (see [Building on GitHub](development/README.md#building-on-github)).
 Installers of the latest development version are available as artifacts of the
-[Build workflow runs](https://github.com/felixmarch/pgina/actions/workflows/build.yml)
+[Build workflow runs](https://github.com/felixmarch/pgina-plus/actions/workflows/build.yml)
 (you must be signed in to GitHub to download them).
 
 ## Requirements

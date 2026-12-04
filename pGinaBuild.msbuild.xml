@@ -69,7 +69,10 @@
     <PropertyGroup>
       <Libssh2Args Condition="'$(Libssh2Zip)' != ''">-Zip "$(Libssh2Zip)"</Libssh2Args>
     </PropertyGroup>
-    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;Plugins\Contrib\SSHAuth\SSHAuthNative\build-libssh2.ps1&quot; $(Libssh2Args)" />
+    <!-- PSModulePath: when MSBuild runs in PowerShell 7, Windows PowerShell would
+         inherit its module path and fail to load its own modules -->
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;Plugins\Contrib\SSHAuth\SSHAuthNative\build-libssh2.ps1&quot; $(Libssh2Args)"
+          EnvironmentVariables="PSModulePath=$(WINDIR)\System32\WindowsPowerShell\v1.0\Modules" />
   </Target>
 
   <!-- Build the native part of the SSHAuth plugin (SSHAuthNative.dll, SSHAuthNativex64.dll) -->

@@ -58,7 +58,12 @@ if (-not $Zip) {
         (New-Object Net.WebClient).DownloadFile($Url, $Zip)
     }
 }
-$hash = (Get-FileHash $Zip -Algorithm SHA256).Hash.ToLower()
+# .NET instead of Get-FileHash: when started from PowerShell 7, Windows PowerShell
+# may not load its Microsoft.PowerShell.Utility module
+$sha = [Security.Cryptography.SHA256]::Create()
+$stream = [IO.File]::OpenRead((Resolve-Path $Zip).Path)
+try { $hash = -join ($sha.ComputeHash($stream) | ForEach-Object { $_.ToString('x2') }) }
+finally { $stream.Dispose(); $sha.Dispose() }
 if ($hash -ne $Sha256) {
     throw "$Zip has SHA-256 $hash, expected $Sha256 (libssh2 $Version). Delete it and try again."
 }

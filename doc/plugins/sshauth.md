@@ -18,7 +18,8 @@ like `/sbin/nologin` may make the authentication fail.
 
 The host may be a name or an IPv4/IPv6 address; all addresses of a name are tried.
 Each step waits at most 30 seconds for the server, so an unresponsive server
-can't block the logon.
+can't block the logon. A failed key exchange (which happens occasionally, before
+the password is sent) is retried up to 3 times.
 
 Limitations: no *keyboard-interactive* authentication (which many servers offer
 instead of *password*), no password change, user names and passwords are passed

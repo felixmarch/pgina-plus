@@ -103,6 +103,8 @@ $cases = @(
     @{ Name = 'closed port'; Host = '127.0.0.1'; Port = '1'; User = $User; Password = $Password; Expect = 'rc4' }
     @{ Name = 'unknown host'; Host = 'no-such-host.invalid'; Port = '22'; User = $User; Password = $Password; Expect = 'rc2' }
 )
+# Repeated logons: a sporadic key exchange failure must be retried by the DLL
+$cases += 1..20 | ForEach-Object { @{ Name = "repeated logon $_"; Host = '127.0.0.1'; Port = '22'; User = $User; Password = $Password; Expect = 'ok' } }
 
 $tmp = Join-Path $env:TEMP ('pgina-sshauth-' + [guid]::NewGuid())
 New-Item -ItemType Directory $tmp | Out-Null

@@ -10,6 +10,7 @@
 //   1 WSAStartup failed, 2 host name resolution failed, 3/4 no TCP connection,
 //   5 libssh2_init failed, 6 no SSH session, 7 SSH handshake failed,
 //   or the (negative) libssh2 error code of the failed authentication.
+// A failed key exchange is retried (up to 3 connections).
 #include <WinSock2.h>
 #include <WS2tcpip.h>
 #include <stdio.h>
@@ -24,7 +25,8 @@
 static const long SSH_TIMEOUT_MS = 30 * 1000;
 
 extern "C" {
-	__declspec(dllexport) int ssh_connect_and_pw_auth(const char *host, const char *port, const char *user, const char *password, char *errmsg, const int errlen)
+	// One connection attempt; *handshake_error is the libssh2 error of a failed handshake.
+	static int try_auth(const char *host, const char *port, const char *user, const char *password, char *errmsg, const int errlen, int *handshake_error)
 	{
 		int rc = 0;
 		WSADATA wsa_data;
@@ -102,6 +104,7 @@ extern "C" {
 
 		rc = libssh2_session_handshake(ssh_session, sock);
 		if (rc != 0) {
+			*handshake_error = rc;
 			libssh2_session_last_error(ssh_session, &ssh_err_desc, NULL, 0);
 			_snprintf_s(errmsg, errlen, _TRUNCATE, "Failed SSH handshake (%d: %s)", rc, ssh_err_desc ? ssh_err_desc : "");
 			rc = 7;
@@ -127,6 +130,22 @@ extern "C" {
 		if (addr_info != NULL)
 			freeaddrinfo(addr_info);
 		WSACleanup();
+		return rc;
+	}
+
+	__declspec(dllexport) int ssh_connect_and_pw_auth(const char *host, const char *port, const char *user, const char *password, char *errmsg, const int errlen)
+	{
+		// The key exchange occasionally fails at random (seen with OpenSSH 9.5 and
+		// the WinCNG backend). It happens before the password is sent, so a new
+		// connection is safe; retry it a few times instead of failing the logon.
+		const int attempts = 3;
+		int rc = 0;
+		for (int i = 0; i < attempts; i++) {
+			int handshake_error = 0;
+			rc = try_auth(host, port, user, password, errmsg, errlen, &handshake_error);
+			if (!(rc == 7 && handshake_error == LIBSSH2_ERROR_KEX_FAILURE))
+				break;
+		}
 		return rc;
 	}
 };

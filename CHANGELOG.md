@@ -1,3 +1,18 @@
+Unreleased (merge of the pGina fork features)
+---------------------------
+ See FORK-MERGE.md for details. All new behavior is disabled by default.
+ - Core: optional domain logon / local account logon without plugins,
+   last user name in the logon screen, e-mail error notification,
+   shutdown delay for plugin logoff work (IPluginLogoffRequestAddTime),
+   empty password support, "Advanced" configuration tab, encryptsetting tool.
+ - New plugins: Kerberos, MultiEmail, HttpAuth, SSHAuth, scripting, pgSMB2.
+ - LDAP: no BouncyCastle dependency, more hash methods, AD password change,
+   certificate host name verification, attribute converter.
+ - LocalMachine: home directory / roaming profile from plugins, ProfileList
+   cleanup, optional logon script and profile quota.
+ - Fixes: 64 bit pointer truncation in GetInteractiveUserList, NULL
+   dereference in the change password scenario.
+
 3.2.4.1-beta (2014/09/26)
 ---------------------------
  - Single user plugin denys logon when single user account already

@@ -68,6 +68,11 @@ must be the last option):
 pGinaPlus-1.0.1-setup.exe /S
 ```
 
+**Known issue in pGina Plus 1.0.1 and earlier (and pGina 3.x):** the installer sets
+the installation folder only when its window opens, so a silent install (`/S`)
+without `/D=` has no installation folder. Use `/S /D=C:\Program Files\pGina`
+with these versions. Fixed in the next release.
+
 ## Uninstall
 
 Use *Apps & features* (or `pGina-Uninstall.exe` in the installation folder). The

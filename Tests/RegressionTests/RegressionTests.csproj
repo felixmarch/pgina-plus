@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  pGina Plus regression tests: a console program that checks the built binaries
+  (plugin API, plugins, LDAP hashes and certificate checks, versions).
+  It has no project or NuGet references: the tested assemblies are loaded from
+  pGina\src\bin and Plugins\*\bin by reflection, so the test program is never
+  part of the installer.  Build and run with: msbuild pGinaBuild.msbuild.xml /t:Test
+-->
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{5B1F3C2E-8A47-4D2B-9E61-7C0D4A9B2F13}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>pGina.RegressionTests</RootNamespace>
+    <AssemblyName>pGina.RegressionTests</AssemblyName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <OutputPath>..\bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="TestRunner.cs" />
+    <Compile Include="ApiCompatibilityTests.cs" />
+    <Compile Include="PluginLoadTests.cs" />
+    <Compile Include="LdapTests.cs" />
+    <Compile Include="VersionTests.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

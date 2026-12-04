@@ -20,6 +20,9 @@ RequestExecutionLevel admin  ; Require admin rights
 
 Name "${APPNAME} - ${VERSION}"   ; Name in title bar
 OutFile "pGinaPlus-${VERSION}-setup.exe" ; Output file
+# 64 bit Program Files on 64 bit Windows, Program Files on 32 bit Windows.
+# Set here (not in .onGUIInit) so that silent installs (/S) and /D=... work too.
+InstallDir "$PROGRAMFILES64\pGina"
 
 # UI configuration
 !define MUI_ABORTWARNING
@@ -42,9 +45,6 @@ OutFile "pGinaPlus-${VERSION}-setup.exe" ; Output file
 !insertmacro MUI_UNPAGE_COMPONENTS
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
-
-# Custom function callbacks
-!define MUI_CUSTOMFUNCTION_GUIINIT GuiInit
 
 # Language files
 !insertmacro MUI_LANGUAGE "English"
@@ -74,16 +74,12 @@ Function .onInit
     MessageBox MB_OK|MB_ICONSTOP "${APPNAME} requires the .NET Framework 4 (4.8 recommended).$\r$\nInstall it from https://dotnet.microsoft.com/download/dotnet-framework and run this setup again."
     Abort
   ${EndIf}
-FunctionEnd
 
-Function GuiInit
-  # Determine the installation directory.  If were 64 bit, use
-  # PROGRAMFILES64, otherwise, use PROGRAMFILES. 
+  # The installation directory is set by InstallDir above. pGina 3.x set it in
+  # .onGUIInit, which doesn't run for silent installs, so "setup.exe /S" had no
+  # installation directory.
   ${If} ${RunningX64}
-    StrCpy $INSTDIR "$PROGRAMFILES64\pGina"
     SetRegView 64
-  ${Else}
-    StrCpy $INSTDIR "$PROGRAMFILES\pGina"
   ${EndIf}
 FunctionEnd
 

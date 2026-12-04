@@ -1,0 +1,997 @@
+# Public API of Abstractions, pGina.Shared and pGina.Core that plugins may use.
+# Checked by Tests\RegressionTests (msbuild pGinaBuild.msbuild.xml /t:Test).
+# Never remove or change a line: that breaks plugins. Regenerate after adding
+# public API with: Tests\bin\pGina.RegressionTests.exe --update-api-baseline
+Abstractions.dll | base Abstractions.Helpers.TimedCache`2 : 
+Abstractions.dll | base Abstractions.Logging.LibraryLogging+MessageHandler : System.MulticastDelegate
+Abstractions.dll | base Abstractions.Pipes.PipeClient : Abstractions.Pipes.Pipe
+Abstractions.dll | base Abstractions.Pipes.PipeServer : Abstractions.Pipes.Pipe
+Abstractions.dll | base Abstractions.Settings.DynamicSetting : System.Dynamic.DynamicObject
+Abstractions.dll | base Abstractions.Settings.DynamicSettings : System.Dynamic.DynamicObject
+Abstractions.dll | enum Abstractions.Logging.LibraryLogging+Level.Debug = 1
+Abstractions.dll | enum Abstractions.Logging.LibraryLogging+Level.Error = 3
+Abstractions.dll | enum Abstractions.Logging.LibraryLogging+Level.Info = 0
+Abstractions.dll | enum Abstractions.Logging.LibraryLogging+Level.Warn = 2
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+AuthFlags.AF_OP_ACCOUNTS = 8
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+AuthFlags.AF_OP_COMM = 2
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+AuthFlags.AF_OP_PRINT = 1
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+AuthFlags.AF_OP_SERVER = 4
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+DBT.CONFIGCHANGECANCELED = 25
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+DBT.CONFIGCHANGED = 24
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+DBT.CUSTOMEVENT = 32774
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+DBT.DEVICEARRIVAL = 32768
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+DBT.DEVICEQUERYREMOVE = 32769
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+DBT.DEVICEQUERYREMOVEFAILED = 32770
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+DBT.DEVICEREMOVECOMPLETE = 32772
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+DBT.DEVICEREMOVEPENDING = 32771
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+DBT.DEVICETYPESPECIFIC = 32773
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+DBT.DEVNODES_CHANGED = 7
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+DBT.QUERYCHANGECONFIG = 23
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+DBT.USERDEFINED = 65535
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+PBT.APMBATTERYLOW = 9
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+PBT.APMOEMEVENT = 11
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+PBT.APMPOWERSTATUSCHANGE = 10
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+PBT.APMQUERYSUSPEND = 0
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+PBT.APMQUERYSUSPENDFAILED = 2
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+PBT.APMRESUMEAUTOMATIC = 18
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+PBT.APMRESUMECRITICAL = 6
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+PBT.APMRESUMESUSPEND = 7
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+PBT.APMSUSPEND = 4
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+PBT.POWERSETTINGCHANGE = 32787
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+RegistryLocation.HKEY_CLASSES_ROOT = 0
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+RegistryLocation.HKEY_CURRENT_CONFIG = 4
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+RegistryLocation.HKEY_CURRENT_USER = 1
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+RegistryLocation.HKEY_LOCAL_MACHINE = 2
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+RegistryLocation.HKEY_USERS = 3
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept.SERVICE_ACCEPT_HARDWAREPROFILECHANGE = 32
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept.SERVICE_ACCEPT_NETBINDCHANGE = 16
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept.SERVICE_ACCEPT_PARAMCHANGE = 8
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept.SERVICE_ACCEPT_PAUSE_CONTINUE = 2
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept.SERVICE_ACCEPT_POWEREVENT = 64
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept.SERVICE_ACCEPT_PRESHUTDOWN = 256
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept.SERVICE_ACCEPT_SESSIONCHANGE = 128
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept.SERVICE_ACCEPT_SHUTDOWN = 4
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept.SERVICE_ACCEPT_STOP = 1
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept.SERVICE_ACCEPT_TIMECHANGE = 512
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept.SERVICE_ACCEPT_TRIGGEREVENT = 1024
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept.SERVICE_ACCEPT_USERMODEREBOOT = 2048
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_CONTINUE = 3
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_DEVICEEVENT = 11
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_HARDWAREPROFILECHANGE = 12
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_INTERROGATE = 4
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_NETBINDADD = 7
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_NETBINDDISABLE = 10
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_NETBINDENABLE = 9
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_NETBINDREMOVE = 8
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_PARAMCHANGE = 6
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_PAUSE = 2
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_POWEREVENT = 13
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_PRESHUTDOWN = 15
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_SESSIONCHANGE = 14
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_SHUTDOWN = 5
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_STOP = 1
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_TIMECHANGE = 16
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_TRIGGEREVENT = 32
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+ServiceControl.SERVICE_CONTROL_USERMODEREBOOT = 64
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_ACCOUNTDISABLE = 2
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_DONT_EXPIRE_PASSWD = 65536
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_DONT_REQUIRE_PREAUTH = 4194304
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_ENCRYPTED_TEXT_PASSWORD_ALLOWED = 128
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_HOMEDIR_REQUIRED = 8
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_INTERDOMAIN_TRUST_ACCOUNT = 2048
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_LOCKOUT = 16
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_MNS_LOGON_ACCOUNT = 131072
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_NORMAL_ACCOUNT = 512
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_NOT_DELEGATED = 1048576
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_PARTIAL_SECRETS_ACCOUNT = 67108864
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_PASSWD_CANT_CHANGE = 64
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_PASSWD_NOTREQD = 32
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_PASSWORD_EXPIRED = 8388608
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_SCRIPT = 1
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_SERVER_TRUST_ACCOUNT = 8192
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_SMARTCARD_REQUIRED = 262144
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_TEMP_DUPLICATE_ACCOUNT = 256
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_TRUSTED_FOR_DELEGATION = 524288
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_TRUSTED_TO_AUTHENTICATE_FOR_DELEGATION = 16777216
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_USE_DES_KEY_ONLY = 2097152
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserFlags.UF_WORKSTATION_TRUST_ACCOUNT = 4096
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserPrivileges.USER_PRIV_ADMIN = 2
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserPrivileges.USER_PRIV_GUEST = 0
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+UserPrivileges.USER_PRIV_USER = 1
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+WM.DEVICECHANGE = 537
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+WM.POWERBROADCAST = 536
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+WM.WTSSESSION_CHANGE = 689
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+WTS.CONSOLE_CONNECT = 1
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+WTS.CONSOLE_DISCONNECT = 2
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+WTS.REMOTE_CONNECT = 3
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+WTS.REMOTE_DISCONNECT = 4
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+WTS.SESSION_CREATE = 10
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+WTS.SESSION_LOCK = 7
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+WTS.SESSION_LOGOFF = 6
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+WTS.SESSION_LOGON = 5
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+WTS.SESSION_REMOTE_CONTROL = 9
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+WTS.SESSION_TERMINATE = 11
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+WTS.SESSION_UNLOCK = 8
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+baseKey.HKEY_CLASSES_ROOT = 2147483648
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+baseKey.HKEY_CURRENT_CONFIG = 2147483653
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+baseKey.HKEY_CURRENT_USER = 2147483649
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+baseKey.HKEY_LOCAL_MACHINE = 2147483650
+Abstractions.dll | enum Abstractions.WindowsApi.pInvokes+structenums+baseKey.HKEY_USERS = 2147483651
+Abstractions.dll | implements Abstractions.Helpers.ObjectCache`2 : System.IDisposable
+Abstractions.dll | implements Abstractions.Helpers.TimedCache`2 : System.IDisposable
+Abstractions.dll | implements Abstractions.Logging.LibraryLogging+Level : System.IComparable
+Abstractions.dll | implements Abstractions.Logging.LibraryLogging+Level : System.IConvertible
+Abstractions.dll | implements Abstractions.Logging.LibraryLogging+Level : System.IFormattable
+Abstractions.dll | implements Abstractions.Logging.LibraryLogging+MessageHandler : System.ICloneable
+Abstractions.dll | implements Abstractions.Logging.LibraryLogging+MessageHandler : System.Runtime.Serialization.ISerializable
+Abstractions.dll | implements Abstractions.Settings.DynamicSetting : System.Dynamic.IDynamicMetaObjectProvider
+Abstractions.dll | implements Abstractions.Settings.DynamicSettings : System.Dynamic.IDynamicMetaObjectProvider
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+AuthFlags : System.IComparable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+AuthFlags : System.IConvertible
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+AuthFlags : System.IFormattable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+DBT : System.IComparable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+DBT : System.IConvertible
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+DBT : System.IFormattable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+PBT : System.IComparable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+PBT : System.IConvertible
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+PBT : System.IFormattable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+RegistryLocation : System.IComparable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+RegistryLocation : System.IConvertible
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+RegistryLocation : System.IFormattable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept : System.IComparable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept : System.IConvertible
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept : System.IFormattable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+ServiceControl : System.IComparable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+ServiceControl : System.IConvertible
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+ServiceControl : System.IFormattable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+UserFlags : System.IComparable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+UserFlags : System.IConvertible
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+UserFlags : System.IFormattable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+UserPrivileges : System.IComparable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+UserPrivileges : System.IConvertible
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+UserPrivileges : System.IFormattable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+WM : System.IComparable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+WM : System.IConvertible
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+WM : System.IFormattable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+WTS : System.IComparable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+WTS : System.IConvertible
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+WTS : System.IFormattable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+baseKey : System.IComparable
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+baseKey : System.IConvertible
+Abstractions.dll | implements Abstractions.WindowsApi.pInvokes+structenums+baseKey : System.IFormattable
+Abstractions.dll | member Abstractions.Helpers.ObjectCache`2 :: Constructor Void .ctor()
+Abstractions.dll | member Abstractions.Helpers.ObjectCache`2 :: Method System.Collections.Generic.List`1[KeyType] GetAll()
+Abstractions.dll | member Abstractions.Helpers.ObjectCache`2 :: Method Void Dispose()
+Abstractions.dll | member Abstractions.Helpers.ObjectCache`2 :: virtual Method Boolean Exists(KeyType)
+Abstractions.dll | member Abstractions.Helpers.ObjectCache`2 :: virtual Method ValueType Get(KeyType)
+Abstractions.dll | member Abstractions.Helpers.ObjectCache`2 :: virtual Method Void Add(KeyType, ValueType)
+Abstractions.dll | member Abstractions.Helpers.ObjectCache`2 :: virtual Method Void Remove(KeyType)
+Abstractions.dll | member Abstractions.Helpers.TimedCache`2 :: Constructor Void .ctor()
+Abstractions.dll | member Abstractions.Helpers.TimedCache`2 :: Constructor Void .ctor(System.TimeSpan)
+Abstractions.dll | member Abstractions.Helpers.TimedCache`2 :: Method ValueType Get(KeyType, Boolean)
+Abstractions.dll | member Abstractions.Helpers.TimedCache`2 :: virtual Method ValueType Get(KeyType)
+Abstractions.dll | member Abstractions.Logging.LibraryLogging :: static Method Void AddListener(Level, MessageHandler)
+Abstractions.dll | member Abstractions.Logging.LibraryLogging :: static Method Void Debug(System.String, System.Object[])
+Abstractions.dll | member Abstractions.Logging.LibraryLogging :: static Method Void Error(System.String, System.Object[])
+Abstractions.dll | member Abstractions.Logging.LibraryLogging :: static Method Void Info(System.String, System.Object[])
+Abstractions.dll | member Abstractions.Logging.LibraryLogging :: static Method Void RemoveListener(Level, MessageHandler)
+Abstractions.dll | member Abstractions.Logging.LibraryLogging :: static Method Void Warn(System.String, System.Object[])
+Abstractions.dll | member Abstractions.Logging.LibraryLogging+MessageHandler :: Constructor Void .ctor(System.Object, IntPtr)
+Abstractions.dll | member Abstractions.Logging.LibraryLogging+MessageHandler :: virtual Method System.IAsyncResult BeginInvoke(System.String, System.Object[], System.AsyncCallback, System.Object)
+Abstractions.dll | member Abstractions.Logging.LibraryLogging+MessageHandler :: virtual Method Void EndInvoke(System.IAsyncResult)
+Abstractions.dll | member Abstractions.Logging.LibraryLogging+MessageHandler :: virtual Method Void Invoke(System.String, System.Object[])
+Abstractions.dll | member Abstractions.Pipes.Pipe :: Method System.Func`3[System.IO.BinaryReader,System.IO.BinaryWriter,System.Boolean] get_StreamAction()
+Abstractions.dll | member Abstractions.Pipes.Pipe :: Method System.String get_Name()
+Abstractions.dll | member Abstractions.Pipes.Pipe :: Property System.Func`3[System.IO.BinaryReader,System.IO.BinaryWriter,System.Boolean] StreamAction
+Abstractions.dll | member Abstractions.Pipes.Pipe :: Property System.String Name
+Abstractions.dll | member Abstractions.Pipes.PipeClient :: Constructor Void .ctor(System.String)
+Abstractions.dll | member Abstractions.Pipes.PipeClient :: Constructor Void .ctor(System.String, System.Func`2[System.Collections.Generic.IDictionary`2[System.String,System.Object],System.Collections.Generic.IDictionary`2[System.String,System.Object]])
+Abstractions.dll | member Abstractions.Pipes.PipeClient :: Constructor Void .ctor(System.String, System.Func`3[System.IO.BinaryReader,System.IO.BinaryWriter,System.Boolean])
+Abstractions.dll | member Abstractions.Pipes.PipeClient :: Method Void Start(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+Abstractions.dll | member Abstractions.Pipes.PipeClient :: Method Void Start(System.Collections.Generic.IDictionary`2[System.String,System.Object], Int32)
+Abstractions.dll | member Abstractions.Pipes.PipeClient :: Method Void Start(System.Func`2[System.Collections.Generic.IDictionary`2[System.String,System.Object],System.Collections.Generic.IDictionary`2[System.String,System.Object]], System.Collections.Generic.IDictionary`2[System.String,System.Object], Int32)
+Abstractions.dll | member Abstractions.Pipes.PipeClient :: Method Void Start(System.Func`3[System.IO.BinaryReader,System.IO.BinaryWriter,System.Boolean], System.Collections.Generic.IDictionary`2[System.String,System.Object], Int32)
+Abstractions.dll | member Abstractions.Pipes.PipeMessage :: static Field Byte CurrentMessageFormatVersion = 1
+Abstractions.dll | member Abstractions.Pipes.PipeMessage :: static Method Byte[] Marshal(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+Abstractions.dll | member Abstractions.Pipes.PipeMessage :: static Method System.Collections.Generic.IDictionary`2[System.String,System.Object] Demarshal(Byte[])
+Abstractions.dll | member Abstractions.Pipes.PipeServer :: Constructor Void .ctor(System.String, Int32, System.Func`2[System.Collections.Generic.IDictionary`2[System.String,System.Object],System.Collections.Generic.IDictionary`2[System.String,System.Object]])
+Abstractions.dll | member Abstractions.Pipes.PipeServer :: Constructor Void .ctor(System.String, Int32, System.Func`3[System.IO.BinaryReader,System.IO.BinaryWriter,System.Boolean])
+Abstractions.dll | member Abstractions.Pipes.PipeServer :: Method Int32 get_MaxClients()
+Abstractions.dll | member Abstractions.Pipes.PipeServer :: Method Void Start()
+Abstractions.dll | member Abstractions.Pipes.PipeServer :: Method Void Stop()
+Abstractions.dll | member Abstractions.Pipes.PipeServer :: Property Int32 MaxClients
+Abstractions.dll | member Abstractions.Settings.DynamicSetting :: Constructor Void .ctor(System.String, System.Object)
+Abstractions.dll | member Abstractions.Settings.DynamicSetting :: Method System.Object get_RawValue()
+Abstractions.dll | member Abstractions.Settings.DynamicSetting :: Method System.String get_Name()
+Abstractions.dll | member Abstractions.Settings.DynamicSetting :: Method Void set_Name(System.String)
+Abstractions.dll | member Abstractions.Settings.DynamicSetting :: Method Void set_RawValue(System.Object)
+Abstractions.dll | member Abstractions.Settings.DynamicSetting :: Property System.Object RawValue
+Abstractions.dll | member Abstractions.Settings.DynamicSetting :: Property System.String Name
+Abstractions.dll | member Abstractions.Settings.DynamicSetting :: virtual Method Boolean TryConvert(System.Dynamic.ConvertBinder, System.Object ByRef)
+Abstractions.dll | member Abstractions.Settings.DynamicSetting :: virtual Method Boolean TryGetMember(System.Dynamic.GetMemberBinder, System.Object ByRef)
+Abstractions.dll | member Abstractions.Settings.DynamicSetting :: virtual Method Boolean TryInvokeMember(System.Dynamic.InvokeMemberBinder, System.Object[], System.Object ByRef)
+Abstractions.dll | member Abstractions.Settings.DynamicSetting :: virtual Method System.String ToString()
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: Constructor Void .ctor()
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: Constructor Void .ctor(System.String)
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: Method Abstractions.Settings.DynamicSetting GetSetting(System.String)
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: Method Abstractions.Settings.DynamicSetting GetSetting(System.String, System.Object)
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: Method System.Collections.Generic.Dictionary`2[System.String,System.String] GetSettings(System.String[])
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: Method System.String GetEncryptedSetting(System.String)
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: Method System.String GetEncryptedSetting(System.String, Byte[])
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: Method Void SetDefault(System.String, System.Object)
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: Method Void SetDefaultEncryptedSetting(System.String, System.String)
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: Method Void SetDefaultEncryptedSetting(System.String, System.String, Byte[])
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: Method Void SetEncryptedSetting(System.String, System.String)
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: Method Void SetEncryptedSetting(System.String, System.String, Byte[])
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: Method Void SetSetting(System.String, System.Object)
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: readonly static Field System.String ROOT_KEY
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: virtual Method Boolean TryGetMember(System.Dynamic.GetMemberBinder, System.Object ByRef)
+Abstractions.dll | member Abstractions.Settings.DynamicSettings :: virtual Method Boolean TrySetMember(System.Dynamic.SetMemberBinder, System.Object)
+Abstractions.dll | member Abstractions.Windows.Networking :: Property System.Func`1[System.String] LogFileProvider
+Abstractions.dll | member Abstractions.Windows.Networking :: static Method Boolean email(System.String[], System.String[], System.String, System.String, System.String, System.String, Boolean)
+Abstractions.dll | member Abstractions.Windows.Networking :: static Method Boolean sendMail(System.Collections.Generic.Dictionary`2[System.String,System.String], System.String, System.String, System.String, System.String)
+Abstractions.dll | member Abstractions.Windows.Networking :: static Method System.DateTime GetNetworkTime(System.String[])
+Abstractions.dll | member Abstractions.Windows.Networking :: static Method System.Func`1[System.String] get_LogFileProvider()
+Abstractions.dll | member Abstractions.Windows.Networking :: static Method Void set_LogFileProvider(System.Func`1[System.String])
+Abstractions.dll | member Abstractions.Windows.OsInfo :: Constructor Void .ctor()
+Abstractions.dll | member Abstractions.Windows.OsInfo :: static Method Boolean Is10OrLater()
+Abstractions.dll | member Abstractions.Windows.OsInfo :: static Method Boolean Is64Bit()
+Abstractions.dll | member Abstractions.Windows.OsInfo :: static Method Boolean Is7OrLater()
+Abstractions.dll | member Abstractions.Windows.OsInfo :: static Method Boolean Is8OrLater()
+Abstractions.dll | member Abstractions.Windows.OsInfo :: static Method Boolean Is8oneOrLater()
+Abstractions.dll | member Abstractions.Windows.OsInfo :: static Method Boolean IsVistaOrLater()
+Abstractions.dll | member Abstractions.Windows.OsInfo :: static Method Boolean IsWindows()
+Abstractions.dll | member Abstractions.Windows.OsInfo :: static Method System.String OsDescription()
+Abstractions.dll | member Abstractions.Windows.Security :: Constructor Void .ctor()
+Abstractions.dll | member Abstractions.Windows.Security :: static Method Boolean RegSec(RegistryLocation, System.String, System.String)
+Abstractions.dll | member Abstractions.Windows.Security :: static Method Boolean RemoveAccRuleFromUnknownUser(System.String)
+Abstractions.dll | member Abstractions.Windows.Security :: static Method Boolean ReplaceDirectorySecurity(System.String, System.Security.Principal.IdentityReference[], System.Security.AccessControl.FileSystemRights, System.Security.AccessControl.AccessControlType, System.Security.AccessControl.InheritanceFlags, System.Security.AccessControl.PropagationFlags)
+Abstractions.dll | member Abstractions.Windows.Security :: static Method Boolean ReplaceDirectorySecurity(System.String, System.String[], System.Security.AccessControl.FileSystemRights, System.Security.AccessControl.AccessControlType, System.Security.AccessControl.InheritanceFlags, System.Security.AccessControl.PropagationFlags)
+Abstractions.dll | member Abstractions.Windows.Security :: static Method Boolean ReplaceFileSecurity(System.String, System.Security.Principal.IdentityReference[], System.Security.AccessControl.FileSystemRights, System.Security.AccessControl.AccessControlType, System.Security.AccessControl.InheritanceFlags, System.Security.AccessControl.PropagationFlags)
+Abstractions.dll | member Abstractions.Windows.Security :: static Method Boolean ReplaceFileSecurity(System.String, System.String[], System.Security.AccessControl.FileSystemRights, System.Security.AccessControl.AccessControlType, System.Security.AccessControl.InheritanceFlags, System.Security.AccessControl.PropagationFlags)
+Abstractions.dll | member Abstractions.Windows.Security :: static Method Boolean SetDirOwner(System.String, System.Security.Principal.IdentityReference)
+Abstractions.dll | member Abstractions.Windows.Security :: static Method Boolean SetDirOwner(System.String, System.String)
+Abstractions.dll | member Abstractions.Windows.Security :: static Method Boolean SetDirectorySecurity(System.String, System.Security.Principal.IdentityReference[], System.Security.AccessControl.FileSystemRights, System.Security.AccessControl.AccessControlType, System.Security.AccessControl.InheritanceFlags, System.Security.AccessControl.PropagationFlags)
+Abstractions.dll | member Abstractions.Windows.Security :: static Method Boolean SetDirectorySecurity(System.String, System.String[], System.Security.AccessControl.FileSystemRights, System.Security.AccessControl.AccessControlType, System.Security.AccessControl.InheritanceFlags, System.Security.AccessControl.PropagationFlags)
+Abstractions.dll | member Abstractions.Windows.Security :: static Method Boolean SetRecDirAttrib(System.IO.DirectoryInfo, System.IO.FileAttributes)
+Abstractions.dll | member Abstractions.Windows.Security :: static Method System.Security.Principal.SecurityIdentifier GetSIDFromName(System.String)
+Abstractions.dll | member Abstractions.Windows.Security :: static Method System.Security.Principal.SecurityIdentifier GetWellknownSID(System.Security.Principal.WellKnownSidType)
+Abstractions.dll | member Abstractions.Windows.Security :: static Method System.String GetNameFromSID(System.Security.Principal.SecurityIdentifier)
+Abstractions.dll | member Abstractions.Windows.Security :: static Method System.String GetWellKnownName(System.Security.Principal.WellKnownSidType)
+Abstractions.dll | member Abstractions.Windows.User :: Constructor Void .ctor()
+Abstractions.dll | member Abstractions.Windows.User :: static Method Boolean DelProfileList(System.String)
+Abstractions.dll | member Abstractions.Windows.User :: static Method Boolean FixProfileList(System.String)
+Abstractions.dll | member Abstractions.Windows.User :: static Method Boolean QueryQuota(RegistryLocation, System.String)
+Abstractions.dll | member Abstractions.Windows.User :: static Method Boolean SetQuota(RegistryLocation, System.String, UInt32)
+Abstractions.dll | member Abstractions.Windows.User :: static Method System.Collections.Generic.List`1[System.String] GetProfileDirs(System.Security.Principal.SecurityIdentifier)
+Abstractions.dll | member Abstractions.Windows.User :: static Method System.Nullable`1[System.Boolean] IsProfileTemp(System.String)
+Abstractions.dll | member Abstractions.Windows.User :: static Method System.String GetProfileDir(System.Security.Principal.SecurityIdentifier)
+Abstractions.dll | member Abstractions.Windows.User :: static Method System.String GetProfileDir(System.String, System.String, System.Security.Principal.SecurityIdentifier)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: Constructor Void .ctor()
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean CloseHandle(IntPtr)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean DeleteProfile(System.Security.Principal.SecurityIdentifier)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean DisconnectNetworkDrive(System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean DomainMember(System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean IsSessionLoggedOFF(Int32)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean LogoffSession(Int32)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean MapNetworkDrive(System.String, System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean MapNetworkDrive(System.String, System.String, System.String, Boolean)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean RegistryCloseKey(UIntPtr)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean RegistryCopyKey(UIntPtr, System.String, UIntPtr)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean RegistryDeleteTree(baseKey, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean RegistryLoad(RegistryLocation, System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean RegistryUnLoad(RegistryLocation, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean SendMessageToUser(Int32, System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean SetPreshutdownTimeout(System.Runtime.InteropServices.SafeHandle, SERVICE_STATUS ByRef)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean SetPreshutdownTimeout(System.Runtime.InteropServices.SafeHandle, System.TimeSpan)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean SetServiceStopped(IntPtr, SERVICE_STATUS ByRef)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean ShutdownPending(IntPtr, SERVICE_STATUS ByRef, System.TimeSpan)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean StartProcessAsUserWait(System.String, System.String, System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean StartProcessInSessionWait(Int32, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean StartUserProcessInSessionWait(Int32, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean TryStartUserProcessInSession(Int32, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean UserADD(System.String, System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean UserDel(System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean UserExists(System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean UserExists(System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean UserGet(System.String, System.String, USER_INFO_4 ByRef)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean UserGet(System.String, USER_INFO_4 ByRef)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean UserMod(System.String, USER_INFO_4)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean ValidateCredentials(System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean ValidateCredentials(System.String, System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean ValidateUser(System.String, System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean WTSRegister(IntPtr)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Boolean WTSUnRegister(IntPtr)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Int32 GetSessionId()
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Int64[] GetFreeShareSpace(System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method IntPtr GetUserToken(System.String, System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method IntPtr WTSQueryUserToken(Int32)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Microsoft.Win32.RegistryKey GetRegistryLocation(RegistryLocation)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method OSVERSIONINFOW VersionsInfo()
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.Collections.Generic.Dictionary`2[System.Int32,System.Collections.Generic.List`1[System.String]] GetSessionContext()
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.Collections.Generic.List`1[System.Int32] GetSessionIds()
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.Collections.Generic.List`1[System.String] GetInteractiveUserList()
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.Collections.Generic.List`1[System.String] GetSessionContext(Int32)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.Collections.Generic.List`1[System.String] GetSessionContextParser(Int32, System.Collections.Generic.Dictionary`2[System.Int32,System.Collections.Generic.List`1[System.String]])
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.Diagnostics.Process StartProcessInSession(Int32, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.Diagnostics.Process StartProcessWithToken(IntPtr, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.Diagnostics.Process StartUserProcessInSession(Int32, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.Net.NetworkCredential GetCredentials(System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.String CreateUserProfileDir(IntPtr, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.String GetMachineDomainMembership()
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.String GetMachineDomainMembershipEX()
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.String GetOrSetUserProfileDir(System.String, System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.String GetUserDomain(Int32)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.String GetUserName(Int32)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.String GetUserProfileDir(IntPtr)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.String GetUserProfilePath(IntPtr)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.String LastError()
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.String LastError(Int32)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method System.String UserChangePassword(System.String, System.String, System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method UInt32 CProcess(System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method UIntPtr RegistryCreateKey(baseKey, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method UIntPtr RegistryOpenKey(baseKey, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Void MapDriveInSession(Int32, System.String, System.String, System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes :: static Method Void MapNetworkDrive(System.String, System.String, System.String, System.String)
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums :: Constructor Void .ctor()
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+OSVERSIONINFOW :: Field Char[] szCSDVersion
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+OSVERSIONINFOW :: Field Int32 dwBuildNumber
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+OSVERSIONINFOW :: Field Int32 dwMajorVersion
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+OSVERSIONINFOW :: Field Int32 dwMinorVersion
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+OSVERSIONINFOW :: Field Int32 dwPlatformId
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+SERVICE_STATUS :: Field Int32 checkPoint
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+SERVICE_STATUS :: Field Int32 controlsAccepted
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+SERVICE_STATUS :: Field Int32 currentState
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+SERVICE_STATUS :: Field Int32 serviceSpecificExitCode
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+SERVICE_STATUS :: Field Int32 serviceType
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+SERVICE_STATUS :: Field Int32 waitHint
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+SERVICE_STATUS :: Field Int32 win32ExitCode
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field AuthFlags auth_flags
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field Int32 acct_expires
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field Int32 bad_pw_count
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field Int32 code_page
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field Int32 country_code
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field Int32 last_logoff
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field Int32 last_logon
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field Int32 max_storage
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field Int32 num_logons
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field Int32 password_age
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field Int32 password_expired
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field Int32 primary_group_id
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field Int32 units_per_week
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field IntPtr logon_hours
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field IntPtr user_sid
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field System.String comment
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field System.String full_name
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field System.String home_dir
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field System.String home_dir_drive
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field System.String logon_server
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field System.String name
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field System.String parms
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field System.String password
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field System.String profile
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field System.String script_path
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field System.String usr_comment
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field System.String workstations
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field UserFlags flags
+Abstractions.dll | member Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 :: Field UserPrivileges priv
+Abstractions.dll | type Abstractions.Helpers.ObjectCache`2 class
+Abstractions.dll | type Abstractions.Helpers.TimedCache`2 class
+Abstractions.dll | type Abstractions.Logging.LibraryLogging static class
+Abstractions.dll | type Abstractions.Logging.LibraryLogging+Level enum
+Abstractions.dll | type Abstractions.Logging.LibraryLogging+MessageHandler sealed class
+Abstractions.dll | type Abstractions.Pipes.Pipe abstract class
+Abstractions.dll | type Abstractions.Pipes.PipeClient class
+Abstractions.dll | type Abstractions.Pipes.PipeMessage static class
+Abstractions.dll | type Abstractions.Pipes.PipeServer class
+Abstractions.dll | type Abstractions.Settings.DynamicSetting class
+Abstractions.dll | type Abstractions.Settings.DynamicSettings class
+Abstractions.dll | type Abstractions.Windows.Networking static class
+Abstractions.dll | type Abstractions.Windows.OsInfo class
+Abstractions.dll | type Abstractions.Windows.Security class
+Abstractions.dll | type Abstractions.Windows.User class
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes class
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums class
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums+AuthFlags enum
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums+DBT enum
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums+OSVERSIONINFOW struct
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums+PBT enum
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums+RegistryLocation enum
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums+SERVICE_STATUS struct
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums+ServiceAccept enum
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums+ServiceControl enum
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums+USER_INFO_4 struct
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums+UserFlags enum
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums+UserPrivileges enum
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums+WM enum
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums+WTS enum
+Abstractions.dll | type Abstractions.WindowsApi.pInvokes+structenums+baseKey enum
+pGina.Core.dll | base pGina.Core.Messages.ChangePasswordRequestMessage : pGina.Core.Messages.MessageBase
+pGina.Core.dll | base pGina.Core.Messages.ChangePasswordResponseMessage : pGina.Core.Messages.ChangePasswordRequestMessage
+pGina.Core.dll | base pGina.Core.Messages.DynamicLabelRequestMessage : pGina.Core.Messages.MessageBase
+pGina.Core.dll | base pGina.Core.Messages.DynamicLabelResponseMessage : pGina.Core.Messages.DynamicLabelRequestMessage
+pGina.Core.dll | base pGina.Core.Messages.EmptyMessage : pGina.Core.Messages.MessageBase
+pGina.Core.dll | base pGina.Core.Messages.LogMessage : pGina.Core.Messages.MessageBase
+pGina.Core.dll | base pGina.Core.Messages.LoginInfoChangeMessage : pGina.Core.Messages.LoginRequestMessage
+pGina.Core.dll | base pGina.Core.Messages.LoginRequestMessage : pGina.Core.Messages.MessageBase
+pGina.Core.dll | base pGina.Core.Messages.LoginResponseMessage : pGina.Core.Messages.LoginRequestMessage
+pGina.Core.dll | base pGina.Core.Messages.UserInformationRequestMessage : pGina.Core.Messages.MessageBase
+pGina.Core.dll | base pGina.Core.Messages.UserInformationResponseMessage : pGina.Core.Messages.UserInformationRequestMessage
+pGina.Core.dll | enum pGina.Core.Messages.LoginRequestMessage+LoginReason.CredUI = 2
+pGina.Core.dll | enum pGina.Core.Messages.LoginRequestMessage+LoginReason.Login = 0
+pGina.Core.dll | enum pGina.Core.Messages.LoginRequestMessage+LoginReason.Unlock = 1
+pGina.Core.dll | enum pGina.Core.Messages.MessageType.Ack = 3
+pGina.Core.dll | enum pGina.Core.Messages.MessageType.ChangePasswordRequest = 12
+pGina.Core.dll | enum pGina.Core.Messages.MessageType.ChangePasswordResponse = 13
+pGina.Core.dll | enum pGina.Core.Messages.MessageType.Disconnect = 2
+pGina.Core.dll | enum pGina.Core.Messages.MessageType.DynLabelRequest = 7
+pGina.Core.dll | enum pGina.Core.Messages.MessageType.DynLabelResponse = 8
+pGina.Core.dll | enum pGina.Core.Messages.MessageType.Hello = 1
+pGina.Core.dll | enum pGina.Core.Messages.MessageType.Log = 4
+pGina.Core.dll | enum pGina.Core.Messages.MessageType.LoginInfoChange = 9
+pGina.Core.dll | enum pGina.Core.Messages.MessageType.LoginRequest = 5
+pGina.Core.dll | enum pGina.Core.Messages.MessageType.LoginResponse = 6
+pGina.Core.dll | enum pGina.Core.Messages.MessageType.Unknown = 0
+pGina.Core.dll | enum pGina.Core.Messages.MessageType.UserInfoRequest = 10
+pGina.Core.dll | enum pGina.Core.Messages.MessageType.UserInfoResponse = 11
+pGina.Core.dll | enum pGina.Core.PluginLoader+State.AuthenticateEnabled = 2
+pGina.Core.dll | enum pGina.Core.PluginLoader+State.AuthorizeEnabled = 4
+pGina.Core.dll | enum pGina.Core.PluginLoader+State.ChangePasswordEnabled = 32
+pGina.Core.dll | enum pGina.Core.PluginLoader+State.GatewayEnabled = 8
+pGina.Core.dll | enum pGina.Core.PluginLoader+State.NotificationEnabled = 16
+pGina.Core.dll | enum pGina.Core.PluginLoader+State.UIEnabled = 1
+pGina.Core.dll | implements pGina.Core.Messages.LoginRequestMessage+LoginReason : System.IComparable
+pGina.Core.dll | implements pGina.Core.Messages.LoginRequestMessage+LoginReason : System.IConvertible
+pGina.Core.dll | implements pGina.Core.Messages.LoginRequestMessage+LoginReason : System.IFormattable
+pGina.Core.dll | implements pGina.Core.Messages.MessageType : System.IComparable
+pGina.Core.dll | implements pGina.Core.Messages.MessageType : System.IConvertible
+pGina.Core.dll | implements pGina.Core.Messages.MessageType : System.IFormattable
+pGina.Core.dll | implements pGina.Core.PluginLoader+State : System.IComparable
+pGina.Core.dll | implements pGina.Core.PluginLoader+State : System.IConvertible
+pGina.Core.dll | implements pGina.Core.PluginLoader+State : System.IFormattable
+pGina.Core.dll | member pGina.Core.Framework :: static Method Void Init()
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Constructor Void .ctor()
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Constructor Void .ctor(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Method System.String get_Domain()
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Method System.String get_NewPassword()
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Method System.String get_OldPassword()
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Method System.String get_Username()
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Method Void set_Domain(System.String)
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Method Void set_NewPassword(System.String)
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Method Void set_OldPassword(System.String)
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Method Void set_Username(System.String)
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Property System.String Domain
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Property System.String NewPassword
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Property System.String OldPassword
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Property System.String Username
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: virtual Method System.Collections.Generic.IDictionary`2[System.String,System.Object] ToDict()
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: virtual Method Void FromDict(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordResponseMessage :: Constructor Void .ctor()
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordResponseMessage :: Constructor Void .ctor(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordResponseMessage :: Method Boolean get_Result()
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordResponseMessage :: Method System.String get_Message()
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordResponseMessage :: Method Void set_Message(System.String)
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordResponseMessage :: Method Void set_Result(Boolean)
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordResponseMessage :: Property Boolean Result
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordResponseMessage :: Property System.String Message
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordResponseMessage :: virtual Method System.Collections.Generic.IDictionary`2[System.String,System.Object] ToDict()
+pGina.Core.dll | member pGina.Core.Messages.ChangePasswordResponseMessage :: virtual Method Void FromDict(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.DynamicLabelRequestMessage :: Constructor Void .ctor()
+pGina.Core.dll | member pGina.Core.Messages.DynamicLabelRequestMessage :: Constructor Void .ctor(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.DynamicLabelRequestMessage :: Method System.String get_Name()
+pGina.Core.dll | member pGina.Core.Messages.DynamicLabelRequestMessage :: Method Void set_Name(System.String)
+pGina.Core.dll | member pGina.Core.Messages.DynamicLabelRequestMessage :: Property System.String Name
+pGina.Core.dll | member pGina.Core.Messages.DynamicLabelRequestMessage :: virtual Method System.Collections.Generic.IDictionary`2[System.String,System.Object] ToDict()
+pGina.Core.dll | member pGina.Core.Messages.DynamicLabelRequestMessage :: virtual Method Void FromDict(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.DynamicLabelResponseMessage :: Constructor Void .ctor()
+pGina.Core.dll | member pGina.Core.Messages.DynamicLabelResponseMessage :: Constructor Void .ctor(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.DynamicLabelResponseMessage :: Method System.String get_Text()
+pGina.Core.dll | member pGina.Core.Messages.DynamicLabelResponseMessage :: Method Void set_Text(System.String)
+pGina.Core.dll | member pGina.Core.Messages.DynamicLabelResponseMessage :: Property System.String Text
+pGina.Core.dll | member pGina.Core.Messages.DynamicLabelResponseMessage :: virtual Method System.Collections.Generic.IDictionary`2[System.String,System.Object] ToDict()
+pGina.Core.dll | member pGina.Core.Messages.DynamicLabelResponseMessage :: virtual Method Void FromDict(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.EmptyMessage :: Constructor Void .ctor()
+pGina.Core.dll | member pGina.Core.Messages.EmptyMessage :: Constructor Void .ctor(pGina.Core.Messages.MessageType)
+pGina.Core.dll | member pGina.Core.Messages.EmptyMessage :: Method Void set_MessageType(pGina.Core.Messages.MessageType)
+pGina.Core.dll | member pGina.Core.Messages.EmptyMessage :: Method pGina.Core.Messages.MessageType get_MessageType()
+pGina.Core.dll | member pGina.Core.Messages.EmptyMessage :: Property pGina.Core.Messages.MessageType MessageType
+pGina.Core.dll | member pGina.Core.Messages.EmptyMessage :: virtual Method System.Collections.Generic.IDictionary`2[System.String,System.Object] ToDict()
+pGina.Core.dll | member pGina.Core.Messages.EmptyMessage :: virtual Method Void FromDict(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.LogMessage :: Constructor Void .ctor()
+pGina.Core.dll | member pGina.Core.Messages.LogMessage :: Constructor Void .ctor(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.LogMessage :: Method System.String get_Level()
+pGina.Core.dll | member pGina.Core.Messages.LogMessage :: Method System.String get_LoggedMessage()
+pGina.Core.dll | member pGina.Core.Messages.LogMessage :: Method System.String get_LoggerName()
+pGina.Core.dll | member pGina.Core.Messages.LogMessage :: Method Void set_Level(System.String)
+pGina.Core.dll | member pGina.Core.Messages.LogMessage :: Method Void set_LoggedMessage(System.String)
+pGina.Core.dll | member pGina.Core.Messages.LogMessage :: Method Void set_LoggerName(System.String)
+pGina.Core.dll | member pGina.Core.Messages.LogMessage :: Property System.String Level
+pGina.Core.dll | member pGina.Core.Messages.LogMessage :: Property System.String LoggedMessage
+pGina.Core.dll | member pGina.Core.Messages.LogMessage :: Property System.String LoggerName
+pGina.Core.dll | member pGina.Core.Messages.LogMessage :: virtual Method System.Collections.Generic.IDictionary`2[System.String,System.Object] ToDict()
+pGina.Core.dll | member pGina.Core.Messages.LogMessage :: virtual Method Void FromDict(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.LoginInfoChangeMessage :: Constructor Void .ctor()
+pGina.Core.dll | member pGina.Core.Messages.LoginInfoChangeMessage :: Constructor Void .ctor(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.LoginInfoChangeMessage :: Method Int32 get_FromSession()
+pGina.Core.dll | member pGina.Core.Messages.LoginInfoChangeMessage :: Method Int32 get_ToSession()
+pGina.Core.dll | member pGina.Core.Messages.LoginInfoChangeMessage :: Method Void set_FromSession(Int32)
+pGina.Core.dll | member pGina.Core.Messages.LoginInfoChangeMessage :: Method Void set_ToSession(Int32)
+pGina.Core.dll | member pGina.Core.Messages.LoginInfoChangeMessage :: Property Int32 FromSession
+pGina.Core.dll | member pGina.Core.Messages.LoginInfoChangeMessage :: Property Int32 ToSession
+pGina.Core.dll | member pGina.Core.Messages.LoginInfoChangeMessage :: virtual Method System.Collections.Generic.IDictionary`2[System.String,System.Object] ToDict()
+pGina.Core.dll | member pGina.Core.Messages.LoginInfoChangeMessage :: virtual Method Void FromDict(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Constructor Void .ctor()
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Constructor Void .ctor(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Method Int32 get_Session()
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Method LoginReason get_Reason()
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Method System.String get_Domain()
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Method System.String get_Password()
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Method System.String get_Username()
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Method Void set_Domain(System.String)
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Method Void set_Password(System.String)
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Method Void set_Reason(LoginReason)
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Method Void set_Session(Int32)
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Method Void set_Username(System.String)
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Property Int32 Session
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Property LoginReason Reason
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Property System.String Domain
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Property System.String Password
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: Property System.String Username
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: virtual Method System.Collections.Generic.IDictionary`2[System.String,System.Object] ToDict()
+pGina.Core.dll | member pGina.Core.Messages.LoginRequestMessage :: virtual Method Void FromDict(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.LoginResponseMessage :: Constructor Void .ctor()
+pGina.Core.dll | member pGina.Core.Messages.LoginResponseMessage :: Constructor Void .ctor(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.LoginResponseMessage :: Method Boolean get_Result()
+pGina.Core.dll | member pGina.Core.Messages.LoginResponseMessage :: Method System.String get_Message()
+pGina.Core.dll | member pGina.Core.Messages.LoginResponseMessage :: Method Void set_Message(System.String)
+pGina.Core.dll | member pGina.Core.Messages.LoginResponseMessage :: Method Void set_Result(Boolean)
+pGina.Core.dll | member pGina.Core.Messages.LoginResponseMessage :: Property Boolean Result
+pGina.Core.dll | member pGina.Core.Messages.LoginResponseMessage :: Property System.String Message
+pGina.Core.dll | member pGina.Core.Messages.LoginResponseMessage :: virtual Method System.Collections.Generic.IDictionary`2[System.String,System.Object] ToDict()
+pGina.Core.dll | member pGina.Core.Messages.LoginResponseMessage :: virtual Method Void FromDict(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.MessageBase :: abstract Method System.Collections.Generic.IDictionary`2[System.String,System.Object] ToDict()
+pGina.Core.dll | member pGina.Core.Messages.MessageBase :: abstract Method Void FromDict(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.UserInformationRequestMessage :: Constructor Void .ctor()
+pGina.Core.dll | member pGina.Core.Messages.UserInformationRequestMessage :: Constructor Void .ctor(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.UserInformationRequestMessage :: Method Int32 get_SessionID()
+pGina.Core.dll | member pGina.Core.Messages.UserInformationRequestMessage :: Method Void set_SessionID(Int32)
+pGina.Core.dll | member pGina.Core.Messages.UserInformationRequestMessage :: Property Int32 SessionID
+pGina.Core.dll | member pGina.Core.Messages.UserInformationRequestMessage :: virtual Method System.Collections.Generic.IDictionary`2[System.String,System.Object] ToDict()
+pGina.Core.dll | member pGina.Core.Messages.UserInformationRequestMessage :: virtual Method Void FromDict(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.UserInformationResponseMessage :: Constructor Void .ctor()
+pGina.Core.dll | member pGina.Core.Messages.UserInformationResponseMessage :: Constructor Void .ctor(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Messages.UserInformationResponseMessage :: Method System.String get_Domain()
+pGina.Core.dll | member pGina.Core.Messages.UserInformationResponseMessage :: Method System.String get_OriginalUsername()
+pGina.Core.dll | member pGina.Core.Messages.UserInformationResponseMessage :: Method System.String get_Username()
+pGina.Core.dll | member pGina.Core.Messages.UserInformationResponseMessage :: Method Void set_Domain(System.String)
+pGina.Core.dll | member pGina.Core.Messages.UserInformationResponseMessage :: Method Void set_OriginalUsername(System.String)
+pGina.Core.dll | member pGina.Core.Messages.UserInformationResponseMessage :: Method Void set_Username(System.String)
+pGina.Core.dll | member pGina.Core.Messages.UserInformationResponseMessage :: Property System.String Domain
+pGina.Core.dll | member pGina.Core.Messages.UserInformationResponseMessage :: Property System.String OriginalUsername
+pGina.Core.dll | member pGina.Core.Messages.UserInformationResponseMessage :: Property System.String Username
+pGina.Core.dll | member pGina.Core.Messages.UserInformationResponseMessage :: virtual Method System.Collections.Generic.IDictionary`2[System.String,System.Object] ToDict()
+pGina.Core.dll | member pGina.Core.Messages.UserInformationResponseMessage :: virtual Method Void FromDict(System.Collections.Generic.IDictionary`2[System.String,System.Object])
+pGina.Core.dll | member pGina.Core.Notification :: Property Boolean Enabled
+pGina.Core.dll | member pGina.Core.Notification :: readonly static Field System.String[] EncryptedSettings
+pGina.Core.dll | member pGina.Core.Notification :: static Method Boolean get_Enabled()
+pGina.Core.dll | member pGina.Core.Notification :: static Method Void SendErrorMail(System.String, System.String)
+pGina.Core.dll | member pGina.Core.PluginDriver :: Constructor Void .ctor()
+pGina.Core.dll | member pGina.Core.PluginDriver :: Method System.Collections.Generic.List`1[pGina.Shared.Types.GroupInformation] get_GroupInformation()
+pGina.Core.dll | member pGina.Core.PluginDriver :: Method System.Guid get_SessionId()
+pGina.Core.dll | member pGina.Core.PluginDriver :: Method Void BeginChain()
+pGina.Core.dll | member pGina.Core.PluginDriver :: Method Void EndChain()
+pGina.Core.dll | member pGina.Core.PluginDriver :: Method Void set_SessionId(System.Guid)
+pGina.Core.dll | member pGina.Core.PluginDriver :: Method pGina.Shared.Types.BooleanResult AuthenticateUser()
+pGina.Core.dll | member pGina.Core.PluginDriver :: Method pGina.Shared.Types.BooleanResult AuthorizeUser()
+pGina.Core.dll | member pGina.Core.PluginDriver :: Method pGina.Shared.Types.BooleanResult GatewayProcess()
+pGina.Core.dll | member pGina.Core.PluginDriver :: Method pGina.Shared.Types.BooleanResult PerformLoginProcess()
+pGina.Core.dll | member pGina.Core.PluginDriver :: Method pGina.Shared.Types.LogonInformation get_LogonInformation()
+pGina.Core.dll | member pGina.Core.PluginDriver :: Method pGina.Shared.Types.SessionProperties get_SessionProperties()
+pGina.Core.dll | member pGina.Core.PluginDriver :: Method pGina.Shared.Types.UserInformation get_UserInformation()
+pGina.Core.dll | member pGina.Core.PluginDriver :: Property System.Collections.Generic.List`1[pGina.Shared.Types.GroupInformation] GroupInformation
+pGina.Core.dll | member pGina.Core.PluginDriver :: Property System.Guid SessionId
+pGina.Core.dll | member pGina.Core.PluginDriver :: Property pGina.Shared.Types.LogonInformation LogonInformation
+pGina.Core.dll | member pGina.Core.PluginDriver :: Property pGina.Shared.Types.SessionProperties SessionProperties
+pGina.Core.dll | member pGina.Core.PluginDriver :: Property pGina.Shared.Types.UserInformation UserInformation
+pGina.Core.dll | member pGina.Core.PluginDriver :: static Method Void Starting()
+pGina.Core.dll | member pGina.Core.PluginDriver :: static Method Void Stopping()
+pGina.Core.dll | member pGina.Core.PluginLoader :: Property System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginBase] AllPlugins
+pGina.Core.dll | member pGina.Core.PluginLoader :: Property System.String[] PluginDirectories
+pGina.Core.dll | member pGina.Core.PluginLoader :: static Method Boolean IsEnabledFor[T](Int32)
+pGina.Core.dll | member pGina.Core.PluginLoader :: static Method Boolean IsEnabledFor[T](pGina.Shared.Interfaces.IPluginBase)
+pGina.Core.dll | member pGina.Core.PluginLoader :: static Method System.Collections.Generic.List`1[T] GetOrderedPluginsOfType[T]()
+pGina.Core.dll | member pGina.Core.PluginLoader :: static Method System.Collections.Generic.List`1[T] GetPluginsOfType[T](Boolean)
+pGina.Core.dll | member pGina.Core.PluginLoader :: static Method System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginBase] get_AllPlugins()
+pGina.Core.dll | member pGina.Core.PluginLoader :: static Method System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginConfiguration] GetConfigurablePlugins()
+pGina.Core.dll | member pGina.Core.PluginLoader :: static Method System.Collections.Generic.List`1[pGina.Shared.Interfaces.IStatefulPlugin] GetEnabledStatefulPlugins()
+pGina.Core.dll | member pGina.Core.PluginLoader :: static Method System.Reflection.Assembly ResolvePluginDependencies(System.Object, System.ResolveEventArgs)
+pGina.Core.dll | member pGina.Core.PluginLoader :: static Method System.String[] get_PluginDirectories()
+pGina.Core.dll | member pGina.Core.PluginLoader :: static Method Void Init()
+pGina.Core.dll | member pGina.Core.PluginLoader :: static Method Void LoadPlugins()
+pGina.Core.dll | member pGina.Core.PluginLoader :: static Method Void set_PluginDirectories(System.String[])
+pGina.Core.dll | member pGina.Core.ProductInfo :: Property System.String FullName
+pGina.Core.dll | member pGina.Core.ProductInfo :: Property System.String Name
+pGina.Core.dll | member pGina.Core.ProductInfo :: Property System.String PluginApiVersion
+pGina.Core.dll | member pGina.Core.ProductInfo :: Property System.String Version
+pGina.Core.dll | member pGina.Core.ProductInfo :: static Method System.String get_FullName()
+pGina.Core.dll | member pGina.Core.ProductInfo :: static Method System.String get_Name()
+pGina.Core.dll | member pGina.Core.ProductInfo :: static Method System.String get_PluginApiVersion()
+pGina.Core.dll | member pGina.Core.ProductInfo :: static Method System.String get_Version()
+pGina.Core.dll | member pGina.Core.Settings :: Property System.Object Get
+pGina.Core.dll | member pGina.Core.Settings :: static Field System.Object s_settings
+pGina.Core.dll | member pGina.Core.Settings :: static Method System.Object get_Get()
+pGina.Core.dll | member pGina.Core.Settings :: static Method Void Init()
+pGina.Core.dll | type pGina.Core.Framework static class
+pGina.Core.dll | type pGina.Core.Messages.ChangePasswordRequestMessage class
+pGina.Core.dll | type pGina.Core.Messages.ChangePasswordResponseMessage class
+pGina.Core.dll | type pGina.Core.Messages.DynamicLabelRequestMessage class
+pGina.Core.dll | type pGina.Core.Messages.DynamicLabelResponseMessage class
+pGina.Core.dll | type pGina.Core.Messages.EmptyMessage class
+pGina.Core.dll | type pGina.Core.Messages.LogMessage class
+pGina.Core.dll | type pGina.Core.Messages.LoginInfoChangeMessage class
+pGina.Core.dll | type pGina.Core.Messages.LoginRequestMessage class
+pGina.Core.dll | type pGina.Core.Messages.LoginRequestMessage+LoginReason enum
+pGina.Core.dll | type pGina.Core.Messages.LoginResponseMessage class
+pGina.Core.dll | type pGina.Core.Messages.MessageBase abstract class
+pGina.Core.dll | type pGina.Core.Messages.MessageType enum
+pGina.Core.dll | type pGina.Core.Messages.UserInformationRequestMessage class
+pGina.Core.dll | type pGina.Core.Messages.UserInformationResponseMessage class
+pGina.Core.dll | type pGina.Core.Notification static class
+pGina.Core.dll | type pGina.Core.PluginDriver class
+pGina.Core.dll | type pGina.Core.PluginLoader static class
+pGina.Core.dll | type pGina.Core.PluginLoader+State enum
+pGina.Core.dll | type pGina.Core.ProductInfo static class
+pGina.Core.dll | type pGina.Core.Settings static class
+pGina.Shared.dll | base pGina.CredentialProvider.Registration.DefaultCredProviderManager : pGina.CredentialProvider.Registration.CredProviderManager
+pGina.Shared.dll | base pGina.CredentialProvider.Registration.GinaCredProviderManager : pGina.CredentialProvider.Registration.CredProviderManager
+pGina.Shared.dll | base pGina.Shared.Logging.InProcAppender : log4net.Appender.AppenderSkeleton
+pGina.Shared.dll | base pGina.Shared.Logging.InProcAppender+MessageHandler : System.MulticastDelegate
+pGina.Shared.dll | base pGina.Shared.Settings.pGinaDynamicSettings : Abstractions.Settings.DynamicSettings
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_AM33 = 467
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_AMD64 = 34404
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_ARM = 448
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_EBC = 3772
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_I386 = 332
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_IA64 = 512
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_M32R = 36929
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_MIPS16 = 614
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_MIPSFPU = 870
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_MIPSFPU16 = 1126
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_POWERPC = 496
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_POWERPCFP = 497
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_R4000 = 358
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_SH3 = 418
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_SH3DSP = 419
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_SH4 = 422
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_SH5 = 424
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_THUMB = 450
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_UNKNOWN = 0
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.DllUtils+MachineType.IMAGE_FILE_MACHINE_WCEMIPSV2 = 361
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.OperationMode.DISABLE = 2
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.OperationMode.ENABLE = 3
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.OperationMode.INSTALL = 0
+pGina.Shared.dll | enum pGina.CredentialProvider.Registration.OperationMode.UNINSTALL = 1
+pGina.Shared.dll | implements pGina.CredentialProvider.Registration.DllUtils+MachineType : System.IComparable
+pGina.Shared.dll | implements pGina.CredentialProvider.Registration.DllUtils+MachineType : System.IConvertible
+pGina.Shared.dll | implements pGina.CredentialProvider.Registration.DllUtils+MachineType : System.IFormattable
+pGina.Shared.dll | implements pGina.CredentialProvider.Registration.OperationMode : System.IComparable
+pGina.Shared.dll | implements pGina.CredentialProvider.Registration.OperationMode : System.IConvertible
+pGina.Shared.dll | implements pGina.CredentialProvider.Registration.OperationMode : System.IFormattable
+pGina.Shared.dll | implements pGina.Shared.Interfaces.IPluginAuthentication : pGina.Shared.Interfaces.IPluginBase
+pGina.Shared.dll | implements pGina.Shared.Interfaces.IPluginAuthenticationGateway : pGina.Shared.Interfaces.IPluginBase
+pGina.Shared.dll | implements pGina.Shared.Interfaces.IPluginAuthorization : pGina.Shared.Interfaces.IPluginBase
+pGina.Shared.dll | implements pGina.Shared.Interfaces.IPluginChangePassword : pGina.Shared.Interfaces.IPluginBase
+pGina.Shared.dll | implements pGina.Shared.Interfaces.IPluginConfiguration : pGina.Shared.Interfaces.IPluginBase
+pGina.Shared.dll | implements pGina.Shared.Interfaces.IPluginEventNotifications : pGina.Shared.Interfaces.IPluginBase
+pGina.Shared.dll | implements pGina.Shared.Interfaces.IPluginLogoffRequestAddTime : pGina.Shared.Interfaces.IPluginBase
+pGina.Shared.dll | implements pGina.Shared.Interfaces.IStatefulPlugin : pGina.Shared.Interfaces.IPluginBase
+pGina.Shared.dll | implements pGina.Shared.Logging.InProcAppender : log4net.Appender.IAppender
+pGina.Shared.dll | implements pGina.Shared.Logging.InProcAppender : log4net.Appender.IBulkAppender
+pGina.Shared.dll | implements pGina.Shared.Logging.InProcAppender : log4net.Core.IOptionHandler
+pGina.Shared.dll | implements pGina.Shared.Logging.InProcAppender+MessageHandler : System.ICloneable
+pGina.Shared.dll | implements pGina.Shared.Logging.InProcAppender+MessageHandler : System.Runtime.Serialization.ISerializable
+pGina.Shared.dll | implements pGina.Shared.Settings.pGinaDynamicSettings : System.Dynamic.IDynamicMetaObjectProvider
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.CredProviderManager :: Constructor Void .ctor()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.CredProviderManager :: Method Void ExecuteDefaultAction()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.CredProviderManager :: Method Void set_CpInfo(pGina.CredentialProvider.Registration.Settings)
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.CredProviderManager :: Method pGina.CredentialProvider.Registration.Settings get_CpInfo()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.CredProviderManager :: Property pGina.CredentialProvider.Registration.Settings CpInfo
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.CredProviderManager :: abstract Method Boolean Enabled()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.CredProviderManager :: abstract Method Boolean Enabled6432()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.CredProviderManager :: abstract Method Boolean Registered()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.CredProviderManager :: abstract Method Boolean Registered6432()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.CredProviderManager :: abstract Method Void Disable()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.CredProviderManager :: abstract Method Void Enable()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.CredProviderManager :: abstract Method Void Install()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.CredProviderManager :: abstract Method Void Uninstall()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.CredProviderManager :: static Method pGina.CredentialProvider.Registration.CredProviderManager GetManager()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.DefaultCredProviderManager :: Constructor Void .ctor()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.DefaultCredProviderManager :: virtual Method Boolean Enabled()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.DefaultCredProviderManager :: virtual Method Boolean Enabled6432()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.DefaultCredProviderManager :: virtual Method Boolean Registered()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.DefaultCredProviderManager :: virtual Method Boolean Registered6432()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.DefaultCredProviderManager :: virtual Method Void Disable()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.DefaultCredProviderManager :: virtual Method Void Enable()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.DefaultCredProviderManager :: virtual Method Void Install()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.DefaultCredProviderManager :: virtual Method Void Uninstall()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.DllUtils :: Constructor Void .ctor()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.DllUtils :: static Method Boolean Is64BitDll(System.String)
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.DllUtils :: static Method System.IO.FileInfo Find32BitDll(System.String, System.String)
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.DllUtils :: static Method System.IO.FileInfo Find64BitDll(System.String, System.String)
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.GinaCredProviderManager :: Constructor Void .ctor()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.GinaCredProviderManager :: virtual Method Boolean Enabled()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.GinaCredProviderManager :: virtual Method Boolean Enabled6432()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.GinaCredProviderManager :: virtual Method Boolean Registered()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.GinaCredProviderManager :: virtual Method Boolean Registered6432()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.GinaCredProviderManager :: virtual Method Void Disable()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.GinaCredProviderManager :: virtual Method Void Enable()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.GinaCredProviderManager :: virtual Method Void Install()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.GinaCredProviderManager :: virtual Method Void Uninstall()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.Settings :: Constructor Void .ctor()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.Settings :: Method System.Guid get_ProviderGuid()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.Settings :: Method System.String get_Path()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.Settings :: Method System.String get_ShortName()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.Settings :: Method Void set_OpMode(pGina.CredentialProvider.Registration.OperationMode)
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.Settings :: Method Void set_Path(System.String)
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.Settings :: Method Void set_ProviderGuid(System.Guid)
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.Settings :: Method Void set_ShortName(System.String)
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.Settings :: Method pGina.CredentialProvider.Registration.OperationMode get_OpMode()
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.Settings :: Property System.Guid ProviderGuid
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.Settings :: Property System.String Path
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.Settings :: Property System.String ShortName
+pGina.Shared.dll | member pGina.CredentialProvider.Registration.Settings :: Property pGina.CredentialProvider.Registration.OperationMode OpMode
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginAuthentication :: abstract Method pGina.Shared.Types.BooleanResult AuthenticateUser(pGina.Shared.Types.SessionProperties)
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginAuthenticationGateway :: abstract Method pGina.Shared.Types.BooleanResult AuthenticatedUserGateway(pGina.Shared.Types.SessionProperties)
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginAuthorization :: abstract Method pGina.Shared.Types.BooleanResult AuthorizeUser(pGina.Shared.Types.SessionProperties)
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginBase :: Property System.Guid Uuid
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginBase :: Property System.String Description
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginBase :: Property System.String Name
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginBase :: Property System.String Version
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginBase :: abstract Method System.Guid get_Uuid()
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginBase :: abstract Method System.String get_Description()
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginBase :: abstract Method System.String get_Name()
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginBase :: abstract Method System.String get_Version()
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginBase :: abstract Method Void Starting()
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginBase :: abstract Method Void Stopping()
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginChangePassword :: abstract Method pGina.Shared.Types.BooleanResult ChangePassword(pGina.Shared.Types.ChangePasswordInfo, pGina.Shared.Types.ChangePasswordPluginActivityInfo)
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginConfiguration :: abstract Method Void Configure()
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginEventNotifications :: abstract Method Void SessionChange(System.ServiceProcess.SessionChangeDescription, pGina.Shared.Types.SessionProperties)
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginLogoffRequestAddTime :: abstract Method Boolean LoginUserRequest(System.String)
+pGina.Shared.dll | member pGina.Shared.Interfaces.IPluginLogoffRequestAddTime :: abstract Method Boolean LogoffRequestAddTime()
+pGina.Shared.dll | member pGina.Shared.Interfaces.IStatefulPlugin :: abstract Method Void BeginChain(pGina.Shared.Types.SessionProperties)
+pGina.Shared.dll | member pGina.Shared.Interfaces.IStatefulPlugin :: abstract Method Void EndChain(pGina.Shared.Types.SessionProperties)
+pGina.Shared.dll | member pGina.Shared.Logging.InProcAppender :: Constructor Void .ctor()
+pGina.Shared.dll | member pGina.Shared.Logging.InProcAppender :: static Method Void AddListener(MessageHandler)
+pGina.Shared.dll | member pGina.Shared.Logging.InProcAppender :: static Method Void RemoveListener(MessageHandler)
+pGina.Shared.dll | member pGina.Shared.Logging.InProcAppender+MessageHandler :: Constructor Void .ctor(System.Object, IntPtr)
+pGina.Shared.dll | member pGina.Shared.Logging.InProcAppender+MessageHandler :: virtual Method System.IAsyncResult BeginInvoke(System.String, System.AsyncCallback, System.Object)
+pGina.Shared.dll | member pGina.Shared.Logging.InProcAppender+MessageHandler :: virtual Method Void EndInvoke(System.IAsyncResult)
+pGina.Shared.dll | member pGina.Shared.Logging.InProcAppender+MessageHandler :: virtual Method Void Invoke(System.String)
+pGina.Shared.dll | member pGina.Shared.Logging.Logging :: static Method System.String GetLogFile()
+pGina.Shared.dll | member pGina.Shared.Logging.Logging :: static Method Void Init()
+pGina.Shared.dll | member pGina.Shared.Settings.pGinaDynamicSettings :: Constructor Void .ctor()
+pGina.Shared.dll | member pGina.Shared.Settings.pGinaDynamicSettings :: Constructor Void .ctor(System.Guid)
+pGina.Shared.dll | member pGina.Shared.Settings.pGinaDynamicSettings :: Constructor Void .ctor(System.Guid, System.String)
+pGina.Shared.dll | member pGina.Shared.Settings.pGinaDynamicSettings :: static Field System.String pGinaRoot = SOFTWARE\pGina3
+pGina.Shared.dll | member pGina.Shared.Settings.pGinaDynamicSettings :: static Method System.Collections.Generic.Dictionary`2[System.String,System.Object] GetSubSettings(System.Guid)
+pGina.Shared.dll | member pGina.Shared.Settings.pGinaDynamicSettings :: static Method System.Collections.Generic.Dictionary`2[System.String,System.String] GetSettings(System.String, System.String[])
+pGina.Shared.dll | member pGina.Shared.Settings.pGinaDynamicSettings :: static Method System.String DecryptSetting(System.String, System.String)
+pGina.Shared.dll | member pGina.Shared.Settings.pGinaDynamicSettings :: static Method System.String GetSetting(System.String, System.String, System.String[])
+pGina.Shared.dll | member pGina.Shared.Settings.pGinaDynamicSettings :: static Method Void CleanSubSettings(System.Guid, System.Collections.Generic.List`1[System.String])
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResult :: Method Boolean get_Success()
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResult :: Method System.String get_Message()
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResult :: Method Void set_Message(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResult :: Method Void set_Success(Boolean)
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResult :: Property Boolean Success
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResult :: Property System.String Message
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResultEx :: Method Boolean get_Success()
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResultEx :: Method Int64 get_Int64()
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResultEx :: Method System.String get_Message()
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResultEx :: Method Void set_Int64(Int64)
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResultEx :: Method Void set_Message(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResultEx :: Method Void set_Success(Boolean)
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResultEx :: Method pGina.Shared.Types.BooleanResult ToBooleanResult()
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResultEx :: Property Boolean Success
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResultEx :: Property Int64 Int64
+pGina.Shared.dll | member pGina.Shared.Types.BooleanResultEx :: Property System.String Message
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordInfo :: Constructor Void .ctor()
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordInfo :: Method System.String get_Domain()
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordInfo :: Method System.String get_NewPassword()
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordInfo :: Method System.String get_OldPassword()
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordInfo :: Method System.String get_Username()
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordInfo :: Method Void set_Domain(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordInfo :: Method Void set_NewPassword(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordInfo :: Method Void set_OldPassword(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordInfo :: Method Void set_Username(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordInfo :: Property System.String Domain
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordInfo :: Property System.String NewPassword
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordInfo :: Property System.String OldPassword
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordInfo :: Property System.String Username
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordPluginActivityInfo :: Constructor Void .ctor()
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordPluginActivityInfo :: Method System.Collections.Generic.IEnumerable`1[System.Guid] GetPlugins()
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordPluginActivityInfo :: Method System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginChangePassword] get_LoadedPlugins()
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordPluginActivityInfo :: Method Void AddResult(System.Guid, pGina.Shared.Types.BooleanResult)
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordPluginActivityInfo :: Method Void set_LoadedPlugins(System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginChangePassword])
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordPluginActivityInfo :: Method pGina.Shared.Types.BooleanResult GetResult(System.Guid)
+pGina.Shared.dll | member pGina.Shared.Types.ChangePasswordPluginActivityInfo :: Property System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginChangePassword] LoadedPlugins
+pGina.Shared.dll | member pGina.Shared.Types.GroupInformation :: Constructor Void .ctor()
+pGina.Shared.dll | member pGina.Shared.Types.GroupInformation :: Method System.Security.Principal.SecurityIdentifier get_SID()
+pGina.Shared.dll | member pGina.Shared.Types.GroupInformation :: Method System.String get_Description()
+pGina.Shared.dll | member pGina.Shared.Types.GroupInformation :: Method System.String get_Name()
+pGina.Shared.dll | member pGina.Shared.Types.GroupInformation :: Method Void set_Description(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.GroupInformation :: Method Void set_Name(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.GroupInformation :: Method Void set_SID(System.Security.Principal.SecurityIdentifier)
+pGina.Shared.dll | member pGina.Shared.Types.GroupInformation :: Property System.Security.Principal.SecurityIdentifier SID
+pGina.Shared.dll | member pGina.Shared.Types.GroupInformation :: Property System.String Description
+pGina.Shared.dll | member pGina.Shared.Types.GroupInformation :: Property System.String Name
+pGina.Shared.dll | member pGina.Shared.Types.LogonInformation :: Constructor Void .ctor()
+pGina.Shared.dll | member pGina.Shared.Types.LogonInformation :: Method System.String get_Reason()
+pGina.Shared.dll | member pGina.Shared.Types.LogonInformation :: Method Void set_Reason(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.LogonInformation :: Property System.String Reason
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Constructor Void .ctor()
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method System.Collections.Generic.IEnumerable`1[System.Guid] GetAuthenticationPlugins()
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method System.Collections.Generic.IEnumerable`1[System.Guid] GetAuthorizationPlugins()
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method System.Collections.Generic.IEnumerable`1[System.Guid] GetGatewayPlugins()
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method System.Collections.Generic.IEnumerable`1[System.Guid] GetNotificationPlugins()
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginAuthenticationGateway] get_LoadedAuthenticationGatewayPlugins()
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginAuthentication] get_LoadedAuthenticationPlugins()
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginAuthorization] get_LoadedAuthorizationPlugins()
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginEventNotifications] get_LoadedNotificationPlugins()
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method Void AddAuthenticateResult(System.Guid, pGina.Shared.Types.BooleanResult)
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method Void AddAuthorizationResult(System.Guid, pGina.Shared.Types.BooleanResult)
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method Void AddGatewayResult(System.Guid, pGina.Shared.Types.BooleanResult)
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method Void AddNotificationResult(System.Guid, pGina.Shared.Types.BooleanResult)
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method Void DelAuthenticateResult(System.Guid)
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method Void DelAuthorizationResult(System.Guid)
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method Void DelGatewayResult(System.Guid)
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method Void DelNotificationResult(System.Guid)
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method Void set_LoadedAuthenticationGatewayPlugins(System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginAuthenticationGateway])
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method Void set_LoadedAuthenticationPlugins(System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginAuthentication])
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method Void set_LoadedAuthorizationPlugins(System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginAuthorization])
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method Void set_LoadedNotificationPlugins(System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginEventNotifications])
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method pGina.Shared.Types.BooleanResult GetAuthenticationResult(System.Guid)
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method pGina.Shared.Types.BooleanResult GetAuthorizationResult(System.Guid)
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method pGina.Shared.Types.BooleanResult GetGatewayResult(System.Guid)
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Method pGina.Shared.Types.BooleanResult GetNotificationResult(System.Guid)
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Property System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginAuthenticationGateway] LoadedAuthenticationGatewayPlugins
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Property System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginAuthentication] LoadedAuthenticationPlugins
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Property System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginAuthorization] LoadedAuthorizationPlugins
+pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Property System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginEventNotifications] LoadedNotificationPlugins
+pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Constructor Void .ctor(System.Guid)
+pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Constructor Void .ctor(System.Guid, Boolean)
+pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Method Boolean get_CREDUI()
+pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Method System.Guid get_Id()
+pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Method System.Object GetTrackedObject(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Method T GetTrackedSingle[T]()
+pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Method T GetTracked[T](System.String)
+pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Method Void AddTrackedObject(System.String, System.Object)
+pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Method Void AddTrackedSingle[T](T)
+pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Method Void AddTracked[T](System.String, T)
+pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Method Void set_CREDUI(Boolean)
+pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Method Void set_Id(System.Guid)
+pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Property Boolean CREDUI
+pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Property System.Guid Id
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Constructor Void .ctor()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Boolean AddGroup(pGina.Shared.Types.GroupInformation)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Boolean InGroup(pGina.Shared.Types.GroupInformation)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Boolean get_HasSID()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Boolean get_PasswordEXP()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Int32 get_SessionID()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.Collections.Generic.List`1[pGina.Shared.Types.GroupInformation] get_Groups()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.Security.Principal.SecurityIdentifier get_SID()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_Description()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_Domain()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_Email()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_Fullname()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_LocalProfilePath()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_LoginScript()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_OriginalPassword()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_OriginalUsername()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_Password()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_Username()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_oldPassword()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_pgSMB_Filename()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_pgSMB_SMBshare()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_script_authe_sys()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_script_autho_sys()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_script_changepwd_sys()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_script_changepwd_usr()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_script_gateway_sys()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_script_notification_sys()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_script_notification_usr()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_usri4_full_name()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_usri4_home_dir()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_usri4_home_dir_drive()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.String get_usri4_profile()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method System.TimeSpan get_PasswordEXPcntr()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method UInt32 get_usri4_max_storage()
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_Description(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_Domain(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_Email(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_Fullname(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_Groups(System.Collections.Generic.List`1[pGina.Shared.Types.GroupInformation])
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_LocalProfilePath(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_LoginScript(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_OriginalPassword(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_OriginalUsername(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_Password(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_PasswordEXP(Boolean)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_PasswordEXPcntr(System.TimeSpan)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_SID(System.Security.Principal.SecurityIdentifier)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_SessionID(Int32)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_Username(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_oldPassword(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_pgSMB_Filename(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_pgSMB_SMBshare(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_script_authe_sys(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_script_autho_sys(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_script_changepwd_sys(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_script_changepwd_usr(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_script_gateway_sys(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_script_notification_sys(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_script_notification_usr(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_usri4_full_name(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_usri4_home_dir(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_usri4_home_dir_drive(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_usri4_max_storage(UInt32)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Method Void set_usri4_profile(System.String)
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property Boolean HasSID
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property Boolean PasswordEXP
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property Int32 SessionID
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.Collections.Generic.List`1[pGina.Shared.Types.GroupInformation] Groups
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.Security.Principal.SecurityIdentifier SID
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String Description
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String Domain
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String Email
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String Fullname
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String LocalProfilePath
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String LoginScript
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String OriginalPassword
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String OriginalUsername
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String Password
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String Username
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String oldPassword
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String pgSMB_Filename
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String pgSMB_SMBshare
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String script_authe_sys
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String script_autho_sys
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String script_changepwd_sys
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String script_changepwd_usr
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String script_gateway_sys
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String script_notification_sys
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String script_notification_usr
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String usri4_full_name
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String usri4_home_dir
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String usri4_home_dir_drive
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.String usri4_profile
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property System.TimeSpan PasswordEXPcntr
+pGina.Shared.dll | member pGina.Shared.Types.UserInformation :: Property UInt32 usri4_max_storage
+pGina.Shared.dll | type pGina.CredentialProvider.Registration.CredProviderManager abstract class
+pGina.Shared.dll | type pGina.CredentialProvider.Registration.DefaultCredProviderManager class
+pGina.Shared.dll | type pGina.CredentialProvider.Registration.DllUtils class
+pGina.Shared.dll | type pGina.CredentialProvider.Registration.DllUtils+MachineType enum
+pGina.Shared.dll | type pGina.CredentialProvider.Registration.GinaCredProviderManager class
+pGina.Shared.dll | type pGina.CredentialProvider.Registration.OperationMode enum
+pGina.Shared.dll | type pGina.CredentialProvider.Registration.Settings class
+pGina.Shared.dll | type pGina.Shared.Interfaces.IPluginAuthentication interface
+pGina.Shared.dll | type pGina.Shared.Interfaces.IPluginAuthenticationGateway interface
+pGina.Shared.dll | type pGina.Shared.Interfaces.IPluginAuthorization interface
+pGina.Shared.dll | type pGina.Shared.Interfaces.IPluginBase interface
+pGina.Shared.dll | type pGina.Shared.Interfaces.IPluginChangePassword interface
+pGina.Shared.dll | type pGina.Shared.Interfaces.IPluginConfiguration interface
+pGina.Shared.dll | type pGina.Shared.Interfaces.IPluginEventNotifications interface
+pGina.Shared.dll | type pGina.Shared.Interfaces.IPluginLogoffRequestAddTime interface
+pGina.Shared.dll | type pGina.Shared.Interfaces.IStatefulPlugin interface
+pGina.Shared.dll | type pGina.Shared.Logging.InProcAppender class
+pGina.Shared.dll | type pGina.Shared.Logging.InProcAppender+MessageHandler sealed class
+pGina.Shared.dll | type pGina.Shared.Logging.Logging static class
+pGina.Shared.dll | type pGina.Shared.Settings.pGinaDynamicSettings class
+pGina.Shared.dll | type pGina.Shared.Types.BooleanResult struct
+pGina.Shared.dll | type pGina.Shared.Types.BooleanResultEx struct
+pGina.Shared.dll | type pGina.Shared.Types.ChangePasswordInfo class
+pGina.Shared.dll | type pGina.Shared.Types.ChangePasswordPluginActivityInfo class
+pGina.Shared.dll | type pGina.Shared.Types.GroupInformation class
+pGina.Shared.dll | type pGina.Shared.Types.LogonInformation class
+pGina.Shared.dll | type pGina.Shared.Types.PluginActivityInformation class
+pGina.Shared.dll | type pGina.Shared.Types.SessionProperties class
+pGina.Shared.dll | type pGina.Shared.Types.UserInformation class

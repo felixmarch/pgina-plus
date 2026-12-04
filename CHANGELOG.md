@@ -1,3 +1,15 @@
+Unreleased
+---------------------------
+ - Regression tests run by the GitHub workflow after every build: plugin API
+   compatibility (Tests/api-baseline.txt), plugin loading, LDAP hash methods and
+   certificate host name check, versions (Tests/RegressionTests,
+   msbuild pGinaBuild.msbuild.xml /t:Test), and an installer smoke test that
+   installs, checks and uninstalls pGina Plus on the runner
+   (Tests/InstallerSmokeTest.ps1).
+ - Fixed: a silent install (setup.exe /S) had no installation directory, because
+   the installer set it only when its window opened (bug from pGina 3.x).
+   /D=<folder> now also works with the installer window.
+
 pGina Plus 1.0.1 (2026/12/04)
 ---------------------------
  - The product name is now spelled "pGina Plus" everywhere (installer,

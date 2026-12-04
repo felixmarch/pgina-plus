@@ -2,7 +2,8 @@
 # Windows runner, so nobody needs a local Visual Studio to get an installer.
 #
 # * Every push to master, every pull request and manual runs ("Run workflow"):
-#   the installer is uploaded as a workflow artifact (Actions tab -> run -> Artifacts).
+#   the installer is uploaded as a workflow artifact (Actions tab -> run -> Artifacts),
+#   and the regression tests and the installer smoke test run (see Tests\).
 # * Pushing a tag v<version> (e.g. v1.0.1): additionally attaches the installer to the
 #   GitHub release of that tag. If the release doesn't exist yet, a draft release is
 #   created, to be reviewed and published by a maintainer.
@@ -68,8 +69,16 @@ jobs:
           $msbuild = & $vswhere -latest -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
           if (-not $msbuild) { throw 'MSBuild not found' }
           & $msbuild -version
-          & $msbuild pGinaBuild.msbuild.xml -t:Installer -nologo -v:minimal "-p:MakeNsis=$env:MAKENSIS"
+          & $msbuild pGinaBuild.msbuild.xml "-t:Installer;BuildTests" -nologo -v:minimal "-p:MakeNsis=$env:MAKENSIS"
           if ($LASTEXITCODE -ne 0) { throw "MSBuild failed ($LASTEXITCODE)" }
+
+      # Plugin API compatibility, plugins load, LDAP hashes/certificates, versions
+      # (Tests\RegressionTests; reads the build output only)
+      - name: Regression tests
+        shell: pwsh
+        run: |
+          Tests\bin\pGina.RegressionTests.exe
+          if ($LASTEXITCODE -ne 0) { throw "$LASTEXITCODE regression test(s) failed" }
 
       - name: Checksum
         shell: pwsh
@@ -86,6 +95,17 @@ jobs:
             Installer/nsis/pGinaPlus-*-setup.exe
             Installer/nsis/pGinaPlus-*-setup.exe.sha256
           if-no-files-found: error
+
+      # Silent install on this (disposable) runner, check service, credential provider
+      # and default settings, silent uninstall (Tests\InstallerSmokeTest.ps1).
+      # Runs after the upload, so a failing installer can still be downloaded.
+      - name: Installer smoke test
+        shell: powershell
+        timeout-minutes: 15
+        run: |
+          $setup = (Get-Item Installer\nsis\pGinaPlus-*-setup.exe).FullName
+          & .\Tests\InstallerSmokeTest.ps1 -Installer $setup
+          if ($LASTEXITCODE -ne 0) { throw 'Installer smoke test failed' }
 
   release:
     name: Attach to release

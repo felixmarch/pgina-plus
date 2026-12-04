@@ -27,7 +27,9 @@
     <!-- Optional, needs the libssh2/OpenSSL/zlib static libraries, see
          Plugins\Contrib\SSHAuth\SSHAuthNative\README-BUILD.txt -->
     <SSHAuthNativeProject Include="Plugins\Contrib\SSHAuth\SSHAuthNative\SSHAuthNative.vcxproj" />
-    <OutputDirectories Include="Plugins\bin;Plugins\Core\bin;Plugins\Contrib\bin;pGina\src\bin;pGina\src\build" />
+    <!-- Regression tests, see doc\development\README.md ("Tests") -->
+    <TestProject Include="Tests\RegressionTests\RegressionTests.csproj" />
+    <OutputDirectories Include="Plugins\bin;Plugins\Core\bin;Plugins\Contrib\bin;pGina\src\bin;pGina\src\build;Tests\bin" />
   </ItemGroup>
 
   <!-- Build everything -->
@@ -82,12 +84,26 @@
     <Exec Command="&quot;$(MakeNsis)&quot; /V2 pGinaInstaller.nsi" WorkingDirectory="Installer\nsis" />
   </Target>
 
+  <!-- Build the regression test program (Tests\bin\pGina.RegressionTests.exe) -->
+  <Target Name="BuildTests">
+    <MSBuild Projects="@(TestProject)" ContinueOnError="false"
+             Properties="Configuration=$(Configuration);$(NetFxOverride)">
+    </MSBuild>
+  </Target>
+
+  <!-- Build everything and run the regression tests on the build output.
+       They only read the built files (no installation, no registry changes). -->
+  <Target Name="Test" DependsOnTargets="BuildAll;BuildTests">
+    <Exec Command="&quot;Tests\bin\pGina.RegressionTests.exe&quot;" />
+  </Target>
+
   <!-- Clean up -->
   <Target Name="Clean">
     <MSBuild Projects="@(CoreSolution)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=x64;$(NetFxOverride)" />
     <MSBuild Projects="@(CoreSolution)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=Win32;$(NetFxOverride)" />
     <MSBuild Projects="@(PluginSolutions)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=Any CPU;$(NetFxOverride)" />
     <MSBuild Projects="@(NativePluginSolutions)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=x64;$(NetFxOverride)" />
+    <MSBuild Projects="@(TestProject)" Targets="Clean" Properties="Configuration=$(Configuration);$(NetFxOverride)" />
     <RemoveDir Directories="@(OutputDirectories)" />
   </Target>
 

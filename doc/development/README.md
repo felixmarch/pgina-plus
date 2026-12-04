@@ -28,6 +28,7 @@
 | `Plugins/Core`, `Plugins/Contrib` | Plugins, one solution each |
 | `Plugins/SDK` | Reference assemblies for plugins (refreshed by every core build) |
 | `Installer/nsis` | NSIS installer |
+| `Tests` | Regression tests and the installer smoke test, see [Tests](#tests) |
 | `doc` | This documentation |
 
 ## Build
@@ -52,6 +53,7 @@ msbuild pGinaBuild.msbuild.xml /t:Installer
 | `BuildNativePlugins` | 64 bit native parts of plugins (Kerberos `authdllx64.dll`) |
 | `BuildSSHAuthNative` | *optional*, SSHAuth native DLLs; needs libssh2/OpenSSL/zlib, see [SSHAuth](../plugins/sshauth.md) |
 | `Installer` | `BuildAll`, copies `vc_redist.x86.exe`/`vc_redist.x64.exe` from Visual Studio and runs NSIS → `Installer\nsis\pGinaPlus-<version>-setup.exe` |
+| `Test` | `BuildAll`, builds and runs the regression tests (`TestsinpGina.RegressionTests.exe`), see [Tests](#tests) |
 | `Clean` | removes all outputs |
 
 Options: `/p:MakeNsis=<path to makensis.exe>` (default `C:\Program Files (x86)\NSIS\makensis.exe`),
@@ -114,6 +116,52 @@ pGina Plus is a drop-in replacement for pGina 3.x. Please keep it that way:
 * New behavior that changes what happens at logon must be **opt-in** (off by default).
 * Never change the stored numeric values of enums (for example LDAP hash methods);
   append new values.
+
+The regression tests check the first and the last rule automatically, see [Tests](#tests).
+
+## Tests
+
+The [GitHub workflow](#building-on-github) runs two kinds of tests after every
+build; a failing test fails the pull request or the release.
+
+**Regression tests** (`Tests/RegressionTests`, a console program without NuGet
+packages). They only read the build output; they don't install anything or touch
+the registry, so they are safe to run on your own computer:
+
+```
+msbuild pGinaBuild.msbuild.xml /t:Test
+```
+
+or, after a build, `Tests\bin\pGina.RegressionTests.exe`. They check:
+
+| Area | Checks |
+|---|---|
+| Plugin API compatibility | The public API of `Abstractions`, `pGina.Shared` and `pGina.Core` (types, members, base types, interfaces, enum values) against [`Tests/api-baseline.txt`](../../Tests/api-baseline.txt), and the assembly version 3.2.4.1 |
+| Plugins | Every plugin loads against the new core, implements all methods of its interfaces and still has the same stages; the Kerberos native DLLs have the right architecture |
+| LDAP | The numbers of the password hash methods, every hash method (OpenSSL reference values, MD4 test suite of RFC 1320, salts, timestamps), the certificate host name check |
+| Versions | The installer, the .NET assemblies, the credential provider (x64 and Win32) and `CHANGELOG.md` have the same version and the name "pGina Plus" |
+
+If you **add** public API on purpose, the test fails until the baseline is updated:
+run `Tests\bin\pGina.RegressionTests.exe --update-api-baseline` and commit
+`Tests/api-baseline.txt` with your change. Never update it to hide a *removed* or
+changed line: that breaks plugins. A new plugin must be added to
+`Tests/RegressionTests/PluginLoadTests.cs`.
+
+**Installer smoke test** (`Tests/InstallerSmokeTest.ps1`). It **installs** pGina Plus
+silently, checks it, and uninstalls it again, so it runs only on the GitHub runner (a
+new virtual machine for every run) or with `-Force` on a disposable test VM:
+
+* files, the `pGina` service (automatic, running, pipe `pGinaPipe`)
+* the credential provider in System32/SysWOW64 and its registration; the 64 bit
+  provider is created through COM like LogonUI does and returns its logon tile;
+  the 32 bit DLL loads with its runtime
+* the default settings: every pGina Plus feature is off, and only the LocalMachine
+  plugin is enabled (authentication and gateway), as in pGina 3.x
+* the service log reports the version
+* after the uninstall: service, credential provider, settings and files are gone
+
+Not covered: a real interactive logon (the runner has no logon screen) and plugins
+against real LDAP, MySQL, RADIUS or mail servers. Test those in a VM.
 
 ## Debugging
 

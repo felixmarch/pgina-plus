@@ -57,6 +57,7 @@
     <Compile Include="Messages\MessageTypes.cs" />
     <Compile Include="Messages\UserInformationRequestMessage.cs" />
     <Compile Include="Messages\UserInformationResponseMessage.cs" />
+    <Compile Include="Notification.cs" />
     <Compile Include="PluginDriver.cs" />
     <Compile Include="Settings.cs" />
     <Compile Include="Init.cs" />

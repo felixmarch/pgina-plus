@@ -75,6 +75,34 @@ namespace pGina.Core
 
             s_settings.SetDefault("HideUsernameField", false);
             s_settings.SetDefault("HidePasswordField", false);
+
+            // ---- Settings for features ported from the pGina fork (MutonUfoAI/pgina) ----
+            // All defaults keep the behavior of the original pGina.
+
+            // Display the last logged on user name in the logon screen
+            s_settings.SetDefault("LastUsernameEnable", false);
+            s_settings.SetDefault("LastUsername", "");
+
+            // Verify domain accounts against Active Directory without running the plugins
+            s_settings.SetDefault("EnableDomainLogon", false);
+            // With EnableDomainLogon: plain user names (without domain) are not verified against the domain
+            s_settings.SetDefault("PreferLocalAuthentication", false);
+            // Verify local accounts which were not created by pGina against the local SAM without running the plugins
+            s_settings.SetDefault("SkipPluginsForLocalAccounts", false);
+
+            // Delay a system shutdown while plugins still have logoff work to do (minutes, 0 = disabled)
+            s_settings.SetDefault("PreshutdownTimeoutMinutes", 0);
+
+            // E-mail notification of errors (disabled while notify_email or notify_smtp is empty)
+            s_settings.SetDefault("notify_smtp", "");
+            s_settings.SetDefault("notify_email", "");
+            s_settings.SetDefault("notify_user", "");
+            s_settings.SetDefaultEncryptedSetting("notify_pass", "");
+            s_settings.SetDefault("notify_cred", false);
+            s_settings.SetDefault("notify_ssl", false);
+
+            // NTP servers used by plugins (e.g. pgSMB2) to get the current time
+            s_settings.SetDefault("ntpservers", new string[] { "" });
         }
     }
 }

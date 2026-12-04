@@ -29,6 +29,7 @@ using System.Globalization;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using Abstractions.WindowsApi;
 
 namespace Abstractions.Windows
 {
@@ -66,8 +67,48 @@ namespace Abstractions.Windows
 
         public static string OsDescription()
         {
-            return string.Format("OS: {0} Runtime: {1} Culture: {2}", System.Environment.OSVersion.VersionString, System.Environment.Version, CultureInfo.InstalledUICulture.EnglishName);
+            // Environment.OSVersion lies about the version on Windows 8.1 and later for
+            // applications without a compatibility manifest, so also report the real
+            // version as returned by RtlGetVersion (fix ported from the pGina fork).
+            pInvokes.structenums.OSVERSIONINFOW ver = pInvokes.VersionsInfo();
+            return string.Format("OS: {0} (real version {1}.{2}.{3}) Runtime: {4} Culture: {5}",
+                System.Environment.OSVersion.VersionString,
+                ver.dwMajorVersion, ver.dwMinorVersion, ver.dwBuildNumber,
+                System.Environment.Version, CultureInfo.InstalledUICulture.EnglishName);
+        }
 
+        // ---- Additions ported from the pGina fork (MutonUfoAI/pgina) ----
+        // These use the real OS version (RtlGetVersion), not Environment.OSVersion.
+
+        private static bool IsAtLeast(int major, int minor)
+        {
+            pInvokes.structenums.OSVERSIONINFOW ver = pInvokes.VersionsInfo();
+            if (ver.dwMajorVersion == major && ver.dwMinorVersion >= minor)
+                return true;
+            if (ver.dwMajorVersion > major)
+                return true;
+
+            return false;
+        }
+
+        public static bool Is7OrLater()
+        {
+            return IsAtLeast(6, 1);
+        }
+
+        public static bool Is8OrLater()
+        {
+            return IsAtLeast(6, 2);
+        }
+
+        public static bool Is8oneOrLater()
+        {
+            return IsAtLeast(6, 3);
+        }
+
+        public static bool Is10OrLater()
+        {
+            return IsAtLeast(10, 0);
         }
     }
 }

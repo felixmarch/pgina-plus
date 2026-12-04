@@ -146,7 +146,50 @@ namespace pGina.Service.Impl
             m_server.Stop();
         }
 
+        // number of logoff notifications that are currently being processed by plugins
+        private int m_logoffInProgress = 0;
+
+        /// <summary>
+        /// Returns true while plugins still have logoff work to do: either a logoff
+        /// notification is still being processed, or an IPluginLogoffRequestAddTime
+        /// plugin asks for more time (feature ported from the pGina fork).
+        /// Used to delay the service stop during a system shutdown.
+        /// </summary>
+        public bool LogoffWorkPending()
+        {
+            bool result = Thread.VolatileRead(ref m_logoffInProgress) > 0;
+            foreach (IPluginLogoffRequestAddTime plugin in PluginLoader.GetOrderedPluginsOfType<IPluginLogoffRequestAddTime>())
+            {
+                try
+                {
+                    if (plugin.LogoffRequestAddTime())
+                        result = true;
+                }
+                catch (Exception e)
+                {
+                    m_logger.ErrorFormat("Ignoring unhandled exception from {0}: {1}", plugin.Uuid, e);
+                }
+            }
+            return result;
+        }
+
         public void SessionChange(SessionChangeDescription changeDescription)
+        {
+            bool isLogoff = changeDescription.Reason == SessionChangeReason.SessionLogoff;
+            if (isLogoff)
+                Interlocked.Increment(ref m_logoffInProgress);
+            try
+            {
+                SessionChangeInternal(changeDescription);
+            }
+            finally
+            {
+                if (isLogoff)
+                    Interlocked.Decrement(ref m_logoffInProgress);
+            }
+        }
+
+        private void SessionChangeInternal(SessionChangeDescription changeDescription)
         {
             m_logger.InfoFormat("SessionChange: {0} -> {1}", changeDescription.SessionId, changeDescription.Reason);
 
@@ -264,10 +307,36 @@ namespace pGina.Service.Impl
                     sessionDriver.UserInformation.Username = msg.Username.Trim();
 
                 sessionDriver.UserInformation.Password = msg.Password;
+                sessionDriver.UserInformation.SessionID = msg.Session;
                 sessionDriver.LogonInformation.Reason = msg.Reason.ToString();
+                if (msg.Reason == LoginRequestMessage.LoginReason.CredUI)
+                    sessionDriver.SessionProperties.CREDUI = true;
 
-                m_logger.DebugFormat("Processing LoginRequest for: {0} in session: {1} reason: {2}", 
+                // Plugins implementing IPluginLogoffRequestAddTime (e.g. pgSMB2) may still
+                // be busy with the logoff of this user (e.g. uploading the profile).
+                if (msg.Reason != LoginRequestMessage.LoginReason.Unlock &&
+                    LogoffWorkInProgress(sessionDriver.UserInformation.Username))
+                {
+                    return new LoginResponseMessage()
+                    {
+                        Result = false,
+                        Message = string.Format("The logoff of user {0} is still being processed.\nPlease wait a few seconds and try again.", sessionDriver.UserInformation.Username)
+                    };
+                }
+
+                // Optional handling of Windows (domain or local non-pGina) accounts without
+                // running the pGina plugins (features ported from the pGina fork, disabled by default).
+                LoginResponseMessage windowsAccountResult = HandleWindowsAccountLogin(msg, sessionDriver.UserInformation.Username, msg.Password);
+                if (windowsAccountResult != null)
+                {
+                    if (windowsAccountResult.Result && msg.Reason == LoginRequestMessage.LoginReason.Login)
+                        SaveLastUsername(sessionDriver.UserInformation.Username);
+                    return windowsAccountResult;
+                }
+
+                m_logger.DebugFormat("Processing LoginRequest for: {0} in session: {1} reason: {2}",
                     sessionDriver.UserInformation.Username, msg.Session, msg.Reason);
+                string enteredUsername = sessionDriver.UserInformation.Username;
                 BooleanResult result = sessionDriver.PerformLoginProcess();
 
                 if (msg.Reason == LoginRequestMessage.LoginReason.Login)
@@ -276,6 +345,9 @@ namespace pGina.Service.Impl
                     {
                         m_sessionPropertyCache.Add(msg.Session, sessionDriver.SessionProperties);
                     }
+
+                    if (result.Success)
+                        SaveLastUsername(enteredUsername);
                 }
 
                 return new LoginResponseMessage()
@@ -290,8 +362,181 @@ namespace pGina.Service.Impl
             catch (Exception e)
             {
                 m_logger.ErrorFormat("Internal error, unexpected exception while handling login request: {0}", e);
+                Notification.SendErrorMail("HandleLoginRequest exception", e.ToString());
                 return new LoginResponseMessage() { Result = false, Message = "Internal error" };
             }
+        }
+
+        /// <summary>
+        /// Ask IPluginLogoffRequestAddTime plugins if they still process the logoff of username.
+        /// </summary>
+        private bool LogoffWorkInProgress(string username)
+        {
+            if (string.IsNullOrEmpty(username))
+                return false;
+
+            foreach (IPluginLogoffRequestAddTime plugin in PluginLoader.GetOrderedPluginsOfType<IPluginLogoffRequestAddTime>())
+            {
+                try
+                {
+                    if (plugin.LoginUserRequest(username))
+                    {
+                        m_logger.InfoFormat("Plugin {0} is still processing the logoff of {1}", plugin.Uuid, username);
+                        return true;
+                    }
+                }
+                catch (Exception e)
+                {
+                    m_logger.ErrorFormat("Ignoring unhandled exception from {0}: {1}", plugin.Uuid, e);
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Store the last successfully logged on username, if "LastUsernameEnable" is set.
+        /// The credential provider displays it in the username field.
+        /// </summary>
+        private void SaveLastUsername(string username)
+        {
+            try
+            {
+                bool enabled = Settings.Get.GetSetting("LastUsernameEnable", false);
+                if (enabled && !string.IsNullOrEmpty(username))
+                    Settings.s_settings.SetSetting("LastUsername", username);
+            }
+            catch (Exception e)
+            {
+                m_logger.ErrorFormat("Unable to store LastUsername: {0}", e.Message);
+            }
+        }
+
+        /// <summary>
+        /// Split a user name of the form DOMAIN\user or user@domain.
+        /// </summary>
+        /// <returns>true if a domain part was found</returns>
+        private static bool SplitUsername(string input, out string user, out string domain)
+        {
+            user = input;
+            domain = null;
+            if (string.IsNullOrEmpty(input))
+                return false;
+
+            int pos = input.IndexOf('\\');
+            if (pos > 0 && pos < input.Length - 1)
+            {
+                domain = input.Substring(0, pos);
+                user = input.Substring(pos + 1);
+                return true;
+            }
+
+            pos = input.LastIndexOf('@');
+            if (pos > 0 && pos < input.Length - 1)
+            {
+                user = input.Substring(0, pos);
+                domain = input.Substring(pos + 1);
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool IsLocalDomain(string domain)
+        {
+            return domain == "." ||
+                string.Equals(domain, "localhost", StringComparison.CurrentCultureIgnoreCase) ||
+                string.Equals(domain, Environment.MachineName, StringComparison.CurrentCultureIgnoreCase);
+        }
+
+        /// <summary>
+        /// Optional logon of Windows accounts that bypasses the pGina plugins (ported from the pGina fork).
+        ///
+        /// * EnableDomainLogon: if the computer is a domain member, DOMAIN\user, user@domain and plain user
+        ///   names are verified against Active Directory (like the default Windows credential provider does).
+        ///   PreferLocalAuthentication: plain user names are not verified against the domain.
+        /// * SkipPluginsForLocalAccounts: local accounts that were not created by pGina are verified against
+        ///   the local SAM.
+        ///
+        /// Both settings are false by default, in which case this method does nothing and the
+        /// logon is processed by the plugins exactly like in the original pGina.
+        /// </summary>
+        /// <returns>null if the logon has to be processed by the plugins</returns>
+        private LoginResponseMessage HandleWindowsAccountLogin(LoginRequestMessage msg, string username, string password)
+        {
+            bool domainLogon = Settings.Get.GetSetting("EnableDomainLogon", false);
+            bool localLogon = Settings.Get.GetSetting("SkipPluginsForLocalAccounts", false);
+            if ((!domainLogon && !localLogon) || string.IsNullOrEmpty(username))
+                return null;
+
+            if (msg.Reason != LoginRequestMessage.LoginReason.Login &&
+                msg.Reason != LoginRequestMessage.LoginReason.Unlock &&
+                msg.Reason != LoginRequestMessage.LoginReason.CredUI)
+                return null;
+
+            if (password == null)
+                password = "";
+
+            string user, domain;
+            bool domainGiven = SplitUsername(username, out user, out domain);
+            bool explicitLocal = domainGiven && IsLocalDomain(domain);
+
+            if (domainLogon && !explicitLocal)
+            {
+                string machineDomain = Abstractions.WindowsApi.pInvokes.GetMachineDomainMembershipEX();
+                if (domainGiven)
+                {
+                    if (Abstractions.WindowsApi.pInvokes.DomainMember(domain))
+                    {
+                        m_logger.InfoFormat("Domain logon for {0} in domain {1}", user, domain);
+                        return ValidateWindowsAccount(user, domain, password);
+                    }
+                    // unknown domain (e.g. an e-mail address), let the plugins decide
+                }
+                else if (!string.IsNullOrEmpty(machineDomain) && !Settings.Get.GetSetting("PreferLocalAuthentication", false))
+                {
+                    if (Abstractions.WindowsApi.pInvokes.ValidateUser(user, machineDomain, password))
+                    {
+                        m_logger.InfoFormat("Domain logon for {0} in domain {1}", user, machineDomain);
+                        return new LoginResponseMessage() { Result = true, Message = "", Username = user, Domain = machineDomain, Password = password };
+                    }
+                    m_logger.DebugFormat("{0} is not a valid account of domain {1}", user, machineDomain);
+                }
+            }
+
+            if (localLogon && (explicitLocal || !domainGiven))
+            {
+                Abstractions.WindowsApi.pInvokes.structenums.USER_INFO_4 userinfo4 = new Abstractions.WindowsApi.pInvokes.structenums.USER_INFO_4();
+                if (Abstractions.WindowsApi.pInvokes.UserGet(user, ref userinfo4))
+                {
+                    if (userinfo4.comment == null || !userinfo4.comment.Contains("pGina created"))
+                    {
+                        m_logger.InfoFormat("Local non pGina account {0}, skipping the plugins", user);
+                        return ValidateWindowsAccount(user, Environment.MachineName, password);
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private LoginResponseMessage ValidateWindowsAccount(string user, string domain, string password)
+        {
+            // ValidateUser accepts expired passwords, Windows will ask the user to change it
+            if (Abstractions.WindowsApi.pInvokes.ValidateUser(user, domain, password))
+            {
+                return new LoginResponseMessage() { Result = true, Message = "", Username = user, Domain = domain, Password = password };
+            }
+
+            m_logger.InfoFormat("Windows account logon failed for {0}\\{1}", domain, user);
+            return new LoginResponseMessage()
+            {
+                Result = false,
+                Message = "The user name or password is incorrect.",
+                Username = user,
+                Domain = domain,
+                Password = password
+            };
         }
 
         private DynamicLabelResponseMessage HandleDynamicLabelRequest(DynamicLabelRequestMessage msg)

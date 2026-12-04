@@ -58,6 +58,29 @@ namespace pGina.Shared.Logging
 
             XmlConfigurator.ConfigureAndWatch(new FileInfo(l4nConfig));
             LogManager.GetLogger("Startup").InfoFormat("Starting up, log4net configured from: {0}", l4nConfig);
+
+            // Let Abstractions.Windows.Networking attach the log to notification mails
+            // without making Abstractions depend on log4net.
+            Abstractions.Windows.Networking.LogFileProvider = GetLogFile;
+        }
+
+        /// <summary>
+        /// Path of the main log file ("bigfile" appender, or the first file appender), or null.
+        /// </summary>
+        public static string GetLogFile()
+        {
+            try
+            {
+                log4net.Appender.FileAppender[] appenders = LogManager.GetRepository().GetAppenders().OfType<log4net.Appender.FileAppender>().ToArray();
+                log4net.Appender.FileAppender fa = appenders.FirstOrDefault(a => a.Name == "bigfile");
+                if (fa == null)
+                    fa = appenders.FirstOrDefault();
+                return (fa == null) ? null : fa.File;
+            }
+            catch
+            {
+                return null;
+            }
         }
     }
 }

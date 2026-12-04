@@ -27,5 +27,13 @@ namespace pGina.Service.Impl
         {
             m_service.SessionChange(desc);
         }
+
+        /// <summary>
+        /// true while plugins still have logoff work to do (see IPluginLogoffRequestAddTime)
+        /// </summary>
+        public bool LogoffWorkPending()
+        {
+            return m_service.LogoffWorkPending();
+        }
     }
 }

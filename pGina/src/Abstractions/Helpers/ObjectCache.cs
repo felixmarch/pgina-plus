@@ -44,7 +44,18 @@ namespace Abstractions.Helpers
         protected Dictionary<KeyType, CacheEntry> m_cache = new Dictionary<KeyType, CacheEntry>();
         
         public ObjectCache()
-        {            
+        {
+        }
+
+        /// <summary>
+        /// Returns a snapshot of all keys in the cache (ported from the pGina fork).
+        /// </summary>
+        public List<KeyType> GetAll()
+        {
+            lock (m_cache)
+            {
+                return new List<KeyType>(m_cache.Keys);
+            }
         }
 
         protected virtual CacheEntry WrapValue(KeyType key, ValueType value)

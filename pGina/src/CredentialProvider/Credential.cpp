@@ -373,8 +373,11 @@ namespace pGina
 			else if( CPUS_LOGON == m_usageScenario || CPUS_UNLOCK_WORKSTATION == m_usageScenario )
 			{
 				// Init kiul
+				// Support empty passwords (ported from the pGina fork): KerbInteractiveUnlockLogonInit
+				// fails with E_INVALIDARG for a NULL password, so pass an empty string instead.
+				wchar_t emptyPassword[1] = { L'\0' };
 				KERB_INTERACTIVE_UNLOCK_LOGON kiul;
-				result = Microsoft::Sample::KerbInteractiveUnlockLogonInit(domain, username, password, m_usageScenario, &kiul);
+				result = Microsoft::Sample::KerbInteractiveUnlockLogonInit(domain, username, (password != NULL) ? password : emptyPassword, m_usageScenario, &kiul);
 				if(!SUCCEEDED(result))
 					return result;
 
@@ -518,6 +521,20 @@ namespace pGina
 				std::wstring sessionUname = pGina::Helpers::GetSessionUsername(mySession);
 
 				SHStrDupW(sessionUname.c_str(), &(m_fields->fields[m_fields->usernameFieldIdx].wstr));
+			} else if( CPUS_LOGON == m_usageScenario && pGina::Registry::GetBool(L"LastUsernameEnable", false) ) {
+				// Display the last logged on user name (feature ported from the pGina fork).
+				// Disabled by default; the service stores "LastUsername" after a successful logon.
+				std::wstring lastUname = pGina::Registry::GetString(L"LastUsername", L"");
+				if( ! lastUname.empty() )
+				{
+					SHStrDupW(lastUname.c_str(), &(m_fields->fields[m_fields->usernameFieldIdx].wstr));
+
+					// If the username field has focus, hand focus over to the password field
+					if(m_fields->fields[m_fields->usernameFieldIdx].fieldStatePair.fieldInteractiveState == CPFIS_FOCUSED) {
+						m_fields->fields[m_fields->usernameFieldIdx].fieldStatePair.fieldInteractiveState = CPFIS_NONE;
+						m_fields->fields[m_fields->passwordFieldIdx].fieldStatePair.fieldInteractiveState = CPFIS_FOCUSED;
+					}
+				}
 			}
 
 			if(password != NULL)
@@ -833,16 +850,23 @@ namespace pGina
 				newPasswordConfirm = m_fields->fields[CredProv::CPUIFI_CONFIRM_NEW_PASSWORD].wstr;
 			}
 			
+			// Empty fields are NULL, treat them as empty strings (wcscmp and the
+			// std::wstring based messages must never see a NULL pointer).
+			const wchar_t *usernameStr = (username != NULL) ? username : L"";
+			const wchar_t *oldPasswordStr = (oldPassword != NULL) ? oldPassword : L"";
+			const wchar_t *newPasswordStr = (newPassword != NULL) ? newPassword : L"";
+			const wchar_t *newPasswordConfirmStr = (newPasswordConfirm != NULL) ? newPasswordConfirm : L"";
+
 			// Check that the new password and confirmation are exactly the same, if not
 			// return a failure.
-			if( wcscmp(newPassword, newPasswordConfirm ) != 0 ) {
+			if( wcscmp(newPasswordStr, newPasswordConfirmStr ) != 0 ) {
 				m_loginResult.Result(false);
 				m_loginResult.Message(L"New passwords do not match");
 				return;
 			}
 
-			m_loginResult = 
-				pGina::Transactions::User::ProcessChangePasswordForUser( username, L"", oldPassword, newPassword );
+			m_loginResult =
+				pGina::Transactions::User::ProcessChangePasswordForUser( usernameStr, L"", oldPasswordStr, newPasswordStr );
 
 			if( m_loginResult.Message().empty() ) {
 				if( m_loginResult.Result() )

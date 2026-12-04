@@ -30,6 +30,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
 using System.ServiceProcess;
 using System.Text;
 using System.Threading;
@@ -45,9 +46,69 @@ namespace Service
         private Thread m_serviceThread = null;
         private pGina.Service.Impl.ServiceThread m_serviceThreadObj = null;
 
+        // Preshutdown support (ported from the pGina fork, disabled by default).
+        // If the global setting "PreshutdownTimeoutMinutes" is > 0, the service registers for
+        // the preshutdown notification (Vista and later) and delays the system shutdown while
+        // plugins still have logoff work to do (e.g. pgSMB2 uploading a profile), at most for
+        // the configured number of minutes.
+        private const int SERVICE_CONTROL_PRESHUTDOWN = 0x0000000F;
+        private bool m_preshutdownEnabled = false;
+        private int m_preshutdownMinutes = 0;
+        private int m_preshutdownHandled = 0;
+        private Abstractions.WindowsApi.pInvokes.structenums.SERVICE_STATUS m_serviceStatus;
+
         public pGinaServiceHost()
         {
-            InitializeComponent();           
+            InitializeComponent();
+
+            try
+            {
+                EnablePreshutdown();
+            }
+            catch (Exception e)
+            {
+                m_preshutdownEnabled = false;
+                EventLog.WriteEntry("pGina", string.Format("Unable to enable the preshutdown notification: {0}", e), EventLogEntryType.Warning);
+            }
+        }
+
+        private void EnablePreshutdown()
+        {
+            if (!Abstractions.Windows.OsInfo.IsVistaOrLater())
+                return;
+
+            dynamic settings = new pGina.Shared.Settings.pGinaDynamicSettings();
+            int minutes = settings.GetSetting("PreshutdownTimeoutMinutes", 0);
+            if (minutes <= 0)
+                return;
+
+            FieldInfo fi = typeof(ServiceBase).GetField("acceptedCommands", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (fi == null)
+            {
+                EventLog.WriteEntry("pGina", "Unable to enable the preshutdown notification: unsupported .NET runtime", EventLogEntryType.Warning);
+                return;
+            }
+
+            int accepted = (int)fi.GetValue(this) | (int)Abstractions.WindowsApi.pInvokes.structenums.ServiceAccept.SERVICE_ACCEPT_PRESHUTDOWN;
+
+            using (ServiceController sc = new ServiceController(this.ServiceName))
+            {
+                m_serviceStatus.serviceType = (int)sc.ServiceType;
+                m_serviceStatus.controlsAccepted = accepted;
+                m_serviceStatus.serviceSpecificExitCode = 0;
+                m_serviceStatus.win32ExitCode = 0;
+
+                // Tell the SCM how long we may need (plus one minute for the service stop itself)
+                if (!Abstractions.WindowsApi.pInvokes.SetPreshutdownTimeout(sc.ServiceHandle, new TimeSpan(0, minutes + 1, 0)))
+                {
+                    EventLog.WriteEntry("pGina", "Unable to set the preshutdown timeout, the preshutdown notification is not used", EventLogEntryType.Warning);
+                    return;
+                }
+            }
+
+            fi.SetValue(this, accepted);
+            m_preshutdownMinutes = minutes;
+            m_preshutdownEnabled = true;
         }
 
         protected override void OnStart(string[] args)
@@ -76,6 +137,55 @@ namespace Service
             base.OnSessionChange(changeDescription);
             WaitForServiceInit();
             m_serviceThreadObj.SessionChange(changeDescription);
+        }
+
+        protected override void OnCustomCommand(int command)
+        {
+            if (m_preshutdownEnabled && command == SERVICE_CONTROL_PRESHUTDOWN)
+            {
+                // only handle the first preshutdown notification
+                if (Interlocked.Exchange(ref m_preshutdownHandled, 1) == 0)
+                {
+                    Thread preshutdown = new Thread(HandlePreshutdown);
+                    preshutdown.IsBackground = true;
+                    preshutdown.Start();
+                }
+                return;
+            }
+
+            base.OnCustomCommand(command);
+        }
+
+        private void HandlePreshutdown()
+        {
+            ILog logger = LogManager.GetLogger("pGina.Service.Preshutdown");
+            try
+            {
+                logger.Info("Preshutdown event received");
+                WaitForServiceInit();
+
+                DateTime end = DateTime.Now.AddMinutes(m_preshutdownMinutes);
+                while (DateTime.Now < end && m_serviceThreadObj.LogoffWorkPending())
+                {
+                    Abstractions.WindowsApi.pInvokes.ShutdownPending(this.ServiceHandle, ref m_serviceStatus, new TimeSpan(0, 0, 30));
+                    Thread.Sleep(1000);
+                }
+                if (DateTime.Now >= end)
+                    logger.WarnFormat("Preshutdown: plugins still busy after {0} minutes, stopping anyway", m_preshutdownMinutes);
+                else
+                    logger.Info("Preshutdown: no more plugin work pending");
+
+                Abstractions.WindowsApi.pInvokes.ShutdownPending(this.ServiceHandle, ref m_serviceStatus, new TimeSpan(0, 0, 30));
+                OnStop();
+            }
+            catch (Exception e)
+            {
+                logger.ErrorFormat("Preshutdown error: {0}", e);
+            }
+            finally
+            {
+                Abstractions.WindowsApi.pInvokes.SetServiceStopped(this.ServiceHandle, ref m_serviceStatus);
+            }
         }
 
         private void WaitForServiceInit()

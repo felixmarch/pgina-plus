@@ -129,6 +129,7 @@ namespace pGina.Core
                 // We catch exceptions at a high level here and report failure in these cases,
                 //  with the exception details as our message for now
                 m_logger.ErrorFormat("Exception during login process: {0}", e);
+                Notification.SendErrorMail("PerformLoginProcess exception", e.ToString());
                 return new BooleanResult() { Success = false, Message = string.Format("Unhandled exception during login: {0}", e) };
             }
         }
@@ -177,6 +178,8 @@ namespace pGina.Core
 
             // At least one must succeed
             BooleanResult finalResult = new BooleanResult() { Success = false };
+            if (plugins.Count == 0)
+                finalResult.Message = "No plugin is enabled for authentication";
 
             foreach (IPluginAuthentication plugin in plugins)
             {
@@ -210,6 +213,9 @@ namespace pGina.Core
                 catch (Exception e)
                 {
                     m_logger.ErrorFormat("{0} Threw an unexpected exception, assuming failure: {1}", plugin.Uuid, e);
+                    Notification.SendErrorMail("Authentication plugin exception", e.ToString());
+                    if (!finalResult.Success)
+                        finalResult.Message = e.Message;
                 }
             }
 
@@ -255,7 +261,8 @@ namespace pGina.Core
                 catch (Exception e)
                 {
                     m_logger.ErrorFormat("{0} Threw an unexpected exception, treating this as failure: {1}", plugin.Uuid, e);
-                    return pluginResult;
+                    Notification.SendErrorMail("Plugin exception", e.ToString());
+                    return new BooleanResult() { Success = false, Message = e.Message };
                 }
             }
 
@@ -291,7 +298,8 @@ namespace pGina.Core
                 catch (Exception e)
                 {
                     m_logger.ErrorFormat("{0} Threw an unexpected exception, treating this as failure: {1}", plugin.Uuid, e);
-                    return pluginResult;
+                    Notification.SendErrorMail("Plugin exception", e.ToString());
+                    return new BooleanResult() { Success = false, Message = e.Message };
                 }
             }
 

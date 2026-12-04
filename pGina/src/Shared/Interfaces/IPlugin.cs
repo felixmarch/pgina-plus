@@ -120,7 +120,36 @@ namespace pGina.Shared.Interfaces
         /// If the session is a pGina session, this is the properties instance used by the plugins at auth time.
         /// This value is null if the session is not a pGina session.
         /// </param>
-        void SessionChange(SessionChangeDescription changeDescription, Types.SessionProperties properties);                
+        void SessionChange(SessionChangeDescription changeDescription, Types.SessionProperties properties);
+    }
+
+    /// <summary>
+    /// Optional interface (ported from the pGina fork) for plugins that need extra
+    /// time to finish their work after a user logs off (e.g. uploading a roaming
+    /// profile), and that want to keep a user from logging on again while that work
+    /// is still in progress.
+    ///
+    /// The plugin must also be enabled for the Notification stage, otherwise
+    /// these methods are never called.  Existing plugins that do not implement this
+    /// interface are not affected.
+    /// </summary>
+    public interface IPluginLogoffRequestAddTime : IPluginBase
+    {
+        /// <summary>
+        /// Called repeatedly by the service while Windows shuts down or the service
+        /// is stopped.  Return true while the plugin still has logoff work to do; the
+        /// service then asks Windows for more time (up to the configured limit).
+        /// </summary>
+        Boolean LogoffRequestAddTime();
+
+        /// <summary>
+        /// Called before authentication for every login.
+        /// Return true if the given user still has logoff work in progress; the
+        /// login is then rejected with a "try again later" message.
+        /// Return false to allow the login.
+        /// </summary>
+        /// <param name="username">the username as entered by the user</param>
+        Boolean LoginUserRequest(string username);
     }
 
     /// <summary>

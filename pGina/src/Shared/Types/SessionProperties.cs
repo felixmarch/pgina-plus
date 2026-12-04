@@ -41,10 +41,26 @@ namespace pGina.Shared.Types
             set { m_sessionId = value; }
         }
 
+        /// <summary>
+        /// true if this logon was a CredUI logon (e.g. "Run as", UAC, network credentials).
+        /// (ported from the pGina fork)
+        /// </summary>
+        public bool CREDUI
+        {
+            get { return m_credui; }
+            set { m_credui = value; AddTrackedObject("CREDUI", m_credui.ToString()); }
+        }
+        private bool m_credui = false;
+
         public SessionProperties(Guid sessionId)
         {
             m_sessionId = sessionId;
             AddTrackedObject("SessionId", new Guid(m_sessionId.ToString()));
+        }
+
+        public SessionProperties(Guid sessionId, bool credui) : this(sessionId)
+        {
+            CREDUI = credui;
         }
 
         public void AddTracked<T>(string name, T value)

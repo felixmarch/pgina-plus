@@ -80,6 +80,153 @@ namespace pGina.Shared.Types
         /// </summary>
         public string Fullname { get; set; }
 
+        // ------------------------------------------------------------------
+        // Additional properties ported from the pGina fork (MutonUfoAI/pgina).
+        //
+        // The original properties above keep their original semantics (they may
+        // be null, a null Domain means "local account", a null SID means "unknown").
+        // The new properties below never return null (an unset string returns "")
+        // so that plugins ported from the fork can rely on that.
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// true if SID is set (and is not the "Nobody" SID S-1-0-0)
+        /// </summary>
+        public bool HasSID
+        {
+            get
+            {
+                return SID != null && !SID.Value.Equals("S-1-0-0", StringComparison.CurrentCultureIgnoreCase);
+            }
+        }
+
+        /// <summary>
+        /// The Windows session ID of the logon (if known)
+        /// </summary>
+        public int SessionID { get; set; }
+
+        /// <summary>
+        /// The old password (password change at logon)
+        /// </summary>
+        public string oldPassword { get { return NotNull(_oldPassword); } set { _oldPassword = value; } }
+        private string _oldPassword;
+
+        /// <summary>
+        /// Is password expired
+        /// </summary>
+        public bool PasswordEXP { get; set; }
+
+        /// <summary>
+        /// how long until the password does expire
+        /// </summary>
+        public TimeSpan PasswordEXPcntr { get; set; }
+
+        /// <summary>
+        /// The email address associated with this user account.
+        /// </summary>
+        public string Email { get { return NotNull(_Email); } set { _Email = value; } }
+        private string _Email;
+
+        /// <summary>
+        /// The LoginScript associated with this user account.
+        /// </summary>
+        public string LoginScript { get { return NotNull(_LoginScript); } set { _LoginScript = value; } }
+        private string _LoginScript;
+
+        /// <summary>
+        /// The Local Profile Path associated with this user account.
+        /// </summary>
+        public string LocalProfilePath { get { return NotNull(_LocalProfilePath); } set { _LocalProfilePath = value; } }
+        private string _LocalProfilePath;
+
+        /// <summary>
+        /// User Profile: Full Name
+        /// </summary>
+        public string usri4_full_name { get { return NotNull(_usri4_full_name); } set { _usri4_full_name = value; } }
+        private string _usri4_full_name;
+
+        /// <summary>
+        /// User Profile: max profile size in kbytes
+        /// </summary>
+        public UInt32 usri4_max_storage { get; set; }
+
+        /// <summary>
+        /// User Profile: Where to store the roaming profile
+        /// </summary>
+        public string usri4_profile { get { return NotNull(_usri4_profile); } set { _usri4_profile = value; } }
+        private string _usri4_profile;
+
+        /// <summary>
+        /// User Profile: Home drive letter
+        /// </summary>
+        public string usri4_home_dir_drive { get { return NotNull(_usri4_home_dir_drive); } set { _usri4_home_dir_drive = value; } }
+        private string _usri4_home_dir_drive;
+
+        /// <summary>
+        /// User Profile: Home drive path
+        /// </summary>
+        public string usri4_home_dir { get { return NotNull(_usri4_home_dir); } set { _usri4_home_dir = value; } }
+        private string _usri4_home_dir;
+
+        /// <summary>
+        /// User Profile: pgSMB plugin: compressed filename %u.wim
+        /// </summary>
+        public string pgSMB_Filename { get { return NotNull(_pgSMB_Filename); } set { _pgSMB_Filename = value; } }
+        private string _pgSMB_Filename;
+
+        /// <summary>
+        /// User Profile: pgSMB plugin: profile share name
+        /// </summary>
+        public string pgSMB_SMBshare { get { return NotNull(_pgSMB_SMBshare); } set { _pgSMB_SMBshare = value; } }
+        private string _pgSMB_SMBshare;
+
+        /// <summary>
+        /// scripting plugin: script(s) to run in the authentication stage (as SYSTEM)
+        /// </summary>
+        public string script_authe_sys { get { return NotNull(_script_authe_sys); } set { _script_authe_sys = value; } }
+        private string _script_authe_sys;
+
+        /// <summary>
+        /// scripting plugin: script(s) to run in the authorization stage (as SYSTEM)
+        /// </summary>
+        public string script_autho_sys { get { return NotNull(_script_autho_sys); } set { _script_autho_sys = value; } }
+        private string _script_autho_sys;
+
+        /// <summary>
+        /// scripting plugin: script(s) to run in the gateway stage (as SYSTEM)
+        /// </summary>
+        public string script_gateway_sys { get { return NotNull(_script_gateway_sys); } set { _script_gateway_sys = value; } }
+        private string _script_gateway_sys;
+
+        /// <summary>
+        /// scripting plugin: script(s) to run in the notification stage (as SYSTEM)
+        /// </summary>
+        public string script_notification_sys { get { return NotNull(_script_notification_sys); } set { _script_notification_sys = value; } }
+        private string _script_notification_sys;
+
+        /// <summary>
+        /// scripting plugin: script(s) to run in the notification stage (as the user)
+        /// </summary>
+        public string script_notification_usr { get { return NotNull(_script_notification_usr); } set { _script_notification_usr = value; } }
+        private string _script_notification_usr;
+
+        /// <summary>
+        /// scripting plugin: script(s) to run in the change password stage (as SYSTEM)
+        /// </summary>
+        public string script_changepwd_sys { get { return NotNull(_script_changepwd_sys); } set { _script_changepwd_sys = value; } }
+        private string _script_changepwd_sys;
+
+        /// <summary>
+        /// scripting plugin: script(s) to run in the change password stage (as the user)
+        /// </summary>
+        public string script_changepwd_usr { get { return NotNull(_script_changepwd_usr); } set { _script_changepwd_usr = value; } }
+        private string _script_changepwd_usr;
+
+        private static string NotNull(string s)
+        {
+            return (s == null) ? "" : s;
+        }
+
         public UserInformation()
         {
             Groups = new List<GroupInformation>();

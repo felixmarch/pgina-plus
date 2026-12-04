@@ -38,4 +38,19 @@ namespace pGina.Shared.Types
         public bool Success { get; set; }
         public string Message { get; set; }
     }
+
+    /// <summary>
+    /// A BooleanResult with an additional numeric value (ported from the pGina fork).
+    /// </summary>
+    public struct BooleanResultEx
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; }
+        public long Int64 { get; set; }
+
+        public BooleanResult ToBooleanResult()
+        {
+            return new BooleanResult { Success = Success, Message = Message };
+        }
+    }
 }

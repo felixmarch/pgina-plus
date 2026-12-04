@@ -293,6 +293,10 @@ namespace pGina.Core
             if (typeof(T) == typeof(IPluginEventNotifications) && TestMask(mask, State.NotificationEnabled))
                 return true;
 
+            // IPluginLogoffRequestAddTime (ported from the pGina fork) is tied to the notification stage
+            if (typeof(T) == typeof(IPluginLogoffRequestAddTime) && TestMask(mask, State.NotificationEnabled))
+                return true;
+
             if (typeof(T) == typeof(IPluginChangePassword) && TestMask(mask, State.ChangePasswordEnabled))
                 return true;
                                     

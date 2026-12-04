@@ -149,6 +149,78 @@ namespace Abstractions.Settings
             }
         }
 
+        /// <summary>
+        /// Get a dictionary containing all values of this settings registry key as strings.
+        /// Multi-string values are joined with '\0', binary values are returned as hex.
+        /// Values named in encrypted are decrypted (see GetEncryptedSetting).
+        /// Never throws; an empty dictionary is returned on error.
+        /// (ported from the pGina fork)
+        /// </summary>
+        /// <param name="encrypted">names of encrypted values, may be null</param>
+        /// <returns></returns>
+        public Dictionary<string, string> GetSettings(string[] encrypted)
+        {
+            Dictionary<string, string> result = new Dictionary<string, string>(StringComparer.CurrentCultureIgnoreCase);
+            if (encrypted == null)
+                encrypted = new string[] { };
+
+            try
+            {
+                using (RegistryKey key = Registry.LocalMachine.OpenSubKey(m_rootKey, false))
+                {
+                    if (key != null)
+                    {
+                        foreach (string n in key.GetValueNames())
+                        {
+                            object data = key.GetValue(n);
+                            string value = "";
+                            switch (key.GetValueKind(n))
+                            {
+                                case RegistryValueKind.String:
+                                case RegistryValueKind.ExpandString:
+                                    value = Convert.ToString(data);
+                                    break;
+                                case RegistryValueKind.Binary:
+                                    value = BitConverter.ToString((byte[])data).Replace("-", "");
+                                    break;
+                                case RegistryValueKind.DWord:
+                                    value = Convert.ToString((Int32)data);
+                                    break;
+                                case RegistryValueKind.QWord:
+                                    value = Convert.ToString((Int64)data);
+                                    break;
+                                case RegistryValueKind.MultiString:
+                                    value = String.Join("\0", (string[])data);
+                                    break;
+                                default:
+                                    break;
+                            }
+
+                            if (encrypted.Any(s => s.Equals(n, StringComparison.CurrentCultureIgnoreCase)))
+                            {
+                                try
+                                {
+                                    value = GetEncryptedSetting(n);
+                                }
+                                catch (Exception ex)
+                                {
+                                    Abstractions.Logging.LibraryLogging.Error("GetSettings({0}) unable to decrypt {1}: {2}", m_rootKey, n, ex.Message);
+                                    value = "";
+                                }
+                            }
+                            result[n] = value;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Abstractions.Logging.LibraryLogging.Error("GetSettings({0}) failed:{1}", m_rootKey, ex.Message);
+            }
+
+            return result;
+        }
+
         public DynamicSetting GetSetting(string name)
         {
             return new DynamicSetting(name, GetSettingFromRegistry(name));

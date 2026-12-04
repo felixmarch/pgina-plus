@@ -1,0 +1,73 @@
+[Home](README.md) · [Download](download.md) · [Documentation](documentation.md) · [Plugins](plugins/README.md) · [FAQ](faq.md) · [Development](development/README.md) · [Support](support.md) · [Thanks](thanks.md)
+
+---
+
+# Installation
+
+> **Test first.** pGina plus replaces part of the Windows logon. Try your
+> configuration on a test machine, or on a virtual machine with a snapshot, before
+> you roll it out. Always keep a way to log on without pGina plus; see
+> [FAQ: I can't log on any more](faq.md#i-cant-log-on-any-more).
+
+## Install
+
+1. Log on as an administrator and run `pGinaPlus-1.0.0-setup.exe`.
+2. Choose the components:
+   * **pGina plus** (required): the service, the configuration tool, and the
+     credential provider (Windows 7 and later) or the GINA (Windows XP).
+   * **Core plugins:** Local Machine, LDAP, MySQL, MySQL Logger, Single User,
+     Session Limit, Drive Mapper, Sample.
+   * **Contributed plugins:** Kerberos, HttpAuth, SSHAuth, MultiEmail, Email,
+     RADIUS, Username Modification, Single User Switcher, scripting, pgSMB2.
+   * **Visual C++ redistributable:** select it if it is not installed yet.
+3. At the end, the installer runs `pGina.InstallUtil.exe post-install`. This
+   registers the service, registers the credential provider and sets default
+   settings.
+4. Start the **pGina plus Configuration** tool (`pGina.Configuration.exe`) and
+   configure the plugins. See [Configuration](core/configuration.md).
+
+Installation folder: `C:\Program Files\pGina` (the same as pGina 3.x).
+
+| Path | Content |
+|---|---|
+| `pGina.Service.ServiceHost.exe` | The pGina service (service name `pGina`) |
+| `pGina.Configuration.exe` | Configuration tool |
+| `encryptsetting.exe` | Store encrypted settings, see [Tools](core/tools.md) |
+| `ImagexEX.exe` | Helper of the pgSMB2 plugin |
+| `Win32\`, `x64\` | Credential provider / GINA DLLs |
+| `Plugins\Core\`, `Plugins\Contrib\` | Plugins (plus native helper DLLs and `proquota.exe`) |
+| `log\` | Log files |
+
+Settings are stored in `HKLM\SOFTWARE\pGina3`, plugin settings in
+`HKLM\SOFTWARE\pGina3\Plugins\{plugin GUID}`.
+
+## Upgrade from pGina 3.x
+
+Run the installer over the existing installation. Everything is kept: the
+settings, the enabled plugins and their order. The new features stay disabled
+until you enable them.
+
+Two changes need your attention:
+
+* The **LDAP plugin** now offers a certificate host name check. Existing
+  configurations keep the old behavior; enable the check on the plugin's
+  *Advanced* tab (see [LDAP](plugins/ldap.md#certificate-host-name-verification)).
+* Accounts created by the **Local Machine** plugin from now on are marked with the
+  description `pGina created`. Accounts created by older versions are not marked.
+  This matters only if you enable
+  [*Skip plugins for local accounts*](core/windows-accounts.md#local-accounts-not-created-by-pgina).
+
+## Silent install
+
+The NSIS installer supports `/S` (silent) and `/D=<folder>` (installation folder,
+must be the last option):
+
+```
+pGinaPlus-1.0.0-setup.exe /S
+```
+
+## Uninstall
+
+Use *Apps & features* (or `pGina-Uninstall.exe` in the installation folder). The
+uninstaller can optionally also delete the configuration (`HKLM\SOFTWARE\pGina3`)
+and the log files.

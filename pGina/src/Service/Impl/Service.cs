@@ -132,7 +132,7 @@ namespace pGina.Service.Impl
 
         public void Start()
         {
-            m_logger.InfoFormat("Starting service");
+            m_logger.InfoFormat("Starting service: {0} (plugin API {1})", pGina.Core.ProductInfo.FullName, pGina.Core.ProductInfo.PluginApiVersion);
             HookUpAbstractionsLibraryLogging();            
             m_server.Start();
             PluginDriver.Starting();
@@ -595,7 +595,7 @@ namespace pGina.Service.Impl
             string pattern = @"\%v";
             if (Regex.IsMatch(motd, pattern))
             {
-                string vers = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
+                string vers = pGina.Core.ProductInfo.Version;
                 motd = Regex.Replace(motd, pattern, vers);
             }
 

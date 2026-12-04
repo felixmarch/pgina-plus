@@ -1,4 +1,8 @@
-# NSIS Installer config file for pGina
+# NSIS Installer config file for pGina plus
+#
+# pGina plus installs into the same folder, with the same service name and
+# settings (HKLM\SOFTWARE\pGina3) as the original pGina, so it upgrades an
+# existing pGina 3.x installation in place.
 #
 # Requires DotNetChecker plugin from: https://github.com/ProjectHuman/NsisDotNetChecker
 #
@@ -8,13 +12,14 @@
 !include DotNetChecker.nsh
 !include MUI2.nsh
 
-!define APPNAME "pGina"
-!define VERSION "3.2.4.1"
+!define APPNAME "pGina plus"
+!define VERSION "1.0.0"
+!define VERSION4 "1.0.0.0"  ; VIProductVersion needs 4 numbers
 
 RequestExecutionLevel admin  ; Require admin rights
 
 Name "${APPNAME} - ${VERSION}"   ; Name in title bar
-OutFile "pGina-${VERSION}-setup.exe" ; Output file
+OutFile "pGinaPlus-${VERSION}-setup.exe" ; Output file
 
 # UI configuration
 !define MUI_ABORTWARNING
@@ -24,8 +29,8 @@ OutFile "pGina-${VERSION}-setup.exe" ; Output file
 !define MUI_COMPONENTSPAGE_SMALLDESC
 
 # Installer pages
-!define MUI_PAGE_HEADER_TEXT "Install pGina ${VERSION}"
-!define MUI_WELCOMEPAGE_TITLE "Install pGina ${VERSION}"
+!define MUI_PAGE_HEADER_TEXT "Install ${APPNAME} ${VERSION}"
+!define MUI_WELCOMEPAGE_TITLE "Install ${APPNAME} ${VERSION}"
 !insertmacro MUI_PAGE_WELCOME 
 !insertmacro MUI_PAGE_LICENSE ..\..\LICENSE
 !insertmacro MUI_PAGE_DIRECTORY 
@@ -46,10 +51,10 @@ OutFile "pGina-${VERSION}-setup.exe" ; Output file
 
 VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductName" "${APPNAME} Setup"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "CompanyName" "pGina Team"
-VIAddVersionKey /LANG=${LANG_ENGLISH} "FileDescription" "pGina installer"
-VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "2014 pGina Team"
-VIAddVersionKey /LANG=${LANG_ENGLISH} "FileVersion" ${VERSION} 
-VIProductVersion ${VERSION}
+VIAddVersionKey /LANG=${LANG_ENGLISH} "FileDescription" "pGina plus installer"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "2014 pGina Team, 2026 pGina plus contributors"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "FileVersion" ${VERSION}
+VIProductVersion ${VERSION4}
 
 ########################
 # Functions            #
@@ -74,7 +79,7 @@ Section -Prerequisites
   !insertmacro CheckNetFramework 40Full
 SectionEnd
 
-Section "pGina" InstallpGina 
+Section "pGina plus" InstallpGina 
   SectionIn RO ; Make this option read-only
 
   SetOutPath $INSTDIR
@@ -176,9 +181,9 @@ SectionEnd
 #######################################
 # Descriptions
 #######################################
-LangString DESC_InstallpGina ${LANG_ENGLISH} "Install pGina (required)."
-LangString DESC_InstallCorePlugins ${LANG_ENGLISH} "Install pGina core plugins."
-LangString DESC_InstallContribPlugins ${LANG_ENGLISH} "Install community contributed plugins."
+LangString DESC_InstallpGina ${LANG_ENGLISH} "Install pGina plus (required)."
+LangString DESC_InstallCorePlugins ${LANG_ENGLISH} "Install the core plugins."
+LangString DESC_InstallContribPlugins ${LANG_ENGLISH} "Install community contributed plugins (Kerberos, HttpAuth, SSHAuth, MultiEmail, scripting, pgSMB2, ...). They are disabled until enabled in the configuration."
 LangString DESC_InstallVCRedist ${LANG_ENGLISH} "Visual C++ redistributable package is required. However, it may already be installed on your system."
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN

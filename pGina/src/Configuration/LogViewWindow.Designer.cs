@@ -64,7 +64,7 @@
             this.Controls.Add(this.saveBtn);
             this.Controls.Add(this.logTextArea);
             this.Name = "LogViewWindow";
-            this.Text = "pGina Log";
+            this.Text = "pGina plus Log";
             this.ResumeLayout(false);
             this.PerformLayout();
 

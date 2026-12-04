@@ -1,6 +1,6 @@
 # Features merged from the pGina fork
 
-This branch brings the features of the pGina fork by MutonUfoAI
+This merge (released as **pGina plus 1.0.0**) brings the features of the pGina fork by MutonUfoAI
 (<https://github.com/MutonUfoAI/pgina>, <https://mutonufoai.github.io/pgina/>,
 versions 3.9.9.x) into the original pGina (<https://github.com/pgina/pgina>, 3.2.4.1).
 

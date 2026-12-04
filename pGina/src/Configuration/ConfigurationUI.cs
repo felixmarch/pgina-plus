@@ -246,8 +246,7 @@ namespace pGina.Configuration
 
         private void LoadGeneralSettings()
         {
-            m_pginaVersionLbl.Text = "pGina " +
-                System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString();
+            m_pginaVersionLbl.Text = pGina.Core.ProductInfo.FullName;
 
             m_tileImageTxt.Text = Settings.Get.GetSetting("TileImage", null);
             LoadTileImagePreview();
@@ -1141,8 +1140,8 @@ namespace pGina.Configuration
             {
                 this.logWindow.LogTextBox.AppendText("****" + Environment.NewLine);
                 this.logWindow.LogTextBox.AppendText("**** Simulated login starting: " + DateTime.Now.ToString("F") + Environment.NewLine);
-                this.logWindow.LogTextBox.AppendText("**** pGina Version:  " +
-                    System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString() + Environment.NewLine);
+                this.logWindow.LogTextBox.AppendText("**** Version:  " + pGina.Core.ProductInfo.FullName +
+                    " (plugin API " + pGina.Core.ProductInfo.PluginApiVersion + ")" + Environment.NewLine);
                 this.logWindow.LogTextBox.AppendText("**** Enabled plugins: " + Environment.NewLine);
                 foreach (string s in GetPluginList())
                 {

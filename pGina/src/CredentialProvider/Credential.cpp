@@ -306,7 +306,7 @@ namespace pGina
 				}
 				else
 				{
-					SHStrDupW(L"pGina: Your password was successfully changed", ppwszOptionalStatusText);
+					SHStrDupW(L"pGina plus: Your password was successfully changed", ppwszOptionalStatusText);
 				}
 
 				*pcpgsr = CPGSR_NO_CREDENTIAL_FINISHED;						

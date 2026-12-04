@@ -1640,7 +1640,7 @@
             this.Controls.Add(this.m_tabs);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "ConfigurationUI";
-            this.Text = "pGina Configuration";
+            this.Text = "pGina plus Configuration";
             this.m_tabs.ResumeLayout(false);
             this.m_generalConfigTab.ResumeLayout(false);
             this.groupBox17.ResumeLayout(false);

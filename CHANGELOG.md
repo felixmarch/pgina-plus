@@ -1,6 +1,11 @@
-Unreleased (merge of the pGina fork features)
+pGina plus 1.0.0 (2026/12/04)
 ---------------------------
- See FORK-MERGE.md for details. All new behavior is disabled by default.
+ First release of pGina plus: pGina 3.2.4.1 plus the features of the pGina
+ fork 3.9.9.x. Drop-in replacement for pGina 3.x: same settings, same plugin
+ API (assembly version 3.2.4.1). All new behavior is disabled by default.
+ See FORK-MERGE.md and doc/ for details.
+ - Renamed to pGina plus, product version 1.0.0, installer
+   pGinaPlus-1.0.0-setup.exe. Documentation in doc/ (Markdown).
  - Core: optional domain logon / local account logon without plugins,
    last user name in the logon screen, e-mail error notification,
    shutdown delay for plugin logoff work (IPluginLogoffRequestAddTime),

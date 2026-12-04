@@ -1600,6 +1600,45 @@ namespace Abstractions.WindowsApi
         }
 
         /// <summary>
+        /// Returns the ids of all Windows sessions. Never throws, an empty list is returned on error.
+        /// </summary>
+        public static List<int> GetSessionIds()
+        {
+            List<int> result = new List<int>();
+            IntPtr sessionInfoList = IntPtr.Zero;
+            int sessionCount = 0;
+            try
+            {
+                if (SafeNativeMethods.WTSEnumerateSessions(SafeNativeMethods.WTS_CURRENT_SERVER_HANDLE, 0, 1, ref sessionInfoList, ref sessionCount) != 0)
+                {
+                    int dataSize = Marshal.SizeOf(typeof(SafeNativeMethods.WTS_SESSION_INFO));
+                    Int64 current = (Int64)sessionInfoList;
+                    for (int x = 0; x < sessionCount; x++)
+                    {
+                        SafeNativeMethods.WTS_SESSION_INFO sessionInfo = (SafeNativeMethods.WTS_SESSION_INFO)Marshal.PtrToStructure((IntPtr)current, typeof(SafeNativeMethods.WTS_SESSION_INFO));
+                        current += dataSize;
+                        result.Add(sessionInfo.SessionID);
+                    }
+                }
+                else
+                {
+                    LibraryLogging.Error("GetSessionIds() WTSEnumerateSessions Error:{0}", LastError());
+                }
+            }
+            catch (Exception ex)
+            {
+                LibraryLogging.Error("GetSessionIds() Error:{0}", ex.Message);
+            }
+            finally
+            {
+                if (sessionInfoList != IntPtr.Zero)
+                    SafeNativeMethods.WTSFreeMemory(sessionInfoList);
+            }
+
+            return result;
+        }
+
+        /// <summary>
         /// Start a process as the user logged on to session sessionId without waiting for it.
         /// Unlike StartUserProcessInSession this never throws.
         /// (This is the fork's bool returning variant of StartUserProcessInSession.)

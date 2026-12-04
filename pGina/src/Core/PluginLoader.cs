@@ -213,6 +213,12 @@ namespace pGina.Core
                         }                        
                     }
                 }
+                catch (BadImageFormatException ex)
+                {
+                    // Native helper DLLs of plugins (e.g. the Kerberos plugin's authdll.dll)
+                    // live next to the plugin assemblies, they are not plugins.
+                    m_logger.InfoFormat("Skipping {0}: not a loadable .NET assembly ({1})", file, ex.Message);
+                }
                 catch (Exception ex)
                 {
                     m_logger.ErrorFormat("Error loading {0}: {1}", file, ex);

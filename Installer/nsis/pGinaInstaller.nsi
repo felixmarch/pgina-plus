@@ -106,6 +106,8 @@ SectionEnd
 Section "Contributed plugins" InstallContribPlugins
   SetOutPath $INSTDIR\Plugins\Contrib
   File "..\..\Plugins\Contrib\bin\*.dll"
+  # helper programs of contributed plugins (e.g. proquota.exe of pgSMB2)
+  File /nonfatal "..\..\Plugins\Contrib\bin\*.exe"
 SectionEnd
 
 Section /o "Visual C++ redistributable package" InstallVCRedist
@@ -143,6 +145,7 @@ Section "un.pGina" ; Uninstall pGina
   Delete $INSTDIR\Plugins\Core\*.dll
   RmDir $INSTDIR\Plugins\Core
   Delete $INSTDIR\Plugins\Contrib\*.dll
+  Delete $INSTDIR\Plugins\Contrib\*.exe
   RmDir $INSTDIR\Plugins\Contrib
   RmDir $INSTDIR\Plugins
 

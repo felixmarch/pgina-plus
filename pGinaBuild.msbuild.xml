@@ -1,4 +1,3 @@
-
 <Project DefaultTargets="BuildAll" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
     <Configuration>Release</Configuration>
@@ -7,12 +6,17 @@
   <ItemGroup>
     <CoreSolution Include="pGina\src\pGina-3.x.sln" />
     <PluginSolutions Include="Plugins\**\*.sln" />
+    <!-- Plugin solutions containing native (C++) projects that must also be built for x64 -->
+    <NativePluginSolutions Include="Plugins\Contrib\Kerberos\Kerberos.sln" />
+    <!-- Optional, needs the libssh2/OpenSSL/zlib static libraries, see
+         Plugins\Contrib\SSHAuth\SSHAuthNative\README-BUILD.txt -->
+    <SSHAuthNativeProject Include="Plugins\Contrib\SSHAuth\SSHAuthNative\SSHAuthNative.vcxproj" />
     <OutputDirectories Include="Plugins\bin;Plugins\Core\bin;Plugins\Contrib\bin;pGina\src\bin;pGina\src\build" />
   </ItemGroup>
-  
+
   <!-- Build everything -->
-  <Target Name="BuildAll" DependsOnTargets="BuildCore;BuildPlugins" />
-  
+  <Target Name="BuildAll" DependsOnTargets="BuildCore;BuildPlugins;BuildNativePlugins" />
+
   <!-- Build core pGina -->
   <Target Name="BuildCore">
     <!-- Build 64 bit platform -->
@@ -24,11 +28,28 @@
              Properties="Configuration=$(Configuration);Platform=Win32">
     </MSBuild>
   </Target>
-  
-  <!-- Build all plugins -->
+
+  <!-- Build all plugins (native parts of plugins are built for 32 bit here) -->
   <Target Name="BuildPlugins">
     <MSBuild Projects="@(PluginSolutions)" ContinueOnError="false"
              Properties="Configuration=$(Configuration);Platform=Any CPU">
+    </MSBuild>
+  </Target>
+
+  <!-- Build the 64 bit native parts of plugins -->
+  <Target Name="BuildNativePlugins">
+    <MSBuild Projects="@(NativePluginSolutions)" ContinueOnError="false"
+             Properties="Configuration=$(Configuration);Platform=x64">
+    </MSBuild>
+  </Target>
+
+  <!-- Optional: build the native part of the SSHAuth plugin (32 and 64 bit) -->
+  <Target Name="BuildSSHAuthNative">
+    <MSBuild Projects="@(SSHAuthNativeProject)" ContinueOnError="false"
+             Properties="Configuration=$(Configuration);Platform=Win32">
+    </MSBuild>
+    <MSBuild Projects="@(SSHAuthNativeProject)" ContinueOnError="false"
+             Properties="Configuration=$(Configuration);Platform=x64">
     </MSBuild>
   </Target>
 
@@ -37,6 +58,7 @@
     <MSBuild Projects="@(CoreSolution)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=x64" />
     <MSBuild Projects="@(CoreSolution)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=Win32" />
     <MSBuild Projects="@(PluginSolutions)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=Any CPU" />
+    <MSBuild Projects="@(NativePluginSolutions)" Targets="Clean" Properties="Configuration=$(Configuration);Platform=x64" />
     <RemoveDir Directories="@(OutputDirectories)" />
   </Target>
 

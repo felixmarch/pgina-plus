@@ -43,7 +43,12 @@ namespace pGina.Plugin.LocalMachine
 {
     public class LocalAccount
     {
-        private static ILog m_logger = null; 
+        /// <summary>
+        /// Description marker of local accounts created by pGina
+        /// </summary>
+        public const string PGINA_CREATED = "pGina created";
+
+        private static ILog m_logger = null;
         private static DirectoryEntry m_sam = new DirectoryEntry("WinNT://" + Environment.MachineName + ",computer");
         private static PrincipalContext m_machinePrincipal = new PrincipalContext(ContextType.Machine);
 
@@ -354,6 +359,13 @@ namespace pGina.Plugin.LocalMachine
                 // See note about MS bug in CreateOrGetGroupPrincipal to understand the mix of DE/Principal here:
                 using (user = new UserPrincipal(m_machinePrincipal))
                 {
+                    // Mark accounts created by pGina (ported from the pGina fork). Other plugins
+                    // and the service use this to tell pGina accounts from other local accounts.
+                    if (string.IsNullOrEmpty(userInfo.Description))
+                        userInfo.Description = PGINA_CREATED;
+                    else if (!userInfo.Description.Contains(PGINA_CREATED))
+                        userInfo.Description = string.Format("{0} ({1})", userInfo.Description, PGINA_CREATED);
+
                     user.Name = userInfo.Username;
                     user.SetPassword(userInfo.Password);
                     user.Save();

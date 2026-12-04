@@ -167,6 +167,27 @@ namespace pGina.Plugin.LocalMachine
                 
                 m_logger.DebugFormat("AuthenticatedUserGateway({0}) for user: {1}", properties.Id.ToString(), userInfo.Username);
                 LocalAccount.SyncUserInfoToLocalUser(userInfo);
+
+                // Make the SID and description of the local account available to the
+                // plugins that run later, e.g. in the notification stage (ported from the pGina fork).
+                try
+                {
+                    using (UserPrincipal user = LocalAccount.GetUserPrincipal(userInfo.Username))
+                    {
+                        if (user != null)
+                        {
+                            if (userInfo.SID == null)
+                                userInfo.SID = user.Sid;
+                            if (string.IsNullOrEmpty(userInfo.Description))
+                                userInfo.Description = user.Description;
+                        }
+                    }
+                    properties.AddTrackedSingle<UserInformation>(userInfo);
+                }
+                catch (Exception e)
+                {
+                    m_logger.ErrorFormat("Unable to read the local account of {0}: {1}", userInfo.Username, e.Message);
+                }
             }
             catch (LocalAccount.GroupSyncException e)
             {

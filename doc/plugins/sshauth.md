@@ -16,21 +16,30 @@ like `/sbin/nologin` may make the authentication fail.
 | Host | `localhost` |
 | Port | `22` |
 
+The host may be a name or an IPv4/IPv6 address; all addresses of a name are tried.
+Each step waits at most 30 seconds for the server, so an unresponsive server
+can't block the logon.
+
 Limitations: no *keyboard-interactive* authentication (which many servers offer
-instead of *password*), no password change, only the first address of the host
-name is used.
+instead of *password*), no password change, user names and passwords are passed
+in the Windows ANSI code page (use ASCII passwords).
+
+**Security:** the plugin does **not** verify the SSH server's host key. Whoever
+answers at the configured host and port receives the user's password. Use it only
+where the network path to the SSH server is trusted.
 
 ## Native library
 
-The SSH work is done by `SSHAuthNative.dll` / `SSHAuthNativex64.dll`, built with
-libssh2, OpenSSL and zlib. The fork shipped prebuilt libraries with OpenSSL
-1.1.0c, which is end-of-life and vulnerable; they are **not** included in pGina
-plus. Build the native library with current libraries as described in
-[`README-BUILD.txt`](../../Plugins/Contrib/SSHAuth/SSHAuthNative/README-BUILD.txt):
+The SSH work is done by `SSHAuthNative.dll` (32 bit) and `SSHAuthNativex64.dll`
+(64 bit), installed next to the plugin in `Plugins\Contrib`. Since pGina Plus 1.0.3
+they are built with **libssh2 1.11.1** and the cryptography of Windows (WinCNG):
+no OpenSSL or zlib is included, and the cryptography is updated by Windows Update.
+The fork's prebuilt libraries with the end-of-life OpenSSL 1.1.0c are not used.
 
-```
-msbuild pGinaBuild.msbuild.xml /t:BuildSSHAuthNative
-```
+They are part of the default build, which downloads and verifies the libssh2 source
+once, see [`README-BUILD.txt`](../../Plugins/Contrib/SSHAuth/SSHAuthNative/README-BUILD.txt).
+The GitHub build tests them against the OpenSSH server of Windows
+(see [Tests](../development/README.md#tests)).
 
 Without the native library the plugin fails the logon with "The SSHAuth native
 library ... is not installed".

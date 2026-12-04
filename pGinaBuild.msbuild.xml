@@ -24,16 +24,17 @@
     <PluginSolutions Include="Plugins\**\*.sln" />
     <!-- Plugin solutions containing native (C++) projects that must also be built for x64 -->
     <NativePluginSolutions Include="Plugins\Contrib\Kerberos\Kerberos.sln" />
-    <!-- Optional, needs the libssh2/OpenSSL/zlib static libraries, see
-         Plugins\Contrib\SSHAuth\SSHAuthNative\README-BUILD.txt -->
+    <!-- Native part of the SSHAuth plugin, linked with libssh2 (built by
+         build-libssh2.ps1, see Plugins\Contrib\SSHAuth\SSHAuthNative\README-BUILD.txt) -->
     <SSHAuthNativeProject Include="Plugins\Contrib\SSHAuth\SSHAuthNative\SSHAuthNative.vcxproj" />
     <!-- Regression tests, see doc\development\README.md ("Tests") -->
     <TestProject Include="Tests\RegressionTests\RegressionTests.csproj" />
     <OutputDirectories Include="Plugins\bin;Plugins\Core\bin;Plugins\Contrib\bin;pGina\src\bin;pGina\src\build;Tests\bin" />
   </ItemGroup>
 
-  <!-- Build everything -->
-  <Target Name="BuildAll" DependsOnTargets="BuildCore;BuildPlugins;BuildNativePlugins" />
+  <!-- Build everything. /p:SkipSSHAuthNative=true leaves out the SSHAuth native DLLs
+       (and the libssh2 download/build they need). -->
+  <Target Name="BuildAll" DependsOnTargets="BuildCore;BuildPlugins;BuildNativePlugins;BuildSSHAuthNative" />
 
   <!-- Build core pGina -->
   <Target Name="BuildCore">
@@ -61,8 +62,18 @@
     </MSBuild>
   </Target>
 
-  <!-- Optional: build the native part of the SSHAuth plugin (32 and 64 bit) -->
-  <Target Name="BuildSSHAuthNative">
+  <!-- Build the static libssh2 libraries (WinCNG, no OpenSSL) for SSHAuthNative.
+       Downloads the pinned libssh2 source and checks its SHA-256 the first time;
+       /p:Libssh2Zip=<libssh2-x.y.z.zip> uses a local copy instead. -->
+  <Target Name="BuildLibssh2" Condition="'$(SkipSSHAuthNative)' != 'true'">
+    <PropertyGroup>
+      <Libssh2Args Condition="'$(Libssh2Zip)' != ''">-Zip "$(Libssh2Zip)"</Libssh2Args>
+    </PropertyGroup>
+    <Exec Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;Plugins\Contrib\SSHAuth\SSHAuthNative\build-libssh2.ps1&quot; $(Libssh2Args)" />
+  </Target>
+
+  <!-- Build the native part of the SSHAuth plugin (SSHAuthNative.dll, SSHAuthNativex64.dll) -->
+  <Target Name="BuildSSHAuthNative" DependsOnTargets="BuildLibssh2" Condition="'$(SkipSSHAuthNative)' != 'true'">
     <MSBuild Projects="@(SSHAuthNativeProject)" ContinueOnError="false"
              Properties="Configuration=$(Configuration);Platform=Win32">
     </MSBuild>

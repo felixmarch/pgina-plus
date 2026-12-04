@@ -23,12 +23,10 @@ failure if the user shell is set to "/sbin/nologin".
 This plugin does most of its work in native code, which is built in a
 DLL (SSHAuthNative.dll).
 
-Building this DLL requires static libraries for *libssh2* and its
-dependencies *OpenSSL* and *Zlib*.  Such static libraries are included
-in this repository, but alternatively they can be built from source
-and moved to the corresponding folders specified in the library
-pragma directives of SSHAuthNative.cs before attempting to build this
-plugin.
+In pGina Plus this DLL (SSHAuthNative.dll, 64 bit: SSHAuthNativex64.dll) is
+linked with a static *libssh2* that uses the cryptography of Windows (WinCNG),
+so OpenSSL and zlib are not needed. The default build downloads, verifies and
+builds libssh2; see SSHAuthNative/README-BUILD.txt.
 
 ## Author
 

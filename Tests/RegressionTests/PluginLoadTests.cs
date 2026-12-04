@@ -43,6 +43,8 @@ namespace pGina.RegressionTests
         {
             { @"Plugins\Contrib\bin\authdll.dll", PeFile.I386 },      // Kerberos, 32 bit
             { @"Plugins\Contrib\bin\authdllx64.dll", PeFile.Amd64 },  // Kerberos, 64 bit
+            { @"Plugins\Contrib\bin\SSHAuthNative.dll", PeFile.I386 },      // SSHAuth, 32 bit
+            { @"Plugins\Contrib\bin\SSHAuthNativex64.dll", PeFile.Amd64 },  // SSHAuth, 64 bit
         };
 
         public static void Run(TestRunner t)

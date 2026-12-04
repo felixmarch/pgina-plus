@@ -80,6 +80,15 @@ jobs:
           Tests\bin\pGina.RegressionTests.exe
           if ($LASTEXITCODE -ne 0) { throw "$LASTEXITCODE regression test(s) failed" }
 
+      # SSHAuth plugin and its native DLLs against the OpenSSH server of Windows,
+      # with a temporary local user (Tests\SSHAuthTest.ps1)
+      - name: SSHAuth test
+        shell: powershell
+        timeout-minutes: 10
+        run: |
+          & .\Tests\SSHAuthTest.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'SSHAuth test failed' }
+
       - name: Checksum
         shell: pwsh
         run: |

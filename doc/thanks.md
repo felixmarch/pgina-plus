@@ -24,6 +24,6 @@ whose features are merged into pGina Plus:
 * Emmanuel Dreyfus: LDAP certificate validation fix
 
 **Libraries:** log4net (Apache Software Foundation), MySQL Connector/NET (Oracle),
-libssh2, OpenSSL and zlib (SSHAuth, built separately).
+libssh2 (SSHAuth).
 
 The full history is in the git log of this repository.

@@ -1,3 +1,16 @@
+Unreleased
+---------------------------
+ - SSHAuth: the native library (SSHAuthNative.dll, SSHAuthNativex64.dll) is now
+   built and installed. It uses libssh2 1.11.1 with the cryptography of Windows
+   (WinCNG), so no OpenSSL or zlib is needed; the build downloads the pinned
+   libssh2 source and checks its SHA-256 (Plugins/Contrib/SSHAuth/SSHAuthNative/
+   build-libssh2.ps1, /p:SkipSSHAuthNative=true to leave it out).
+ - SSHAuth: IPv6 hosts and all addresses of a host name work (only an IPv4 socket
+   was opened before, so e.g. "localhost" failed), each step times out after 30
+   seconds, and libssh2 is cleaned up after every logon.
+ - Tests/SSHAuthTest.ps1: the GitHub build tests SSHAuth (32 and 64 bit) against
+   the OpenSSH server of Windows.
+
 pGina Plus 1.0.2 (2026/12/05)
 ---------------------------
  - Regression tests run by the GitHub workflow after every build: plugin API

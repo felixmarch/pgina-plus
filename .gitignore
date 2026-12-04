@@ -30,3 +30,4 @@ Plugins/Contrib/Kerberos/authdll/Release/
 Plugins/Contrib/SSHAuth/SSHAuthNative/Release/
 Tests/bin/
 Tests/RegressionTests/obj/
+Plugins/Contrib/SSHAuth/SSHAuthNative/deps/

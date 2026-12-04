@@ -1,97 +1,132 @@
+// SSHAuthNative: SSH password authentication for the pGina SSHAuth plugin.
+//
+// Built against a static libssh2 with the WinCNG backend (Windows cryptography),
+// see build-libssh2.ps1.  Exported function, called by pGina.Plugin.SSHAuth:
+//
+//   int ssh_connect_and_pw_auth(host, port, user, password, errmsg, errlen)
+//
+// Returns 0 if the SSH server accepted the user name and password.  Otherwise
+// errmsg contains a description and the result is
+//   1 WSAStartup failed, 2 host name resolution failed, 3/4 no TCP connection,
+//   5 libssh2_init failed, 6 no SSH session, 7 SSH handshake failed,
+//   or the (negative) libssh2 error code of the failed authentication.
 #include <WinSock2.h>
 #include <WS2tcpip.h>
 #include <stdio.h>
 #include <Windows.h>
+// libssh2 is linked statically: without this, libssh2.h declares its functions
+// as DLL imports because this project is a DLL (_WINDLL).
+#define LIBSSH2_API
 #include "libssh2.h"
-using namespace std;
+
+// Seconds to wait for the SSH server in each step, so that an unresponsive
+// server can't block the logon.
+static const long SSH_TIMEOUT_MS = 30 * 1000;
 
 extern "C" {
 	__declspec(dllexport) int ssh_connect_and_pw_auth(const char *host, const char *port, const char *user, const char *password, char *errmsg, const int errlen)
 	{
 		int rc = 0;
 		WSADATA wsa_data;
+		ADDRINFOA hints;
+		ADDRINFOA *addr_info = NULL;
+		SOCKET sock = INVALID_SOCKET;
+		int socket_error = 0;
 		LIBSSH2_SESSION *ssh_session = NULL;
-		ADDRINFO *addr_info = NULL;
-		SOCKET sock;
-		char *ssh_err_desc;
+		bool libssh2_initialized = false;
+		char *ssh_err_desc = NULL;
 
-		rc = WSAStartup(WINSOCK_VERSION, &wsa_data);
+		if (errmsg != NULL && errlen > 0)
+			errmsg[0] = '\0';
+		if (host == NULL || port == NULL || user == NULL || password == NULL || errmsg == NULL || errlen <= 0)
+			return -1;
+
+		rc = WSAStartup(MAKEWORD(2, 2), &wsa_data);
 		if (rc != 0) {
-			_snprintf_s(errmsg, errlen, _TRUNCATE, "WSAStartup failed");
+			_snprintf_s(errmsg, errlen, _TRUNCATE, "WSAStartup failed (%d)", rc);
 			return 1;
 		}
 
-		rc = getaddrinfo(host, port, NULL, &addr_info);
-		if (rc) {
-			_snprintf_s(errmsg, errlen, _TRUNCATE, "Host name resolution failure (%d)", rc);
-			if (addr_info != NULL)
-				freeaddrinfo(addr_info);
-			WSACleanup();
-			return 2;
+		ZeroMemory(&hints, sizeof(hints));
+		hints.ai_family = AF_UNSPEC;      // IPv4 and IPv6
+		hints.ai_socktype = SOCK_STREAM;
+		hints.ai_protocol = IPPROTO_TCP;
+		rc = getaddrinfo(host, port, &hints, &addr_info);
+		if (rc != 0 || addr_info == NULL) {
+			_snprintf_s(errmsg, errlen, _TRUNCATE, "Host name resolution failure for %s (%d)", host, rc);
+			rc = 2;
+			goto cleanup;
 		}
 
-		// TODO support iteration over entire list returned by getaddrinfo
-		sock = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-		if (sock == INVALID_SOCKET) {
-			_snprintf_s(errmsg, errlen, _TRUNCATE, "Failed to open socket");
-			freeaddrinfo(addr_info);
-			WSACleanup();
-			return 3;
-		}
-
-		rc = connect(sock, addr_info->ai_addr, (int)addr_info->ai_addrlen);
-		if (rc == SOCKET_ERROR) {
-			_snprintf_s(errmsg, errlen, _TRUNCATE, "Failed to open TCP connection");
+		// Try every address of the host until a TCP connection succeeds
+		rc = 3;
+		for (ADDRINFOA *ai = addr_info; ai != NULL; ai = ai->ai_next) {
+			sock = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
+			if (sock == INVALID_SOCKET) {
+				socket_error = WSAGetLastError();
+				continue;
+			}
+			if (connect(sock, ai->ai_addr, (int)ai->ai_addrlen) == 0) {
+				rc = 0;
+				break;
+			}
+			socket_error = WSAGetLastError();
+			rc = 4;
 			closesocket(sock);
-			freeaddrinfo(addr_info);
-			WSACleanup();
-			return 4;
+			sock = INVALID_SOCKET;
+		}
+		if (rc == 3) {
+			_snprintf_s(errmsg, errlen, _TRUNCATE, "Failed to open socket (%d)", socket_error);
+			goto cleanup;
+		}
+		if (rc == 4) {
+			_snprintf_s(errmsg, errlen, _TRUNCATE, "Failed to open TCP connection to %s port %s (%d)", host, port, socket_error);
+			goto cleanup;
 		}
 
 		rc = libssh2_init(0);
-		if (rc) {
-			_snprintf_s(errmsg, errlen, _TRUNCATE, "libssh2 initialization failed (%d)\n", rc);
-			closesocket(sock);
-			freeaddrinfo(addr_info);
-			WSACleanup();
-			return 5;
+		if (rc != 0) {
+			_snprintf_s(errmsg, errlen, _TRUNCATE, "libssh2 initialization failed (%d)", rc);
+			rc = 5;
+			goto cleanup;
 		}
+		libssh2_initialized = true;
 
 		ssh_session = libssh2_session_init();
 		if (ssh_session == NULL) {
-			_snprintf_s(errmsg, errlen, _TRUNCATE, "Failed to allocate SSH session data structure (libssh2_session_init returned %d)", rc);
-			closesocket(sock);
-			freeaddrinfo(addr_info);
-			WSACleanup();
-			return 6;
+			_snprintf_s(errmsg, errlen, _TRUNCATE, "Failed to allocate the SSH session");
+			rc = 6;
+			goto cleanup;
 		}
+		libssh2_session_set_timeout(ssh_session, SSH_TIMEOUT_MS);
 
-		rc = libssh2_session_handshake(ssh_session, (int)sock);
-		if (rc) {
+		rc = libssh2_session_handshake(ssh_session, sock);
+		if (rc != 0) {
 			libssh2_session_last_error(ssh_session, &ssh_err_desc, NULL, 0);
-			_snprintf_s(errmsg, errlen, _TRUNCATE, "Failed SSH handshake (%d=%s)", rc, ssh_err_desc);
-			libssh2_session_free(ssh_session);
-			closesocket(sock);
-			freeaddrinfo(addr_info);
-			WSACleanup();
-			return 7;
+			_snprintf_s(errmsg, errlen, _TRUNCATE, "Failed SSH handshake (%d: %s)", rc, ssh_err_desc ? ssh_err_desc : "");
+			rc = 7;
+			goto cleanup;
 		}
 
+		// rc == 0 if and only if the authentication succeeded
 		rc = libssh2_userauth_password(ssh_session, user, password);
-		// now rc == 0 iff successful authentication; do cleanup and return this code.
-
-		if (rc) {
-			// retrieve error details (likely, incorrect password)
+		if (rc != 0) {
+			// error details (likely an incorrect password)
 			libssh2_session_last_error(ssh_session, &ssh_err_desc, NULL, 0);
-			_snprintf_s(errmsg, errlen, _TRUNCATE, "SSH authentication failed for user %s (%d: %s)", user, rc, ssh_err_desc);
+			_snprintf_s(errmsg, errlen, _TRUNCATE, "SSH authentication failed for user %s (%d: %s)", user, rc, ssh_err_desc ? ssh_err_desc : "");
 		}
-
 		libssh2_session_disconnect(ssh_session, "Finished");
-		libssh2_session_free(ssh_session);
-		closesocket(sock);
-		freeaddrinfo(addr_info);
-		WSACleanup();
 
+	cleanup:
+		if (ssh_session != NULL)
+			libssh2_session_free(ssh_session);
+		if (libssh2_initialized)
+			libssh2_exit();
+		if (sock != INVALID_SOCKET)
+			closesocket(sock);
+		if (addr_info != NULL)
+			freeaddrinfo(addr_info);
+		WSACleanup();
 		return rc;
 	}
 };

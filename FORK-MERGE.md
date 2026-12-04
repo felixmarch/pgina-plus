@@ -82,10 +82,12 @@ were fixed:
 * **pgSMB2 / scripting:** null-safe with the original `UserInformation`.
 * **SSHAuth:** the fork's prebuilt OpenSSL 1.1.0c / libssh2 1.8.0 static libraries
   are **not** included, because that OpenSSL version is end-of-life with known
-  vulnerabilities. Build `SSHAuthNative` with current libraries as described in
-  `Plugins\Contrib\SSHAuth\SSHAuthNative\README-BUILD.txt`
-  (`msbuild pGinaBuild.msbuild.xml /t:BuildSSHAuthNative`). Without the native DLL,
-  the plugin fails authentication with a clear error.
+  vulnerabilities. Since pGina Plus 1.0.3, `SSHAuthNative` is built with libssh2
+  1.11.1 and the cryptography of Windows (WinCNG, no OpenSSL) as part of the
+  default build, see `Plugins\Contrib\SSHAuth\SSHAuthNative\README-BUILD.txt`.
+  It also uses IPv6 addresses and all addresses of the host, and times out after
+  30 seconds instead of blocking the logon. Without the native DLL, the plugin
+  fails authentication with a clear error.
 
 The 64-bit Kerberos DLL (`authdllx64.dll`) is built by the new `BuildNativePlugins`
 target, which is part of `BuildAll`. For the 1.0.0 release all native projects were

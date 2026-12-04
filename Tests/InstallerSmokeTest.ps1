@@ -144,7 +144,8 @@ foreach ($f in @('pGina.Service.ServiceHost.exe', 'pGina.Configuration.exe', 'pG
                  'pGina.InstallUtil.exe', 'log4net.config', 'pGina-Uninstall.exe',
                  'x64\pGinaCredentialProvider.dll', 'Win32\pGinaCredentialProvider.dll',
                  'Plugins\Core\pGina.Plugin.LocalMachine.dll', 'Plugins\Core\pGina.Plugin.Ldap.dll',
-                 'Plugins\Contrib\pGina.Plugin.scripting.dll', 'Plugins\Contrib\authdllx64.dll')) {
+                 'Plugins\Contrib\pGina.Plugin.scripting.dll', 'Plugins\Contrib\authdllx64.dll',
+                 'Plugins\Contrib\SSHAuthNative.dll', 'Plugins\Contrib\SSHAuthNativex64.dll')) {
     Check "file $f" (Test-Path (Join-Path $InstallDir $f))
 }
 CheckEqual 'installed pGina.Core.dll version' $Version (Get-Item (Join-Path $InstallDir 'pGina.Core.dll')).VersionInfo.ProductVersion

@@ -51,13 +51,20 @@ msbuild pGinaBuild.msbuild.xml /t:Installer
 | `BuildCore` | `pGina/src/pGina-3.x.sln` for x64 and Win32 → `pGina/src/bin` |
 | `BuildPlugins` | every `Plugins/**/*.sln` (Any CPU; native parts 32 bit) → `Plugins/Core/bin`, `Plugins/Contrib/bin` |
 | `BuildNativePlugins` | 64 bit native parts of plugins (Kerberos `authdllx64.dll`) |
-| `BuildSSHAuthNative` | *optional*, SSHAuth native DLLs; needs libssh2/OpenSSL/zlib, see [SSHAuth](../plugins/sshauth.md) |
+| `BuildSSHAuthNative` | part of `BuildAll`: SSHAuth native DLLs (32 and 64 bit), after `BuildLibssh2` |
+| `BuildLibssh2` | downloads the pinned libssh2 source once, checks its SHA-256 and builds it with the Windows crypto backend (no OpenSSL), see [SSHAuth](../plugins/sshauth.md#native-library) |
 | `Installer` | `BuildAll`, copies `vc_redist.x86.exe`/`vc_redist.x64.exe` from Visual Studio and runs NSIS → `Installer\nsis\pGinaPlus-<version>-setup.exe` |
 | `Test` | `BuildAll`, builds and runs the regression tests (`TestsinpGina.RegressionTests.exe`), see [Tests](#tests) |
 | `Clean` | removes all outputs |
 
 Options: `/p:MakeNsis=<path to makensis.exe>` (default `C:\Program Files (x86)\NSIS\makensis.exe`),
-`/p:VCRedistDir=<folder with vc_redist.*.exe>`.
+`/p:VCRedistDir=<folder with vc_redist.*.exe>`, `/p:Libssh2Zip=<libssh2-1.11.1.zip>`
+(offline build, no download), `/p:SkipSSHAuthNative=true` (build without the SSHAuth
+native DLLs and without libssh2).
+
+The first build downloads the libssh2 source (1.3 MB, from the libssh2 GitHub
+releases) and checks it against the SHA-256 pinned in
+`Plugins/Contrib/SSHAuth/SSHAuthNative/build-libssh2.ps1`.
 
 The installed native DLLs need the Visual C++ 2015-2026 runtime (the installer
 installs it). Windows XP/Vista can't be targeted with the v145 toolset; the
@@ -159,6 +166,12 @@ new virtual machine for every run) or with `-Force` on a disposable test VM:
   plugin is enabled (authentication and gateway), as in pGina 3.x
 * the service log reports the version
 * after the uninstall: service, credential provider, settings and files are gone
+
+**SSHAuth test** (`Tests/SSHAuthTest.ps1`). It starts the OpenSSH server of Windows
+and creates a temporary local user, so it also runs only on the GitHub runner (or
+with `-Force` on a disposable VM). The SSHAuth plugin, with its 32 and 64 bit
+native DLL, must accept the user's password over IPv4, IPv6 and `localhost`, and
+reject a wrong password, an unknown user, a closed port and an unknown host.
 
 Not covered: a real interactive logon (the runner has no logon screen) and plugins
 against real LDAP, MySQL, RADIUS or mail servers. Test those in a VM.

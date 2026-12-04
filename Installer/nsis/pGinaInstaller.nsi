@@ -4,12 +4,12 @@
 # settings (HKLM\SOFTWARE\pGina3) as the original pGina, so it upgrades an
 # existing pGina 3.x installation in place.
 #
-# Requires DotNetChecker plugin from: https://github.com/ProjectHuman/NsisDotNetChecker
+# Needs only a standard NSIS 3 installation. The .NET Framework 4 is checked
+# in .onInit (the DotNetChecker plugin of pGina 3.x is no longer needed).
 #
 !include LogicLib.nsh
 !include WinVer.nsh
 !include x64.nsh
-!include DotNetChecker.nsh
 !include MUI2.nsh
 
 !define APPNAME "pGina plus"
@@ -54,6 +54,7 @@ VIAddVersionKey /LANG=${LANG_ENGLISH} "CompanyName" "pGina Team"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "FileDescription" "pGina plus installer"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "2014 pGina Team, 2026 pGina plus contributors"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "FileVersion" ${VERSION}
+VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductVersion" ${VERSION}
 VIProductVersion ${VERSION4}
 
 ########################
@@ -64,6 +65,13 @@ Function .onInit
   # can't target Windows XP / Vista, so only the credential provider is installed.
   ${IfNot} ${AtLeastWin7}
     MessageBox MB_OK|MB_ICONSTOP "${APPNAME} requires Windows 7 or later (Windows 10 or later recommended)."
+    Abort
+  ${EndIf}
+
+  # .NET Framework 4.x (always present on Windows 10 and later)
+  ReadRegDWORD $0 HKLM "SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" "Install"
+  ${If} $0 != 1
+    MessageBox MB_OK|MB_ICONSTOP "${APPNAME} requires the .NET Framework 4 (4.8 recommended).$\r$\nInstall it from https://dotnet.microsoft.com/download/dotnet-framework and run this setup again."
     Abort
   ${EndIf}
 FunctionEnd
@@ -83,10 +91,6 @@ FunctionEnd
 # Sections                                  #
 #############################################
 
-Section -Prerequisites
-  # Check for and install .NET 4
-  !insertmacro CheckNetFramework 40Full
-SectionEnd
 
 Section "pGina plus" InstallpGina 
   SectionIn RO ; Make this option read-only

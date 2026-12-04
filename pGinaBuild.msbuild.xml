@@ -70,7 +70,7 @@
   </Target>
 
   <!-- Build everything and the NSIS installer (Installer\nsis\pGinaPlus-<version>-setup.exe).
-       Needs NSIS 3 with the DotNetChecker plugin. The Visual C++ runtime installers are
+       Needs NSIS 3 (/p:MakeNsis=... if not installed). The Visual C++ runtime installers are
        copied from the Visual Studio used for the build ($(VCToolsRedistDir) or VCINSTALLDIR). -->
   <Target Name="Installer" DependsOnTargets="BuildAll">
     <PropertyGroup>

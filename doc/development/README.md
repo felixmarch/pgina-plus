@@ -16,11 +16,9 @@
 * The .NET Framework 4.0 reference assemblies are optional. Visual Studio 2026 no
   longer installs them; then the build script compiles against the installed .NET
   Framework 4.x automatically. The assemblies still target .NET 4.0.
-* For the installer: [NSIS 3](https://nsis.sourceforge.io/) with the
-  [DotNetChecker](https://github.com/ProjectHuman/NsisDotNetChecker) plugin
-  (`DotNetChecker.nsh` into NSIS `Include`, `DotNetChecker.dll` into
-  `Plugins\x86-unicode`). The Visual C++ runtime installers are copied from Visual
-  Studio (`VC\Redist\MSVC\v145`) by the build script.
+* For the installer: [NSIS 3](https://nsis.sourceforge.io/) (the installer or the
+  portable zip; no extra plugins). The Visual C++ runtime installers are copied
+  from Visual Studio (`VC\Redist\MSVC\v145`) by the build script.
 
 ## Repository layout
 

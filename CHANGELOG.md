@@ -1,4 +1,4 @@
-Unreleased
+pGina Plus 1.0.3 (2026/12/29)
 ---------------------------
  - SSHAuth: the native library (SSHAuthNative.dll, SSHAuthNativex64.dll) is now
    built and installed. It uses libssh2 1.11.1 with the cryptography of Windows
@@ -8,6 +8,8 @@ Unreleased
  - SSHAuth: IPv6 hosts and all addresses of a host name work (only an IPv4 socket
    was opened before, so e.g. "localhost" failed), each step times out after 30
    seconds, and libssh2 is cleaned up after every logon.
+ - SSHAuth: a failed SSH key exchange (which happens occasionally, before the
+   password is sent) is retried up to 3 times.
  - Tests/SSHAuthTest.ps1: the GitHub build tests SSHAuth (32 and 64 bit) against
    the OpenSSH server of Windows.
 

@@ -7,14 +7,17 @@ for the user to be able to open an actual shell or execute commands on
 the SSH server, but note that SSH authentication stage will return
 failure if the user shell is set to "/sbin/nologin".
 
+pGina Plus can also verify the server host key, answer a
+keyboard-interactive password prompt, and send UTF-8 credentials.
+Those options are off by default. See
+[`doc/plugins/sshauth.md`](../../../doc/plugins/sshauth.md).
+
 ## Known issues
 
-* Does not support the keyboard-interactive authentication method that
-  many SSH servers offer instead of password authentication.
+* Keyboard-interactive answers a single password prompt only. Extra
+  prompts such as one-time codes are not supported.
 
-* Uses the first address returned by getaddrinfo for the SSH server
-  hostname, so if multiple addresses are returned then it may not
-  work.
+* SSH public-key authentication is not supported.
 
 * No support for changing passwords.
 
@@ -27,6 +30,9 @@ In pGina Plus this DLL (SSHAuthNative.dll, 64 bit: SSHAuthNativex64.dll) is
 linked with a static *libssh2* that uses the cryptography of Windows (WinCNG),
 so OpenSSL and zlib are not needed. The default build downloads, verifies and
 builds libssh2; see SSHAuthNative/README-BUILD.txt.
+
+The host may be a name or an IPv4/IPv6 address; every address returned by
+getaddrinfo is tried.
 
 ## Author
 

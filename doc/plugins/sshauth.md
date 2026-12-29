@@ -7,27 +7,65 @@
 GUID `CC35057C-ACA8-499C-B127-AE4CF978F238` · Stage: authentication ·
 Author: David Dumas (from the pGina fork)
 
-Authenticates the user by connecting to an SSH server with the *password*
-authentication method. The user does not need a shell on the server, but a shell
-like `/sbin/nologin` may make the authentication fail.
+Authenticates the user by connecting to an SSH server. By default this uses the
+*password* authentication method, the Windows ANSI code page, and no host-key
+check, the same as pGina Plus 1.0.3. The user does not need a shell on the
+server, but a shell like `/sbin/nologin` may make the authentication fail.
 
 | Setting | Default |
 |---|---|
 | Host | `localhost` |
 | Port | `22` |
+| Verify SSH host key (`VerifyHostKey`) | off |
+| Host key fingerprint (`HostKeyFingerprint`) | empty |
+| Known hosts file (`KnownHostsFile`) | empty |
+| Keyboard-interactive (`KeyboardInteractive`) | off |
+| Disable password authentication (`DisablePassword`) | off |
+| UTF-8 credentials (`UseUtf8Credentials`) | off |
 
 The host may be a name or an IPv4/IPv6 address; all addresses of a name are tried.
 Each step waits at most 30 seconds for the server, so an unresponsive server
 can't block the logon. A failed key exchange (which happens occasionally, before
 the password is sent) is retried up to 3 times.
 
-Limitations: no *keyboard-interactive* authentication (which many servers offer
-instead of *password*), no password change, user names and passwords are passed
-in the Windows ANSI code page (use ASCII passwords).
+## Host key verification *(opt-in)*
 
-**Security:** the plugin does **not** verify the SSH server's host key. Whoever
-answers at the configured host and port receives the user's password. Use it only
-where the network path to the SSH server is trusted.
+When **Verify SSH host key** is on, the plugin checks the server key after the
+handshake and before the password is sent. Configure a SHA256 fingerprint
+(`SHA256:…`, as printed by `ssh-keygen -lf`), an OpenSSH `known_hosts` file, or
+both. If both are set, both must match. If verification is on and neither is
+set, the logon fails. **Fetch** in the configuration dialog reads the current
+fingerprint from the configured host.
+
+Leave this off to keep the 1.0.3 behaviour.
+
+## Keyboard-interactive and password authentication *(opt-in)*
+
+**Allow keyboard-interactive password prompts** tries *password* first, then
+*keyboard-interactive*. A single prompt is answered with the typed Windows
+password. Extra prompts (one-time codes, several questions) fail the logon.
+Windows OpenSSH advertises keyboard-interactive but does not send a prompt, so
+this option is for SSH servers that implement keyboard-interactive.
+
+**Disable SSH password authentication** skips the *password* method. Use it
+together with keyboard-interactive when the server offers only that method.
+
+SSH public-key authentication is not part of this release.
+
+## Non-ASCII credentials *(opt-in)*
+
+By default user names and passwords are sent in the Windows ANSI code page.
+Turn on **Send user names and passwords as UTF-8** when the SSH server expects
+UTF-8. The server and the Windows account must use the same encoding.
+
+## Limitations
+
+No password change. Keyboard-interactive supports a password-style prompt only.
+SSH key authentication is not included.
+
+**Security:** with host-key verification off, whoever answers at the configured
+host and port receives the user's password. Use that default only where the
+network path to the SSH server is trusted.
 
 ## Native library
 

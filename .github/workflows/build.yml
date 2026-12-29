@@ -6,7 +6,9 @@
 #   and the regression tests and the installer smoke test run (see Tests\).
 # * Pushing a tag v<version> (e.g. v1.0.1): additionally attaches the installer to the
 #   GitHub release of that tag. If the release doesn't exist yet, a draft release is
-#   created, to be reviewed and published by a maintainer.
+#   created, to be reviewed and published by a maintainer. The notes come from
+#   CHANGELOG.md and include the installer SHA-256. A rebuilt tag replaces the
+#   installer and updates those notes.
 #
 # See doc/development/README.md ("Building on GitHub").
 name: Build
@@ -124,10 +126,39 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+
       - uses: actions/download-artifact@v8
         with:
           name: pGinaPlus-${{ needs.build.outputs.version }}-setup
           path: dist
+
+      - name: Write release notes
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, os, pathlib
+          version = os.environ["VERSION"]
+          changelog = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          heading = f"pGina Plus {version} "
+          lines = changelog.splitlines()
+          start = next((i for i, line in enumerate(lines) if line.startswith(heading)), None)
+          if start is None:
+              raise SystemExit(f"CHANGELOG.md has no section for {version}")
+          end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("pGina Plus ")), len(lines))
+          body = "\n".join(lines[start:end]).strip() + "\n"
+          setup = next(pathlib.Path("dist").glob("pGinaPlus-*-setup.exe"))
+          sha = hashlib.sha256(setup.read_bytes()).hexdigest()
+          notes = (
+              f"{body}\n"
+              f"## Installer\n\n"
+              f"`{setup.name}`  \n"
+              f"SHA-256 `{sha}` ({setup.stat().st_size} bytes, not code-signed)\n"
+          )
+          pathlib.Path("notes.md").write_text(notes, encoding="utf-8")
+          print(notes)
+          PY
 
       - name: Upload to the GitHub release
         env:
@@ -138,7 +169,8 @@ jobs:
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
+            gh release edit "$TAG" --notes-file notes.md
           else
             gh release create "$TAG" dist/* --draft --verify-tag \
-              --title "pGina Plus $VERSION" --notes "See CHANGELOG.md."
+              --title "pGina Plus $VERSION" --notes-file notes.md
           fi

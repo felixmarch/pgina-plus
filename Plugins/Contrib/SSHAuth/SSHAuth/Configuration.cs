@@ -19,17 +19,42 @@ namespace pGina.Plugin.SSHAuth
 
         private void SettingsToUi()
         {
-            string Host_str = Settings.Store.Host;
-            string Port_str = Settings.Store.Port;
+            this.hostText.Text = Settings.Store.Host;
+            this.portText.Text = Settings.Store.Port;
+            this.verifyHostKeyCheck.Checked = ReadBool("VerifyHostKey");
+            this.fingerprintText.Text = Settings.Store.HostKeyFingerprint;
+            this.knownHostsText.Text = Settings.Store.KnownHostsFile;
+            this.keyboardInteractiveCheck.Checked = ReadBool("KeyboardInteractive");
+            this.disablePasswordCheck.Checked = ReadBool("DisablePassword");
+            this.utf8Check.Checked = ReadBool("UseUtf8Credentials");
+        }
 
-            this.hostText.Text = Host_str;
-            this.portText.Text = Port_str;
+        private static bool ReadBool(string name)
+        {
+            object value = null;
+            switch (name)
+            {
+                case "VerifyHostKey": value = Settings.Store.VerifyHostKey; break;
+                case "KeyboardInteractive": value = Settings.Store.KeyboardInteractive; break;
+                case "DisablePassword": value = Settings.Store.DisablePassword; break;
+                case "UseUtf8Credentials": value = Settings.Store.UseUtf8Credentials; break;
+            }
+            if (value is bool)
+                return (bool)value;
+            bool parsed;
+            return value != null && bool.TryParse(value.ToString(), out parsed) && parsed;
         }
 
         private void UiToSettings()
         {
             Settings.Store.Host = this.hostText.Text.Trim();
             Settings.Store.Port = this.portText.Text.Trim();
+            Settings.Store.VerifyHostKey = this.verifyHostKeyCheck.Checked;
+            Settings.Store.HostKeyFingerprint = this.fingerprintText.Text.Trim();
+            Settings.Store.KnownHostsFile = this.knownHostsText.Text.Trim();
+            Settings.Store.KeyboardInteractive = this.keyboardInteractiveCheck.Checked;
+            Settings.Store.DisablePassword = this.disablePasswordCheck.Checked;
+            Settings.Store.UseUtf8Credentials = this.utf8Check.Checked;
         }
 
         private void save_Click(object sender, EventArgs e)
@@ -45,7 +70,52 @@ namespace pGina.Plugin.SSHAuth
 
         private void Btn_help(object sender, EventArgs e)
         {
-            System.Diagnostics.Process.Start("http://mutonufoai.github.io/pgina/documentation/plugins/sshauth.html");
+            System.Diagnostics.Process.Start("https://github.com/felixmarch/pgina-plus/blob/master/doc/plugins/sshauth.md");
+        }
+
+        private void fetchFingerprint_Click(object sender, EventArgs e)
+        {
+            string host = this.hostText.Text.Trim();
+            string port = this.portText.Text.Trim();
+            if (string.IsNullOrEmpty(host))
+            {
+                MessageBox.Show(this, "Enter the SSH host first.", "SSHAuth", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (string.IsNullOrEmpty(port))
+                port = "22";
+
+            StringBuilder fingerprint = new StringBuilder(128);
+            StringBuilder errmsg = new StringBuilder(1024);
+            try
+            {
+                int rc = PluginImpl.ssh_get_hostkey_fingerprint(host, port, fingerprint, fingerprint.Capacity, errmsg, errmsg.Capacity);
+                if (rc == 0)
+                {
+                    this.fingerprintText.Text = fingerprint.ToString();
+                    this.verifyHostKeyCheck.Checked = true;
+                }
+                else
+                {
+                    MessageBox.Show(this, errmsg.ToString(), "SSHAuth", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            catch (DllNotFoundException)
+            {
+                MessageBox.Show(this, "The SSHAuth native library is not installed.", "SSHAuth", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void browseKnownHosts_Click(object sender, EventArgs e)
+        {
+            using (OpenFileDialog dialog = new OpenFileDialog())
+            {
+                dialog.Title = "Select an OpenSSH known_hosts file";
+                dialog.Filter = "known_hosts files|known_hosts;*.txt|All files|*.*";
+                dialog.CheckFileExists = true;
+                if (dialog.ShowDialog(this) == DialogResult.OK)
+                    this.knownHostsText.Text = dialog.FileName;
+            }
         }
 
         private void description_Click(object sender, EventArgs e)

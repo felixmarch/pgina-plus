@@ -98,8 +98,10 @@ Making a release (maintainers):
    changes to `CHANGELOG.md`.
 2. Commit, then tag and push: `git tag v1.0.3` and `git push origin master v1.0.3`.
    The build fails if the tag doesn't match `VERSION` in `pGinaInstaller.nsi`.
-3. When the workflow has finished, review the draft release on GitHub, write
-   the release notes and publish it.
+3. When the workflow has finished, review the draft release on GitHub and
+   publish it. The tag build fills the notes from the matching `CHANGELOG.md`
+   section and the installer SHA-256. If the tag is rebuilt, the installer is
+   replaced and the notes are updated with the new checksum.
 
 The installers built by GitHub are not code-signed (neither are local builds).
 
@@ -172,9 +174,25 @@ and creates a temporary local user, so it also runs only on the GitHub runner (o
 with `-Force` on a disposable VM). The SSHAuth plugin, with its 32 and 64 bit
 native DLL, must accept the user's password over IPv4, IPv6 and `localhost`, and
 reject a wrong password, an unknown user, a closed port and an unknown host.
+It also checks the opt-in host-key fingerprint and known_hosts verification,
+and UTF-8 credentials.
 
-Not covered: a real interactive logon (the runner has no logon screen) and plugins
-against real LDAP, MySQL, RADIUS or mail servers. Test those in a VM.
+To run it on a disposable VM after a build:
+
+1. Use an elevated Windows PowerShell (`Run as administrator`).
+2. Install the OpenSSH Server optional feature if `sshd` is missing. The test
+   starts `sshd` if it is installed.
+3. From the repository root: `powershell -File Tests\SSHAuthTest.ps1 -Force`
+
+The test creates and removes the local user `pgina-ssh-test`, and temporarily
+changes `C:\ProgramData\ssh\sshd_config`. If `sshd` was already running, it is
+left running. Windows OpenSSH advertises keyboard-interactive but does not send
+a prompt, so a keyboard-interactive-only logon cannot succeed against that
+server. Test keyboard-interactive against an SSH server that implements it.
+
+Not covered: a real interactive logon, unlock or password-change tile (the
+GitHub-hosted runner has no logon screen) and plugins against production LDAP,
+MySQL, RADIUS or mail servers. Test those in a VM.
 
 ## Debugging
 

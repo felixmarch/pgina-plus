@@ -15,6 +15,12 @@ namespace pGina.Plugin.SSHAuth
         {
             m_settings.SetDefault("Host", "localhost");
             m_settings.SetDefault("Port", "22");
+            m_settings.SetDefault("VerifyHostKey", false);
+            m_settings.SetDefault("HostKeyFingerprint", "");
+            m_settings.SetDefault("KnownHostsFile", "");
+            m_settings.SetDefault("KeyboardInteractive", false);
+            m_settings.SetDefault("DisablePassword", false);
+            m_settings.SetDefault("UseUtf8Credentials", false);
         }
 
         public static dynamic Store

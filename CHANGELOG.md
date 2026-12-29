@@ -1,3 +1,16 @@
+pGina Plus 1.1.0 (unreleased)
+---------------------------
+ - SSHAuth: opt-in host key verification (SHA256 fingerprint and/or OpenSSH
+   known_hosts file), off by default.
+ - SSHAuth: opt-in keyboard-interactive password prompts, and an option to
+   disable the password method.
+ - SSHAuth: opt-in UTF-8 user names and passwords. The default remains the
+   Windows ANSI code page.
+ - Tests/SSHAuthTest.ps1 covers the new SSHAuth options against the OpenSSH
+   server of Windows.
+ - The GitHub tag build writes the release notes from CHANGELOG.md and the
+   installer SHA-256.
+
 pGina Plus 1.0.3 (2026/12/29)
 ---------------------------
  - SSHAuth: the native library (SSHAuthNative.dll, SSHAuthNativex64.dll) is now

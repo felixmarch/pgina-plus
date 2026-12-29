@@ -1,8 +1,8 @@
 SSHAuthNative build notes
 =========================
 
-The SSHAuth plugin (pGina.Plugin.SSHAuth.dll) does the SSH password
-authentication in a native DLL, installed next to the plugin:
+The SSHAuth plugin (pGina.Plugin.SSHAuth.dll) does the SSH authentication
+in a native DLL, installed next to the plugin:
 
     SSHAuthNative.dll       (32 bit)
     SSHAuthNativex64.dll    (64 bit, used by the 64 bit pGina service)
@@ -35,3 +35,7 @@ vulnerabilities, so they were never included in pGina Plus.
 
 If the native DLL is missing, the SSHAuth plugin fails the authentication with
 a clear error message instead of crashing.
+
+The 1.0.3 export ssh_connect_and_pw_auth is unchanged. New exports:
+ssh_connect_and_auth (host-key check, keyboard-interactive, credential lengths)
+and ssh_get_hostkey_fingerprint (configuration dialog).

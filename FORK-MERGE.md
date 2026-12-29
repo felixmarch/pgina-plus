@@ -173,5 +173,7 @@ v145), including the C++ parts: credential provider and GINA for x64 and Win32,
 and the Kerberos `authdll` for both platforms. They compile without errors, and the
 DLLs export the expected entry points (`DllGetClassObject`, `auth_user`).
 
-**Not verified:** nothing was tested on a real logon. Test the logon, unlock,
-change password and the plugins you use on a test machine before deploying.
+**Not verified:** nothing was tested on a real logon. The GitHub-hosted Windows
+runner has no logon screen, so interactive logon, unlock and the password-change
+tile still need a test VM. Test the logon, unlock, change password and the
+plugins you use on a test machine before deploying.

@@ -138,12 +138,15 @@ extern "C" {
 		// The key exchange occasionally fails at random (seen with OpenSSH 9.5 and
 		// the WinCNG backend). It happens before the password is sent, so a new
 		// connection is safe; retry it a few times instead of failing the logon.
+		// libssh2 reports a failed exchange_keys() as KEY_EXCHANGE_FAILURE (-8);
+		// KEX_FAILURE (-5) is the earlier method-negotiation error.
 		const int attempts = 3;
 		int rc = 0;
 		for (int i = 0; i < attempts; i++) {
 			int handshake_error = 0;
 			rc = try_auth(host, port, user, password, errmsg, errlen, &handshake_error);
-			if (!(rc == 7 && handshake_error == LIBSSH2_ERROR_KEX_FAILURE))
+			if (!(rc == 7 && (handshake_error == LIBSSH2_ERROR_KEY_EXCHANGE_FAILURE
+					|| handshake_error == LIBSSH2_ERROR_KEX_FAILURE)))
 				break;
 		}
 		return rc;

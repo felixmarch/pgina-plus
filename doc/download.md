@@ -24,13 +24,14 @@ Installers of the latest development version are available as artifacts of the
 | Windows 10, 11, Server 2016 and later (32 and 64 bit) | Recommended |
 | Windows 7 SP1, 8.1, Server 2008 R2 / 2012 R2 | Should work, not tested with the Visual Studio 2026 build |
 | Windows XP / Vista | **Not supported** any more (the VS 2026 toolset can't build for them); use pGina 3.2.4.1 |
-| .NET Framework 4.0 or later (4.8 recommended) | Included in Windows 10/11. The installer checks for it and asks you to install it if missing |
+| .NET Framework 4.0 or later (4.8 recommended) | Included in Windows 10/11. The installer checks for it and asks you to install it if missing. Optional features of 1.1.0: [modern TLS](core/security-maintenance.md#modern-tls) needs 4.5, the [current MySQL connector](plugins/mysql-auth.md#current-mysql-connector) and bcrypt need 4.6.2 |
 | Visual C++ runtime 2015-2026 (x86 and x64) | Installed by the installer (selected by default); required by the credential provider |
 
 ## Versions
 
 | Version | Notes |
 |---|---|
+| pGina Plus 1.1.0 *(unreleased)* | Optional [security and maintenance features](core/security-maintenance.md), offline logon, configuration export and import, plugin improvements. Plugin API 3.2.4.1. |
 | pGina Plus 1.0.3 | SSHAuth native library built with libssh2 1.11.1 and WinCNG; IPv6 hosts, timeouts, retry of a failed key exchange. Plugin API 3.2.4.1. |
 | pGina Plus 1.0.2 | Silent install (`/S`) fixed; regression tests and installer smoke test in the build. Plugin API 3.2.4.1. |
 | pGina Plus 1.0.1 | Product name spelled "pGina Plus", installer built by GitHub Actions. Plugin API 3.2.4.1. |
@@ -45,6 +46,8 @@ built for pGina 3.x bind to it unchanged.
 
 ## Upgrading
 
+* **From pGina Plus 1.0.x:** run the new installer. Settings are kept and the new
+  features stay off.
 * **From pGina 3.x:** run the pGina Plus installer. It installs over pGina and keeps
   all settings. Nothing new is enabled.
 * **From the pGina fork 3.9.9.x:** the fork keeps its settings in

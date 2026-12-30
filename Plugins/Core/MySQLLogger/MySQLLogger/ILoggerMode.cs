@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-using MySql.Data.MySqlClient;
+using pGina.Plugin.Common.MySql;
 
 namespace pGina.Plugin.MySqlLogger
 {
@@ -70,6 +70,7 @@ namespace pGina.Plugin.MySqlLogger
                 throw new Exception("Invalid port number.", e);
             }
 
+            MySqlCompat.Configure(PluginImpl.PluginUuid);
             MySqlConnectionStringBuilder bldr = new MySqlConnectionStringBuilder();
             bldr.Server = Settings.Store.Host;
             bldr.Port = port;

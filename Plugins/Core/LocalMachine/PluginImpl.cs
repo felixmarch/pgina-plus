@@ -123,6 +123,13 @@ namespace pGina.Plugin.LocalMachine
 
             try
             {
+                // Optional protection of existing local accounts (off by default)
+                ProtectionDecision protection = CheckAccountProtection(properties, userInfo);
+                if (protection == ProtectionDecision.Deny)
+                    return new BooleanResult() { Success = false, Message = "This local account is protected and can't be used for this logon." };
+                if (protection == ProtectionDecision.LeaveUnchanged)
+                    return new BooleanResult() { Success = true };
+
                 bool scramble = Settings.Store.ScramblePasswords;
                 bool remove = Settings.Store.RemoveProfiles;
 
@@ -200,6 +207,75 @@ namespace pGina.Plugin.LocalMachine
             }
 
             return new BooleanResult() { Success = true };
+        }
+
+        /// <summary>
+        /// Applies the optional account protection.  Returns Sync without doing anything
+        /// while the protection is off.
+        /// </summary>
+        private ProtectionDecision CheckAccountProtection(SessionProperties properties, UserInformation userInfo)
+        {
+            pGina.Plugin.Common.OptionalSettings options = new pGina.Plugin.Common.OptionalSettings(PluginUuid);
+            bool protectExisting = options.GetBool(AccountProtection.ProtectExistingSetting, false);
+            string[] protectedAccounts = options.GetList(AccountProtection.ProtectedAccountsSetting);
+            if (!protectExisting && protectedAccounts.Length == 0)
+                return ProtectionDecision.Sync;
+
+            string username = userInfo.Username;
+            if (string.IsNullOrEmpty(username))
+                return ProtectionDecision.Sync;
+
+            bool exists = LocalAccount.UserExists(username);
+            string sid = null, description = null, canonical = username;
+            System.Security.Principal.SecurityIdentifier accountSid = null;
+            if (exists)
+            {
+                using (UserPrincipal user = LocalAccount.GetUserPrincipal(username))
+                {
+                    if (user == null)
+                    {
+                        m_logger.ErrorFormat("Account protection: unable to inspect the local account {0}, denying access.", username);
+                        return ProtectionDecision.Deny;
+                    }
+                    sid = user.Sid.Value;
+                    description = user.Description;
+                    canonical = user.Name;
+                    accountSid = user.Sid;
+                }
+            }
+
+            bool isProtected = AccountProtection.IsListed(protectedAccounts, canonical, sid);
+            bool managed = exists && (LocalAccount.IsManagedAccount(options, sid, description) ||
+                AccountProtection.IsListed(options.GetList(AccountProtection.AllowedAccountsSetting), canonical, sid));
+
+            ProtectionDecision decision = AccountProtection.Decide(exists, isProtected, protectExisting, managed, delegate
+            {
+                if (string.IsNullOrEmpty(userInfo.Password))
+                    return false;
+                if (DidWeAuthThisUser(properties, false) &&
+                    string.Equals(userInfo.OriginalUsername, canonical, StringComparison.OrdinalIgnoreCase) &&
+                    userInfo.OriginalPassword == userInfo.Password)
+                    return true;
+                return Abstractions.WindowsApi.pInvokes.ValidateCredentials(canonical, Environment.MachineName, userInfo.Password);
+            });
+
+            if (decision != ProtectionDecision.Sync)
+            {
+                string why = isProtected ? "is on the list of protected accounts" : "was not created by pGina";
+                if (decision == ProtectionDecision.Deny)
+                    m_logger.WarnFormat("Account protection: the local account {0} {1}, denying access.", canonical, why);
+                else
+                {
+                    m_logger.InfoFormat("Account protection: the local account {0} {1}; the local password is correct, leaving the account unchanged.", canonical, why);
+                    // as after a normal sync, for the plugins that run later
+                    if (userInfo.SID == null)
+                        userInfo.SID = accountSid;
+                    if (string.IsNullOrEmpty(userInfo.Description))
+                        userInfo.Description = description;
+                    properties.AddTrackedSingle<UserInformation>(userInfo);
+                }
+            }
+            return decision;
         }
 
         private bool HasUserAuthenticatedYet(SessionProperties properties)
@@ -575,6 +651,15 @@ namespace pGina.Plugin.LocalMachine
                             // Is she logged in still?
                             if (loggedOnUsers.Contains(task.UserName, StringComparer.CurrentCultureIgnoreCase))
                                 continue;
+
+                            // a pending cleanup must not touch an account that was protected meanwhile
+                            string[] protectedAccounts = new pGina.Plugin.Common.OptionalSettings(PluginUuid).GetList(AccountProtection.ProtectedAccountsSetting);
+                            if (protectedAccounts.Length > 0 && AccountProtection.IsListed(protectedAccounts, userPrincipal.Name, userPrincipal.Sid.Value))
+                            {
+                                m_logger.InfoFormat("Account protection: skipping cleanup of the protected account {0}.", task.UserName);
+                                CleanupTasks.RemoveTaskForUser(task.UserName);
+                                continue;
+                            }
 
                             m_logger.InfoFormat("Cleaning up: {0} -> {1}", task.UserName, task.Action);
 

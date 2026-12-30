@@ -65,6 +65,7 @@ namespace pGina.Plugin.LocalMachine
         };
 
         private UserInformation m_userInfo = null;
+        private bool m_created = false;
         public UserInformation UserInfo 
         {
             get { return m_userInfo; }
@@ -178,6 +179,9 @@ namespace pGina.Plugin.LocalMachine
         {
             using (DirectoryEntry userDe = GetUserDirectoryEntry(username))
             {
+                if (Options.GetBool(AccountProtection.SecureRandomSetting, false))
+                    userDe.Invoke("SetPassword", AccountProtection.GenerateSecurePassword(30));
+                else
                 userDe.Invoke("SetPassword", GenerateRandomPassword(30));
                 userDe.CommitChanges();
             }
@@ -351,6 +355,42 @@ namespace pGina.Plugin.LocalMachine
             return group;
         }
 
+        private static pGina.Plugin.Common.OptionalSettings Options
+        {
+            get { return new pGina.Plugin.Common.OptionalSettings(PluginImpl.PluginUuid); }
+        }
+
+        private static readonly object m_managedLock = new object();
+
+        /// <summary>
+        /// true if pGina created or adopted the account (used by the optional account protection).
+        /// </summary>
+        internal static bool IsManagedAccount(pGina.Plugin.Common.OptionalSettings options, string sid, string description)
+        {
+            if (description != null && description.Contains(PGINA_CREATED))
+                return true;
+            return sid != null && options.GetList(AccountProtection.ManagedAccountsSetting).Contains(sid, StringComparer.OrdinalIgnoreCase);
+        }
+
+        private static void RememberManagedAccount(pGina.Plugin.Common.OptionalSettings options, string sid)
+        {
+            lock (m_managedLock)
+            {
+                List<string> sids = options.GetList(AccountProtection.ManagedAccountsSetting).ToList();
+                if (sids.Contains(sid, StringComparer.OrdinalIgnoreCase))
+                    return;
+                // forget accounts that were deleted
+                sids = sids.Where(s =>
+                {
+                    try { new SecurityIdentifier(s).Translate(typeof(NTAccount)); return true; }
+                    catch (IdentityNotMappedException) { return false; }
+                    catch { return true; }
+                }).ToList();
+                sids.Add(sid);
+                options.Set(AccountProtection.ManagedAccountsSetting, sids.ToArray());
+            }
+        }
+
         private UserPrincipal CreateOrGetUserPrincipal(UserInformation userInfo)
         {
             UserPrincipal user = null;
@@ -369,6 +409,7 @@ namespace pGina.Plugin.LocalMachine
                     user.Name = userInfo.Username;
                     user.SetPassword(userInfo.Password);
                     user.Save();
+                    m_created = true;
 
                     // Sync via DE
                     SyncUserPrincipalInfo(user, userInfo);
@@ -401,6 +442,19 @@ namespace pGina.Plugin.LocalMachine
                 if (!string.IsNullOrEmpty(info.usri4_home_dir_drive)) userDe.Properties["HomeDirDrive"].Value = info.usri4_home_dir_drive;
                 if (!pgSMB && !string.IsNullOrEmpty(info.usri4_profile)) userDe.Properties["Profile"].Value = info.usri4_profile.Replace("%u", info.Username);
 
+                pGina.Plugin.Common.OptionalSettings options = Options;
+                if (options.GetBool(AccountProtection.ProtectExistingSetting, false) && user != null && user.Sid != null)
+                {
+                    // only reached for accounts that pGina may manage: remember them
+                    RememberManagedAccount(options, user.Sid.Value);
+                    if (!string.IsNullOrEmpty(info.Description))
+                        userDe.Properties["Description"].Value = AccountProtection.KeepMarker(info.Description);
+                }
+
+                if (options.GetBool(AccountProtection.KeepPasswordSetting, false) && !string.IsNullOrEmpty(info.Password) &&
+                    (m_created || Abstractions.WindowsApi.pInvokes.ValidateCredentials(info.Username, Environment.MachineName, info.Password)))
+                    m_logger.DebugFormat("The local password of {0} is unchanged, not resetting it.", info.Username);
+                else
                 userDe.Invoke("SetPassword", new object[] { info.Password });
                 userDe.CommitChanges();                
             }

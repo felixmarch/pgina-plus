@@ -23,10 +23,14 @@ pGina Plus handles the change completely; Windows does not process it again.
 | Plugin | What it changes |
 |---|---|
 | [Local Machine](../plugins/local-machine.md) | The password of the local account |
-| [LDAP](../plugins/ldap.md#change-password-tab) | Configured LDAP attributes (hashed), or an **Active Directory** password *(new)* |
+| [LDAP](../plugins/ldap.md#change-password-tab) | Configured LDAP attributes (hashed), an **Active Directory** password *(new)*, or the [RFC 3062 Password Modify operation](../plugins/ldap.md#password-modify-operation-rfc-3062) *(1.1.0)* |
 | [HttpAuth](../plugins/httpauth.md) | Sends the change to the HTTP endpoint *(new)* |
 | [scripting](../plugins/scripting.md) | Runs scripts, for example to update other systems *(new)* |
 | [Sample](../plugins/sample.md) | Demonstration |
 
 A typical LDAP setup enables **LDAP** and **Local Machine** for Change Password,
 so that the directory and the local account stay in sync.
+
+*New in 1.1.0:* a successful change deletes the user's cached credentials for
+[offline logon](offline-logon.md). [Audit events](security-maintenance.md#audit-events)
+can record every change attempt.

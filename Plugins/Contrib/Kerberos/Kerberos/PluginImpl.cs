@@ -10,7 +10,7 @@ using pGina.Shared.Interfaces;
 
 namespace pGina.Plugin.Kerberos
 {
-    public class PluginImpl : IPluginAuthentication, IPluginConfiguration
+    public class PluginImpl : IPluginAuthentication, IPluginConfiguration, pGina.Shared.Types.IReportsServerAvailability
     {
         private ILog m_logger = LogManager.GetLogger("Kerberos");
 
@@ -102,6 +102,7 @@ namespace pGina.Plugin.Kerberos
                  * ex: krbtgt/MYREALM.UTAH.EDU
                  * */
                 case -2146893039:
+                    pGina.Shared.Types.ServerAvailability.ReportUnavailable(properties, PluginUuid);
                     return new pGina.Shared.Types.BooleanResult() { Success = false, Message = "Failed to contact authenticating kerberos authority." };
                 /*
                  * The user name and/or password supplied at login through pGina does not match in the kerberos realm.

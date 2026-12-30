@@ -69,9 +69,46 @@ who also exist in another source (LDAP, ...) with a different password then caus
 bad password counts in AD. Enable *PreferLocalAuthentication* or let users type
 `DOMAIN\user`. See [Windows accounts](core/windows-accounts.md).
 
+### Can users log on when the server is unreachable?
+
+Yes, with the optional [offline logon](core/offline-logon.md) *(1.1.0)*. Users who
+logged on before can log on with cached credentials for a limited number of days.
+
+### How do I copy my configuration to other computers?
+
+Use **Export configuration...** and **Import configuration...** on the
+*Security & Maintenance* tab, or install silently with `/CONFIG=`. See
+[Export and import the configuration](core/config-transfer.md). A plain registry
+export doesn't carry the stored passwords to another computer.
+
+### HTTPS or mail connections fail with a TLS or SSL error
+
+Enable [modern TLS](core/security-maintenance.md#modern-tls) and restart the
+service. Without it only SSL 3.0 and TLS 1.0 are offered.
+
+### The MySQL plugin can't connect to MySQL 8
+
+Enable the [current MySQL connector](plugins/mysql-auth.md#current-mysql-connector).
+For the session log of MySQL Logger, also enable
+[NULL for open sessions](plugins/mysql-logger.md#null-for-open-sessions).
+
+### The logon fails with "This local account is protected"
+
+The [account protection](plugins/local-machine.md#account-protection-new-in-110)
+of the Local Machine plugin refused to take over an existing account. The log
+names the reason. Accounts from older pGina versions can be added to the list of
+allowed accounts.
+
+### How can I find weak spots in my configuration?
+
+Click **Check configuration...** on the *Security & Maintenance* tab. See
+[Configuration check](core/security-maintenance.md#configuration-check).
+
 ### Where are the logs?
 
 `C:\Program Files\pGina\log\pGina.Service.ServiceHost_log.txt`. See [Tools and logs](core/tools.md).
+[Log rotation](core/security-maintenance.md#log-rotation) keeps them from growing
+without limit.
 
 ### Does pGina Plus work with Remote Desktop?
 

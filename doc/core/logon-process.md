@@ -67,6 +67,14 @@ Examples: [MySQL Logger](../plugins/mysql-logger.md),
 [Session Limit](../plugins/session-limit.md), [Drive Mapper](../plugins/drive-mapper.md),
 [scripting](../plugins/scripting.md), [pgSMB2](../plugins/pgsmb2.md).
 
+## Offline logon and auditing *(new in 1.1.0)*
+
+With the optional [offline logon](offline-logon.md), cached credentials can stand
+in for a plugin whose server is unreachable. The plugins still run first.
+
+With the optional [audit events](security-maintenance.md#audit-events), the
+result of every logon is written to the Windows event log.
+
 ## User information
 
 All plugins of one logon share a *UserInformation* object: user name, password,

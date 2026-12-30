@@ -18,3 +18,7 @@ name and password.
 | Network timeout | Milliseconds (10000) |
 
 For several mail servers use [MultiEmail](multi-email.md).
+
+*New in 1.1.0:* enable [modern TLS](../core/security-maintenance.md#modern-tls)
+for mail servers that require TLS 1.2 or 1.3. The plugin also supports
+[offline logon](../core/offline-logon.md).

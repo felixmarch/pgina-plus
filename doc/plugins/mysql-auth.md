@@ -45,3 +45,84 @@ all names are configurable.
 * **Gateway:** rules *member of / not member of / always → add to local group*.
 * **Prevent logon on server error** (`PreventLogonOnServerError`): what the gateway
   does if MySQL can't be reached.
+
+## Optional features *(new in 1.1.0)*
+
+The **Optional features...** button at the bottom of the plugin settings opens
+these options. All are off by default.
+
+| Option | Setting |
+|---|---|
+| Use the current MySQL connector (MySQL 8 and later, MariaDB) | `UseModernConnector` |
+| Require TLS and verify the server certificate | `VerifyServerCertificate` |
+| Allow retrieval of the server's public key without TLS | `AllowPublicKeyRetrieval` |
+| Accept bcrypt and PBKDF2 password hashes | `AcceptModernHashes` |
+
+### Current MySQL connector
+
+By default the plugin uses MySQL Connector/NET 6.4.3 from 2011, which can't log
+on to MySQL 8 and later with their default settings. This option switches to
+[MySqlConnector](https://mysqlconnector.net/) 2.6.2, which supports MySQL 8 and
+later, MariaDB, the `caching_sha2_password` login method and TLS 1.2.
+
+* Needs **.NET Framework 4.6.2** or later (included in Windows 10 and later).
+* The libraries are installed with the core plugins to `lib\mysql` in the
+  installation folder and are only loaded when needed. If they can't be loaded,
+  the connection fails; the plugin doesn't fall back to the classic connector.
+* The test button in the plugin settings uses the selected connector before you
+  save.
+
+Encryption with the current connector:
+
+| Setting | Connection |
+|---|---|
+| SSL off | TLS if the server offers it, without checking the certificate |
+| SSL on | TLS required, without checking the certificate |
+| **Require TLS and verify the server certificate** | TLS required. The certificate must be trusted by Windows and match the configured host name |
+
+The certificate that MySQL generates for itself is self-signed, so verification
+needs a certificate from a CA that Windows trusts.
+
+**Allow retrieval of the server's public key without TLS** is only needed for
+`caching_sha2_password` accounts on servers that offer no TLS. An attacker on the
+network path could intercept the password this way, so prefer TLS.
+
+### bcrypt and PBKDF2 hashes
+
+**Accept bcrypt and PBKDF2 password hashes** adds two values for the hash method
+column. They work with either connector, and existing users with other hash
+methods keep working. Both formats contain their own salt and parameters, so the
+hash encoding setting doesn't apply. The password is encoded as UTF-8.
+
+**`BCRYPT`**: hashes starting with `$2a$`, `$2b$` or `$2y$`, with a cost from 4 to
+18, as produced by PHP `password_hash()`, `htpasswd -B` and common bcrypt
+libraries. Needs .NET Framework 4.6.2 or later and the libraries in `lib\mysql`.
+bcrypt only considers the first 72 bytes of a password.
+
+**`PBKDF2`**: one of these formats, each with SHA-1, SHA-256 or SHA-512:
+
+| Format | Example layout |
+|---|---|
+| Django | `pbkdf2_sha256$<iterations>$<salt>$<base64 hash>`, also `pbkdf2_sha1`, `pbkdf2_sha512` |
+| passlib | `$pbkdf2-sha256$<iterations>$<salt>$<hash>`, also `$pbkdf2-sha512$` and `$pbkdf2$` (SHA-1) |
+| OpenLDAP | `{PBKDF2-SHA256}<iterations>$<salt>$<hash>`, also `{PBKDF2-SHA1}` and `{PBKDF2-SHA512}` |
+
+Up to 10,000,000 iterations are accepted, and the derived hash must be 16 to 128
+bytes long. PBKDF2 has no additional requirements.
+
+Example for the password `secret`:
+
+```sql
+INSERT INTO users (user_name, hash_method, password)
+  VALUES ('asmith', 'PBKDF2',
+          'pbkdf2_sha256$600000$examplesalt1$Ktw3yVKjtBnLeAZWKI5C0x3kBp+jWXej+jtlVbODYrw=');
+```
+
+The password column must hold the complete string (60 characters for bcrypt,
+often more than 80 for PBKDF2). A malformed hash fails the logon, and the reason
+is written to the log.
+
+## Offline logon
+
+The plugin supports [offline logon](../core/offline-logon.md), including the
+cached authorization decision and groups.

@@ -1,13 +1,45 @@
 pGina Plus 1.1.0 (unreleased)
 ---------------------------
+ All new features are optional and disabled by default. Existing settings and
+ plugins keep working (plugin API 3.2.4.1). See doc/core/security-maintenance.md.
+
+ - Core: new "Security & Maintenance" tab in the configuration tool.
+ - Core: modern TLS for all plugins. Windows chooses the TLS version (TLS 1.2,
+   1.3) instead of the SSL 3.0 / TLS 1.0 default of .NET 4.0.
+ - Core: offline logon with cached credentials while the authentication server
+   is unreachable, with a configurable expiry (default 14 days). Supported by
+   LDAP, MySQL, RADIUS, SSHAuth, HttpAuth, Kerberos, Email and MultiEmail;
+   other plugins can opt in with IReportsServerAvailability.
+ - Core: export and import of the configuration, with secrets protected by a
+   passphrase. Available in the configuration tool, in pGina.InstallUtil.exe
+   and as installer switches /CONFIG= and /CONFIGPASSFILE=.
+ - Core: audit events for logons and password changes in the Windows
+   Application event log (source pGinaAudit).
+ - Core: size based rotation of the log files.
+ - Core: automatic restart of the service after a crash.
+ - Core: configuration check that reports risky or incomplete settings.
+ - LocalMachine: protection of existing local accounts, a list of protected
+   accounts, skipping the reset of unchanged passwords, and a cryptographic
+   generator for scrambled passwords.
+ - RADIUS: Message-Authenticator (protection against BlastRADIUS,
+   CVE-2024-3596) and mapping of reply attributes to local groups.
+ - LDAP: nested Active Directory groups, password change with RFC 3062,
+   escaping of user names, clearer messages for Active Directory errors.
+ - MySQL and MySQL Logger: current connector (MySqlConnector 2.6.2) for MySQL 8
+   and later, with optional certificate verification.
+ - MySQL: bcrypt and PBKDF2 password hashes.
+ - MySQL Logger: open sessions can be marked with NULL instead of a zero date,
+   which MySQL 5.7 and later reject by default.
+ - Session Limit: configurable warnings before the logoff.
  - SSHAuth: opt-in host key verification (SHA256 fingerprint and/or OpenSSH
    known_hosts file), off by default.
  - SSHAuth: opt-in keyboard-interactive password prompts, and an option to
-   disable the password method.
+   disable the password method, and an option to send the password only once.
  - SSHAuth: opt-in UTF-8 user names and passwords. The default remains the
    Windows ANSI code page.
  - Tests/SSHAuthTest.ps1 covers the new SSHAuth options against the OpenSSH
    server of Windows.
+ - Regression tests and the installer smoke test cover the new features.
  - The GitHub tag build writes the release notes from CHANGELOG.md and the
    installer SHA-256.
 

@@ -33,11 +33,11 @@ using log4net;
 using pGina.Shared.Interfaces;
 using pGina.Shared.Types;
 
-using MySql.Data.MySqlClient;
+using pGina.Plugin.Common.MySql;
 
 namespace pGina.Plugin.MySQLAuth
 {
-    public class PluginImpl : IPluginAuthentication, IPluginAuthorization, IPluginAuthenticationGateway, IPluginConfiguration
+    public class PluginImpl : IPluginAuthentication, IPluginAuthorization, IPluginAuthenticationGateway, IPluginConfiguration, IReportsServerAvailability
     {
         public static readonly Guid PluginUuid = new Guid("{A89DF410-53CA-4FE1-A6CA-4479B841CA19}");
         private ILog m_logger = LogManager.GetLogger("MySQLAuth");
@@ -58,6 +58,8 @@ namespace pGina.Plugin.MySQLAuth
             }
             catch (MySqlException ex)
             {
+                if (MySqlCompat.IsUnavailable(ex))
+                    ServerAvailability.ReportUnavailable(properties, PluginUuid);
                 if (ex.Number == 1042)
                     m_logger.ErrorFormat("Unable to connect to host: {0}", Settings.Store.Host);
                 else
@@ -162,6 +164,8 @@ namespace pGina.Plugin.MySQLAuth
             }
             catch(MySqlException e)
             {
+                if (MySqlCompat.IsUnavailable(e))
+                    ServerAvailability.ReportUnavailable(properties, PluginUuid);
                 bool preventLogon = Settings.Store.PreventLogonOnServerError;
                 if( preventLogon )
                 {
@@ -277,6 +281,8 @@ namespace pGina.Plugin.MySQLAuth
             catch (Exception e)
             {
                 m_logger.ErrorFormat("Exception during authorization: {0}", e);
+                if (MySqlCompat.IsUnavailable(e))
+                    ServerAvailability.ReportUnavailable(properties, PluginUuid);
                 throw;
             }
         }

@@ -113,9 +113,11 @@ namespace pGina.Configuration
             }
 
             InitAdvancedTab();
+            InitFeaturesTab();
             InitSimulationTab();
             LoadGeneralSettings();
-            LoadAdvancedSettings();            
+            LoadAdvancedSettings();
+            LoadFeatureSettings();            
         }
 
         private void VerifyRegistryAccess()
@@ -895,6 +897,7 @@ namespace pGina.Configuration
 
             // Settings of the features ported from the pGina fork
             this.SaveAdvancedSettings();
+            this.SaveFeatureSettings();
 
             if (Abstractions.Windows.OsInfo.IsVistaOrLater())
                 this.SaveCpSettings();

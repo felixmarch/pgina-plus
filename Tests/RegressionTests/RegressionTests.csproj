@@ -28,8 +28,14 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Security" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Reflect.cs" />
+    <Compile Include="CoreFeatureTests.cs" />
+    <Compile Include="PluginFeatureTests.cs" />
+    <Compile Include="FakeMySqlServer.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="TestRunner.cs" />
     <Compile Include="ApiCompatibilityTests.cs" />

@@ -42,6 +42,11 @@ namespace pGina.Plugin.RADIUS
         }
 
         public string ipAddressRegex { get; set; }
+
+        // optional features (pGina Plus 1.1.0)
+        public string messageAuthenticatorMode { get; set; } // Off, Send or Require
+        public byte[] lastResponseBytes { get; private set; } // raw response, before any attribute was read
+        public bool noResponse { get; private set; } // true if no server answered the last Authenticate call
         
         private static Random r = new Random();
         private ILog m_logger = LogManager.GetLogger("RADIUSPlugin");
@@ -99,6 +104,10 @@ namespace pGina.Plugin.RADIUS
 
             m_logger.DebugFormat("Attempting to send {0} for user {1}", authPacket.code, username);
 
+            noResponse = false;
+            string maMode = MessageAuthenticator.NormalizeMode(messageAuthenticatorMode);
+            byte[] signedRequest = maMode == MessageAuthenticator.ModeOff ? null : MessageAuthenticator.Sign(authPacket.toBytes(), sharedKey);
+
             for (int retryCt = 0; retryCt <= maxRetries; retryCt++)
             {
                 foreach (string server in servers)
@@ -109,6 +118,9 @@ namespace pGina.Plugin.RADIUS
 
                     try
                     {
+                        if (signedRequest != null)
+                            client.Send(signedRequest, signedRequest.Length);
+                        else
                         client.Send(authPacket.toBytes(), authPacket.length);
 
                         //Listen for response, since the server has been specified, we don't need to re-specify server
@@ -120,6 +132,22 @@ namespace pGina.Plugin.RADIUS
                         if (!responsePacket.verifyResponseAuthenticator(authPacket.authenticator, sharedKey))
                             throw new RADIUSException(String.Format("Received response to authentication with code: {0}, but an incorrect response authenticator was supplied.", responsePacket.code));
 
+                        if (signedRequest != null)
+                        {
+                            if (responsePacket.identifier != authPacket.identifier)
+                                throw new RADIUSException("Received response to authentication with an unexpected identifier.");
+                            MessageAuthenticator.Check check = MessageAuthenticator.Verify(respBytes, authPacket.authenticator, sharedKey);
+                            if (check == MessageAuthenticator.Check.Invalid)
+                                throw new RADIUSException("Received response to authentication with an invalid Message-Authenticator.");
+                            if (check == MessageAuthenticator.Check.Missing)
+                            {
+                                if (maMode == MessageAuthenticator.ModeRequire)
+                                    throw new RADIUSException(String.Format("The response from {0} has no Message-Authenticator, which is required.", server));
+                                m_logger.WarnFormat("The response from {0} has no Message-Authenticator.", server);
+                            }
+                        }
+
+                        lastResponseBytes = respBytes;
                         lastReceievedPacket = responsePacket;
 
                         client.Close();
@@ -148,6 +176,7 @@ namespace pGina.Plugin.RADIUS
 
                 }
             }
+            noResponse = true;
             throw new RADIUSException(String.Format("No response from server(s) after {0} tries.", maxRetries + 1));
         }
 

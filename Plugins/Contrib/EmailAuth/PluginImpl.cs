@@ -50,7 +50,7 @@ using pGina.Shared.Settings;
 
 namespace pGina.Plugin.Email
 {
-    public class EmailAuthPlugin : IPluginConfiguration, IPluginAuthentication
+    public class EmailAuthPlugin : IPluginConfiguration, IPluginAuthentication, IReportsServerAvailability
     {
         private ILog m_logger = LogManager.GetLogger("EmailAuthPlugin");
         public static Guid SimpleUuid = new Guid("{EC3221A6-621F-44CE-B77B-E074298D6B4E}");
@@ -116,7 +116,17 @@ namespace pGina.Plugin.Email
                 string protocol = Settings.Store.Protocol;
 
                 //Connect to server
-                Stream stream = getNetworkStream(server, port, useSsl);
+                Stream stream;
+                try
+                {
+                    stream = getNetworkStream(server, port, useSsl);
+                }
+                catch (SocketException)
+                {
+                    // DNS failure, refused or timed out connection
+                    ServerAvailability.ReportUnavailable(properties, SimpleUuid);
+                    throw;
+                }
                 bool authenticated;
 
                 m_logger.DebugFormat("Have network stream...");
@@ -181,7 +191,7 @@ namespace pGina.Plugin.Email
             if (ssl)
             {
                 SslStream sns = new SslStream(ns, true);
-                sns.AuthenticateAsClient(server);
+                TlsPolicy.AuthenticateAsClient(sns, server);
                 return sns;
             }
             return ns;

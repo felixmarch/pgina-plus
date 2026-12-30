@@ -34,7 +34,7 @@ using System.Text;
 using System.Windows.Forms;
 
 using MySql.Data;
-using MySql.Data.MySqlClient;
+using pGina.Plugin.Common.MySql;
 
 namespace pGina.Plugin.MySQLAuth
 {
@@ -47,7 +47,15 @@ namespace pGina.Plugin.MySQLAuth
         {
             InitializeComponent();
             InitUI();
+
+            m_options = MySqlCompat.AddOptions(new pGina.Plugin.Common.OptionsEditor(PluginImpl.PluginUuid, "MySQL - Optional features"))
+                .Bool(ModernHashes.Setting, "Accept bcrypt and PBKDF2 password hashes",
+                    "Set the hash method column to BCRYPT or PBKDF2. BCRYPT takes $2a$, $2b$ and $2y$ hashes (needs .NET Framework 4.6.2). " +
+                    "PBKDF2 takes pbkdf2_sha256$iterations$salt$hash (Django), $pbkdf2-sha256$iterations$salt$hash (passlib) and {PBKDF2-SHA256}iterations$salt$hash.");
+            m_options.AttachTo(this, "Optional features...");
         }
+
+        private pGina.Plugin.Common.OptionsEditor m_options = null;
 
         private void InitUI()
         {
@@ -200,6 +208,7 @@ namespace pGina.Plugin.MySQLAuth
             GroupRuleLoader.SaveGatewayRules(gwList);
 
             Settings.Store.PreventLogonOnServerError = m_preventLogonWhenServerUnreachableCb.Checked;
+            m_options.Save();
 
             return true;
         }
@@ -229,6 +238,8 @@ namespace pGina.Plugin.MySQLAuth
                 conn.Open();
 
                 infoDlg.AppendLine(string.Format("Connection to {0} successful.", this.hostTB.Text.Trim()));
+                if (conn.IsModern)
+                    infoDlg.AppendLine("Using the current MySQL connector.");
 
                 // Variables to be used repeatedly below
                 MySqlCommand cmd = null;
@@ -236,7 +247,7 @@ namespace pGina.Plugin.MySQLAuth
                 string query = "";
 
                 // Check SSL status
-                if (useSslCB.Checked)
+                if (useSslCB.Checked || conn.IsModern)
                 {
                     string cipher = "";
                     query = "SHOW STATUS LIKE 'Ssl_cipher'";
@@ -522,7 +533,17 @@ namespace pGina.Plugin.MySQLAuth
                 return null;
             }
 
-            MySqlConnectionStringBuilder bldr = new MySqlConnectionStringBuilder();
+            MySqlCompat.Configure(m_options);
+            MySqlConnectionStringBuilder bldr;
+            try
+            {
+                bldr = new MySqlConnectionStringBuilder();
+            }
+            catch (MySqlException ex)
+            {
+                MessageBox.Show(ex.Message);
+                return null;
+            }
             bldr.Server = this.hostTB.Text.Trim();
             bldr.Port = port;
             bldr.UserID = this.userTB.Text.Trim();

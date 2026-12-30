@@ -41,7 +41,24 @@ namespace pGina.Plugin.LocalMachine
         {
             InitializeComponent();
             SettingsToUi();
+
+            m_options = new pGina.Plugin.Common.OptionsEditor(PluginImpl.PluginUuid, "Local Machine - Account protection")
+                .Bool(AccountProtection.ProtectExistingSetting, "Don't take over existing local accounts that pGina didn't create",
+                    "The logon is refused if another plugin authenticated a user whose name matches such an account. " +
+                    "If the user entered the current password of that local account, the logon succeeds and the account stays unchanged.")
+                .List(AccountProtection.AllowedAccountsSetting, "Existing accounts that pGina may take over anyway (one per line):",
+                    "For accounts created by older pGina versions, which have no \"pGina created\" description.",
+                    null, AccountProtection.ProtectExistingSetting)
+                .List(AccountProtection.ProtectedAccountsSetting, "Protected accounts (one per line, e.g. Administrator):",
+                    "pGina never creates or changes these accounts. Only users who enter the current local password can log on with them. " +
+                    "Names, wildcards (* and ?) and SIDs are accepted. \"Administrator\" and \"Guest\" also match renamed built-in accounts.")
+                .Bool(AccountProtection.KeepPasswordSetting, "Don't reset the local password if it is unchanged",
+                    "Keeps access to EFS files and stored credentials, and avoids problems with password history policies.")
+                .Bool(AccountProtection.SecureRandomSetting, "Use a cryptographic random generator for scrambled passwords");
+            m_options.AttachTo(this, "Account protection...");
         }
+
+        private pGina.Plugin.Common.OptionsEditor m_options = null;
 
         public void SettingsToUi()
         {
@@ -90,6 +107,8 @@ namespace pGina.Plugin.LocalMachine
 
         public void UiToSettings()
         {
+            if (m_options != null)
+                m_options.Save();
             Settings.Store.AlwaysAuthenticate = m_chkAlwaysAuth.Checked;
             Settings.Store.AuthzLocalAdminsOnly = m_chkAuthzLocalAdmin.Checked;
             Settings.Store.AuthzLocalGroupsOnly = m_chkAuthzRequireLocal.Checked;

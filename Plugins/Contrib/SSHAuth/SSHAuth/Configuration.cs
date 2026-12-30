@@ -14,7 +14,36 @@ namespace pGina.Plugin.SSHAuth
         public Configuration()
         {
             InitializeComponent();
+            AddKeyboardInteractiveOnceCheck();
             SettingsToUi();
+        }
+
+        private CheckBox keyboardInteractiveOnceCheck;
+
+        /// <summary>
+        /// Inserts the option below the keyboard-interactive check box.
+        /// </summary>
+        private void AddKeyboardInteractiveOnceCheck()
+        {
+            int step = disablePasswordCheck.Top - keyboardInteractiveCheck.Top;
+            int top = disablePasswordCheck.Top;
+            this.ClientSize = new System.Drawing.Size(this.ClientSize.Width, this.ClientSize.Height + step);
+            foreach (Control c in this.Controls)
+            {
+                if (c.Top >= top)
+                {
+                    c.Top += step;
+                    c.TabIndex++;
+                }
+            }
+            keyboardInteractiveOnceCheck = new CheckBox();
+            keyboardInteractiveOnceCheck.AutoSize = true;
+            keyboardInteractiveOnceCheck.Text = "Send the password only once (answer later prompts empty)";
+            keyboardInteractiveOnceCheck.Location = new System.Drawing.Point(keyboardInteractiveCheck.Left + 18, top);
+            keyboardInteractiveOnceCheck.TabIndex = keyboardInteractiveCheck.TabIndex + 1;
+            keyboardInteractiveOnceCheck.Enabled = false;
+            keyboardInteractiveCheck.CheckedChanged += delegate { keyboardInteractiveOnceCheck.Enabled = keyboardInteractiveCheck.Checked; };
+            this.Controls.Add(keyboardInteractiveOnceCheck);
         }
 
         private void SettingsToUi()
@@ -27,6 +56,7 @@ namespace pGina.Plugin.SSHAuth
             this.keyboardInteractiveCheck.Checked = ReadBool("KeyboardInteractive");
             this.disablePasswordCheck.Checked = ReadBool("DisablePassword");
             this.utf8Check.Checked = ReadBool("UseUtf8Credentials");
+            this.keyboardInteractiveOnceCheck.Checked = ReadBool("KeyboardInteractiveOnce");
         }
 
         private static bool ReadBool(string name)
@@ -38,6 +68,7 @@ namespace pGina.Plugin.SSHAuth
                 case "KeyboardInteractive": value = Settings.Store.KeyboardInteractive; break;
                 case "DisablePassword": value = Settings.Store.DisablePassword; break;
                 case "UseUtf8Credentials": value = Settings.Store.UseUtf8Credentials; break;
+                case "KeyboardInteractiveOnce": value = Settings.Store.KeyboardInteractiveOnce; break;
             }
             if (value is bool)
                 return (bool)value;
@@ -55,6 +86,7 @@ namespace pGina.Plugin.SSHAuth
             Settings.Store.KeyboardInteractive = this.keyboardInteractiveCheck.Checked;
             Settings.Store.DisablePassword = this.disablePasswordCheck.Checked;
             Settings.Store.UseUtf8Credentials = this.utf8Check.Checked;
+            Settings.Store.KeyboardInteractiveOnce = this.keyboardInteractiveOnceCheck.Checked;
         }
 
         private void save_Click(object sender, EventArgs e)

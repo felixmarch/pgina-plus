@@ -40,6 +40,13 @@ namespace pGina.Core
         {            
             Logging.Init();
             Settings.Init();
+
+            // Optional features of pGina Plus 1.1.0 (no effect while disabled)
+            LogRotation.ApplyFromSettings();
+            string tls = TlsPolicy.ApplyFromSettings();
+            if (tls != null)
+                log4net.LogManager.GetLogger("Startup").Info(tls);
+
             PluginLoader.Init();
         }
     }

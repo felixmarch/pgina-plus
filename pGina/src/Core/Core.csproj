@@ -42,8 +42,15 @@
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Data" />
     <Reference Include="System.Xml" />
+    <Reference Include="System.Security" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="HealthCheck.cs" />
+    <Compile Include="Crypto.cs" />
+    <Compile Include="OfflineLogon.cs" />
+    <Compile Include="AuditLog.cs" />
+    <Compile Include="ServiceRecovery.cs" />
+    <Compile Include="ConfigurationTransfer.cs" />
     <Compile Include="Messages\ChangePasswordRequestMessage.cs" />
     <Compile Include="Messages\ChangePasswordResponseMessage.cs" />
     <Compile Include="Messages\DynamicLabelRequestMessage.cs" />

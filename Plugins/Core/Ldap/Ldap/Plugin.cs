@@ -37,7 +37,7 @@ using pGina.Shared.Types;
 
 namespace pGina.Plugin.Ldap
 {
-    public class LdapPlugin : IStatefulPlugin, IPluginAuthentication, IPluginAuthorization, IPluginAuthenticationGateway, IPluginConfiguration, IPluginChangePassword
+    public class LdapPlugin : IStatefulPlugin, IPluginAuthentication, IPluginAuthorization, IPluginAuthenticationGateway, IPluginConfiguration, IPluginChangePassword, IReportsServerAvailability
     {
         public static readonly Guid LdapUuid = new Guid("{0F52390B-C781-43AE-BD62-553C77FA4CF7}");
         private ILog m_logger = LogManager.GetLogger("LdapPlugin");
@@ -102,6 +102,9 @@ namespace pGina.Plugin.Ldap
             }
             catch (Exception e)
             {
+                if (server.IsUnavailable(e))
+                    ServerAvailability.ReportUnavailable(properties, LdapUuid);
+
                 if (e is LdapException)
                 {
                     LdapException ldapEx = (e as LdapException);
@@ -146,6 +149,9 @@ namespace pGina.Plugin.Ldap
             catch (Exception e)
             {
                 m_logger.ErrorFormat("Failed to create LdapServer: {0}", e);
+                // with StartTLS the connection is made here
+                if (e is LdapException && LdapExtensions.IsUnavailableCode(((LdapException)e).ErrorCode) && !LdapServer.LastCertificateRejected)
+                    ServerAvailability.ReportUnavailable(props, LdapUuid);
                 props.AddTrackedSingle<LdapServer>(null);
             }
         }
@@ -253,6 +259,9 @@ namespace pGina.Plugin.Ldap
                 }
                 catch (Exception e)
                 {
+                    if (serv.IsUnavailable(e))
+                        ServerAvailability.ReportUnavailable(properties, LdapUuid);
+
                     if (e is LdapException)
                     {
                         LdapException ldapEx = (e as LdapException);
@@ -359,6 +368,8 @@ namespace pGina.Plugin.Ldap
             catch (Exception e)
             {
                 m_logger.ErrorFormat("Error during gateway: {0}", e);
+                if (serv.IsUnavailable(e))
+                    ServerAvailability.ReportUnavailable(properties, LdapUuid);
 
                 // Error does not cause failure
                 return new BooleanResult() { Success = true, Message = e.Message };
@@ -386,6 +397,27 @@ namespace pGina.Plugin.Ldap
                 if (!result.Success)
                 {
                     return new BooleanResult { Success = false, Message = "Password change failed: Invalid LDAP username or password." };
+                }
+
+                // Optional: let the server change and hash the password (RFC 3062)
+                if (new pGina.Plugin.Common.OptionalSettings(LdapUuid).GetBool(LdapExtensions.PasswordModifySetting, false))
+                {
+                    try
+                    {
+                        m_logger.DebugFormat("Changing the password of {0} with the Password Modify operation", cpInfo.Username);
+                        serv.ModifyPassword(cpInfo.OldPassword, cpInfo.NewPassword);
+                        return new BooleanResult { Success = true, Message = "LDAP password successfully changed" };
+                    }
+                    catch (DirectoryOperationException e)
+                    {
+                        m_logger.ErrorFormat("Password Modify operation failed: {0}", e);
+                        string detail = e.Response != null && !string.IsNullOrEmpty(e.Response.ErrorMessage) ? e.Response.ErrorMessage : e.Message;
+                        return new BooleanResult { Success = false, Message = "Password change failed: " + detail };
+                    }
+                    finally
+                    {
+                        serv.Close();
+                    }
                 }
 
                 // Set the password attributes

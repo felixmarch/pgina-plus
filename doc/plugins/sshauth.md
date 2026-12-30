@@ -20,6 +20,7 @@ server, but a shell like `/sbin/nologin` may make the authentication fail.
 | Host key fingerprint (`HostKeyFingerprint`) | empty |
 | Known hosts file (`KnownHostsFile`) | empty |
 | Keyboard-interactive (`KeyboardInteractive`) | off |
+| Send the password only once (`KeyboardInteractiveOnce`) | off |
 | Disable password authentication (`DisablePassword`) | off |
 | UTF-8 credentials (`UseUtf8Credentials`) | off |
 
@@ -52,11 +53,31 @@ together with keyboard-interactive when the server offers only that method.
 
 SSH public-key authentication is not part of this release.
 
+### Send the password only once
+
+Some servers ask several questions one after another, for example the password
+and then a one-time code. By default each of these rounds is answered with the
+password.
+
+**Send the password only once (answer later prompts empty)**
+(`KeyboardInteractiveOnce`) answers only the first prompt with the password.
+Every later prompt gets an empty answer, and informational rounds without a
+prompt are skipped. If the server then rejects the logon, the message is "SSH
+keyboard-interactive asked for more than the password".
+
+The option only limits keyboard-interactive. Unless *password* authentication is
+disabled, the password is still tried with that method first.
+
 ## Non-ASCII credentials *(opt-in)*
 
 By default user names and passwords are sent in the Windows ANSI code page.
 Turn on **Send user names and passwords as UTF-8** when the SSH server expects
 UTF-8. The server and the Windows account must use the same encoding.
+
+## Offline logon
+
+The plugin supports [offline logon](../core/offline-logon.md) when the host name
+can't be resolved or no TCP connection can be made.
 
 ## Limitations
 

@@ -23,9 +23,11 @@ namespace pGina.RegressionTests
         static int Main(string[] args)
         {
             bool updateBaseline = false;
+            bool lateTls = false;
             for (int i = 0; i < args.Length; i++)
             {
                 if (args[i] == "--update-api-baseline") updateBaseline = true;
+                else if (args[i] == "--late-tls") lateTls = true;
                 else if (args[i] == "--root" && i + 1 < args.Length) Root = Path.GetFullPath(args[++i]);
                 else
                 {
@@ -47,6 +49,13 @@ namespace pGina.RegressionTests
             // from the build output, like the pGina service does.
             AppDomain.CurrentDomain.AssemblyResolve += ResolveAssembly;
 
+            if (lateTls)
+            {
+                TestRunner child = new TestRunner();
+                child.Run("TLS policy (applied late)", r => CoreFeatureTests.CheckTls(r, true));
+                return child.Failures.Count;
+            }
+
             Console.WriteLine("pGina Plus regression tests");
             Console.WriteLine("Repository: " + Root);
 
@@ -56,6 +65,20 @@ namespace pGina.RegressionTests
             t.Run("LDAP password hashes", LdapTests.RunHashes);
             t.Run("LDAP certificate host name check", LdapTests.RunCertificateHostCheck);
             t.Run("Versions", VersionTests.Run);
+            t.Run("Optional features are off by default", CoreFeatureTests.RunDefaults);
+            t.Run("Cryptographic helpers", CoreFeatureTests.RunCrypto);
+            t.Run("TLS policy", CoreFeatureTests.RunTls);
+            t.Run("Log rotation and service recovery", CoreFeatureTests.RunOperations);
+            t.Run("Offline logon", CoreFeatureTests.RunOffline);
+            t.Run("Audit events", CoreFeatureTests.RunAudit);
+            t.Run("Configuration export and import", CoreFeatureTests.RunTransfer);
+            t.Run("Health check", CoreFeatureTests.RunHealth);
+            t.Run("Server availability reporting", PluginFeatureTests.RunAvailability);
+            t.Run("Local account protection", PluginFeatureTests.RunLocalMachine);
+            t.Run("Session Limit warning", PluginFeatureTests.RunSessionLimit);
+            t.Run("RADIUS Message-Authenticator and groups", PluginFeatureTests.RunRadius);
+            t.Run("Optional LDAP features", PluginFeatureTests.RunLdap);
+            t.Run("Optional MySQL features", PluginFeatureTests.RunMySql);
 
             Console.WriteLine();
             if (t.Failures.Count == 0)

@@ -33,7 +33,7 @@ using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 
-using MySql.Data.MySqlClient;
+using pGina.Plugin.Common.MySql;
 
 namespace pGina.Plugin.MySqlLogger
 {
@@ -43,7 +43,14 @@ namespace pGina.Plugin.MySqlLogger
         {
             InitializeComponent();
             InitUI();
+
+            m_options = MySqlCompat.AddOptions(new pGina.Plugin.Common.OptionsEditor(PluginImpl.PluginUuid, "MySQL Logger - Optional features"))
+                .Bool(SessionSql.Setting, "Mark open sessions with NULL instead of a zero date",
+                    "Needed for MySQL 5.7 and later in strict mode. An existing session table is changed once so that logoutstamp accepts NULL, which needs the ALTER privilege.");
+            m_options.AttachTo(this, "Optional features...");
         }
+
+        private pGina.Plugin.Common.OptionsEditor m_options = null;
 
         private void InitUI()
         {
@@ -146,6 +153,7 @@ namespace pGina.Plugin.MySqlLogger
             Settings.Store.EvtRemoteDisconnect = this.remoteDisconnectEvtCB.Checked;
 
             Settings.Store.UseModifiedName = this.useModNameCB.Checked;
+            m_options.Save();
 
             return true;
         }

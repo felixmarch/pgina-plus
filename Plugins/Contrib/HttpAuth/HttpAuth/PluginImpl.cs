@@ -8,7 +8,7 @@ using log4net;
 
 namespace pGina.Plugin.HttpAuth
 {
-    public class PluginImpl : IPluginConfiguration, IPluginAuthentication, IPluginAuthenticationGateway, IPluginChangePassword
+    public class PluginImpl : IPluginConfiguration, IPluginAuthentication, IPluginAuthenticationGateway, IPluginChangePassword, IReportsServerAvailability
     {
         private static ILog m_logger = LogManager.GetLogger("HttpAuth");
 
@@ -65,7 +65,11 @@ namespace pGina.Plugin.HttpAuth
             // this method shall say if our credentials are valid
             UserInformation userInfo = properties.GetTrackedSingle<UserInformation>();
 
-            return HttpAccessor.getResponse(userInfo.Username, userInfo.Password);
+            bool unavailable;
+            BooleanResult result = HttpAccessor.getResponse(userInfo.Username, userInfo.Password, out unavailable);
+            if (unavailable)
+                ServerAvailability.ReportUnavailable(properties, PluginUuid);
+            return result;
         }
 
         public BooleanResult AuthenticatedUserGateway(SessionProperties properties)

@@ -16,7 +16,10 @@
     * the service wrote the default settings, and every pGina Plus feature is
       off by default (opt-in), with only LocalMachine enabled as in pGina 3.x
     * the service log reports the expected version
+    * configuration export and import work, the optional features can be enabled
+      and the service restarts after a crash
   Checks after the uninstall: service, credential provider, files and settings removed.
+  Finally a second install with /CONFIG= applies a configuration file.
 
   Windows PowerShell 5.1 (powershell.exe), run as administrator.
 
@@ -145,7 +148,8 @@ foreach ($f in @('pGina.Service.ServiceHost.exe', 'pGina.Configuration.exe', 'pG
                  'x64\pGinaCredentialProvider.dll', 'Win32\pGinaCredentialProvider.dll',
                  'Plugins\Core\pGina.Plugin.LocalMachine.dll', 'Plugins\Core\pGina.Plugin.Ldap.dll',
                  'Plugins\Contrib\pGina.Plugin.scripting.dll', 'Plugins\Contrib\authdllx64.dll',
-                 'Plugins\Contrib\SSHAuthNative.dll', 'Plugins\Contrib\SSHAuthNativex64.dll')) {
+                 'Plugins\Contrib\SSHAuthNative.dll', 'Plugins\Contrib\SSHAuthNativex64.dll',
+                 'lib\mysql\MySqlConnector.dll', 'lib\mysql\BCrypt.Net-Next.dll')) {
     Check "file $f" (Test-Path (Join-Path $InstallDir $f))
 }
 CheckEqual 'installed pGina.Core.dll version' $Version (Get-Item (Join-Path $InstallDir 'pGina.Core.dll')).VersionInfo.ProductVersion
@@ -301,6 +305,15 @@ $expected = [ordered]@{
     'ShowServiceStatusInLogonUi'  = 'True'
     'ServicePipeName'             = 'pGinaPipe'
     'Motd'                        = "$ProductName %v"
+    'UseSystemDefaultTls'         = 'False'
+    'OfflineLogon'                = 'False'
+    'OfflineLogonDays'            = '14'
+    'AuditEvents'                 = 'False'
+    'LogRotation'                 = 'False'
+    'LogRotationMaxSizeMB'        = '10'
+    'LogRotationMaxFiles'         = '5'
+    'ServiceAutoRestart'          = 'False'
+    'ServiceAutoRestartDelaySeconds' = '10'
     # only the LocalMachine plugin is enabled, for authentication and gateway (2 + 8), as in pGina 3.x
     $LocalMachinePlugin           = '10'
 }
@@ -325,6 +338,71 @@ if ($log) {
 }
 
 # ---------------------------------------------------------------------------
+Section 'Optional features'
+function InstallUtil([string[]]$Arguments) {
+    $out = Join-Path $env:TEMP 'pgina-smoke-installutil.txt'
+    $quoted = @($Arguments | ForEach-Object { '"' + $_ + '"' })
+    $proc = Start-Process -FilePath (Join-Path $InstallDir 'pGina.InstallUtil.exe') -ArgumentList $quoted -WorkingDirectory $InstallDir `
+        -RedirectStandardOutput $out -NoNewWindow -PassThru
+    $null = $proc.Handle
+    if (-not $proc.WaitForExit(120000)) { $proc.Kill(); return -1 }
+    Get-Content $out -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "        $_" }
+    return $proc.ExitCode
+}
+function RecoveryActions { @(cmd.exe /c 'sc.exe qfailure pGina 2>&1') -join "`n" }
+
+Check 'no automatic service restart by default' ((RecoveryActions) -notmatch 'RESTART') (RecoveryActions)
+
+$work = Join-Path $env:TEMP ('pgina smoke ' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory $work | Out-Null
+$exported = Join-Path $work 'export.xml'
+$passFile = Join-Path $work 'pass.txt'
+$wrongFile = Join-Path $work 'wrong.txt'
+Set-Content $passFile 'smoke-test-passphrase' -Encoding ascii
+Set-Content $wrongFile 'another-passphrase' -Encoding ascii
+
+CheckEqual 'export-config' 0 (InstallUtil @('export-config', $exported, '--passphrase-file', $passFile))
+CheckEqual 'check-config' 0 (InstallUtil @('check-config', $exported, '--passphrase-file', $passFile))
+CheckEqual 'check-config with a wrong passphrase' 3 (InstallUtil @('check-config', $exported, '--passphrase-file', $wrongFile))
+CheckEqual 'export-config without a file' 2 (InstallUtil @('export-config'))
+Set-ItemProperty $SettingsKey 'Motd' 'changed'
+CheckEqual 'import-config' 0 (InstallUtil @('import-config', $exported, '--passphrase-file', $passFile))
+CheckEqual 'import restored Motd' "$ProductName %v" (RegValue $SettingsKey 'Motd')
+
+$features = Join-Path $work 'features.xml'
+Set-Content $features -Encoding ascii -Value @'
+<pGinaConfiguration version="1">
+  <key path="">
+    <value name="UseSystemDefaultTls" type="string">True</value>
+    <value name="OfflineLogon" type="string">True</value>
+    <value name="AuditEvents" type="string">True</value>
+    <value name="LogRotation" type="string">True</value>
+    <value name="ServiceAutoRestart" type="string">True</value>
+    <value name="ServiceAutoRestartDelaySeconds" type="dword">2</value>
+  </key>
+</pGinaConfiguration>
+'@
+CheckEqual 'import-config enables the features' 0 (InstallUtil @('import-config', $features))
+Check 'automatic service restart configured' ((RecoveryActions) -match 'RESTART') (RecoveryActions)
+Restart-Service pGina -ErrorAction Continue
+Check 'service runs with the features enabled' (WaitFor { (Get-Service pGina).Status -eq 'Running' })
+if ($log) {
+    Check 'log: rotation enabled' (WaitFor { (Get-Content $log.FullName -Raw) -like '*Log rotation enabled*' } 20)
+    Check 'log: modern TLS enabled' (WaitFor { (Get-Content $log.FullName -Raw) -like '*Modern TLS enabled*' } 20)
+}
+$oldPid = (Get-CimInstance Win32_Service -Filter "Name='pGina'").ProcessId
+if ($oldPid) {
+    Stop-Process -Id $oldPid -Force
+    Check 'service restarted after a crash' (WaitFor {
+        $s = Get-CimInstance Win32_Service -Filter "Name='pGina'"
+        $s.State -eq 'Running' -and $s.ProcessId -ne $oldPid
+    } 60)
+}
+CheckEqual 'import-config restores the defaults' 0 (InstallUtil @('import-config', $exported, '--passphrase-file', $passFile))
+Check 'automatic service restart removed' ((RecoveryActions) -notmatch 'RESTART') (RecoveryActions)
+Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
+
+# ---------------------------------------------------------------------------
 Section 'Silent uninstall'
 # keep the logs for the report (the uninstaller deletes them)
 Remove-Item $LogCopy -Recurse -Force -ErrorAction SilentlyContinue
@@ -342,6 +420,26 @@ Check 'CLSID removed' (-not (Test-Path "Registry::HKEY_CLASSES_ROOT\CLSID\$CpGui
 Check 'settings removed' (-not (Test-Path $SettingsKey))
 $left = @(Get-ChildItem $InstallDir -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne 'pGina-Uninstall.exe' })
 Check 'program files removed' ($left.Count -eq 0) (($left | Select-Object -First 10 -ExpandProperty FullName) -join ', ')
+
+# ---------------------------------------------------------------------------
+Section 'Silent install with a configuration file'
+$config = Join-Path $env:TEMP 'pgina-smoke-config.xml'
+Set-Content $config -Encoding ascii -Value '<pGinaConfiguration version="1"><key path=""><value name="Motd" type="string">from the installer</value></key></pGinaConfiguration>'
+$p = Start-Process -FilePath $Installer -ArgumentList @('/S', "/CONFIG=`"$config`"") -Wait -PassThru
+CheckEqual 'installer exit code' 0 $p.ExitCode
+Check 'service is running' (WaitFor { (Get-Service pGina).Status -eq 'Running' })
+CheckEqual 'configuration applied' 'from the installer' (RegValue $SettingsKey 'Motd')
+Check 'other defaults written' (WaitFor { $null -ne (RegValue $SettingsKey 'LastUsernameEnable') })
+if ($script:Failures.Count -gt 0) {
+    Get-ChildItem (Join-Path $InstallDir 'log') -Filter *.txt -ErrorAction SilentlyContinue |
+        ForEach-Object { Copy-Item $_.FullName (Join-Path $LogCopy "second-$($_.Name)") -ErrorAction SilentlyContinue }
+}
+if (Test-Path $uninstaller) {
+    $p = Start-Process -FilePath $uninstaller -ArgumentList @('/S', "_?=$InstallDir") -Wait -PassThru
+    CheckEqual 'uninstaller exit code' 0 $p.ExitCode
+    Check 'service removed' (WaitFor { $null -eq (Get-Service pGina -ErrorAction SilentlyContinue) } 30)
+}
+Remove-Item $config -ErrorAction SilentlyContinue
 
 # ---------------------------------------------------------------------------
 Write-Host ''

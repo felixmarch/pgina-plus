@@ -6,7 +6,7 @@ using System.Text;
 using log4net;
 
 using MySql.Data;
-using MySql.Data.MySqlClient;
+using pGina.Plugin.Common.MySql;
 
 namespace pGina.Plugin.MySQLAuth
 {
@@ -19,6 +19,7 @@ namespace pGina.Plugin.MySQLAuth
         {
             m_logger = LogManager.GetLogger("MySqlUserDataSource");
 
+            MySqlCompat.Configure(PluginImpl.PluginUuid);
             MySqlConnectionStringBuilder bldr = new MySqlConnectionStringBuilder();
             bldr.Server = Settings.Store.Host;
             int port = Settings.Store.Port;
@@ -98,6 +99,9 @@ namespace pGina.Plugin.MySQLAuth
                         hashAlg = PasswordHashAlgorithm.SSHA384;
                         break;
                     default:
+                        if (ModernHashes.TryParseAlgorithm(rdr[1].ToString(), out hashAlg) &&
+                            new pGina.Plugin.Common.OptionalSettings(PluginImpl.PluginUuid).GetBool(ModernHashes.Setting, false))
+                            break;
                         m_logger.ErrorFormat("Unrecognized hash algorithm: {0}", rdr[1].ToString());
                         return null;
                 }

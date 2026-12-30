@@ -100,6 +100,61 @@ it through `IPluginLogoffRequestAddTime`.
 Add groups with `userInfo.AddGroup(new GroupInformation() { Name = "Users" })`;
 the Local Machine gateway creates the memberships.
 
+## Offline logon support
+
+*(pGina Plus 1.1.0)* A plugin that contacts a server can take part in the
+optional [offline logon](../core/offline-logon.md):
+
+1. Add the empty marker interface `pGina.Shared.Types.IReportsServerAvailability`
+   to the plugin class.
+2. When the server can't be reached, call
+   `ServerAvailability.ReportUnavailable(properties, Uuid)` before returning the
+   failure (or throwing).
+
+```csharp
+public class HelloPlugin : IPluginAuthentication, IReportsServerAvailability
+{
+    // ...
+    public BooleanResult AuthenticateUser(SessionProperties properties)
+    {
+        try
+        {
+            return CheckOnServer(properties);
+        }
+        catch (System.Net.Sockets.SocketException e)
+        {
+            ServerAvailability.ReportUnavailable(properties, Uuid);
+            return new BooleanResult() { Success = false, Message = e.Message };
+        }
+    }
+}
+```
+
+* Report only failures to reach the server: name resolution, refused connections,
+  timeouts. Never report rejected credentials, certificate errors or bugs, or an
+  attacker could force the offline path.
+* Report in every stage your plugin implements. During an offline logon, pGina
+  Plus skips your plugin in later stages once it was reported, and replays the
+  changes it made to `UserInformation` (groups and attributes) at the last online
+  logon. Other data in `SessionProperties` is not replayed.
+* Don't replace `UserInformation.Password` in such a plugin; passwords are never
+  cached, so no entry is stored.
+* Any plugin can ask `ServerAvailability.IsOfflineLogon(properties)` whether the
+  current logon used cached credentials, for example to skip network work.
+* While offline logon is disabled, the reports have no effect.
+
+## TLS
+
+*(pGina Plus 1.1.0)* `WebRequest`, `WebClient` and `SmtpClient` automatically
+follow the global [modern TLS](../core/security-maintenance.md#modern-tls) option.
+Don't set `ServicePointManager.SecurityProtocol` yourself. For `SslStream`, call
+`pGina.Shared.Settings.TlsPolicy.AuthenticateAsClient(stream, host)` in place of
+`stream.AuthenticateAsClient(host)`.
+
+> Plugins that use the 1.1.0 API (`IReportsServerAvailability`,
+> `ServerAvailability`, `TlsPolicy`) need pGina Plus 1.1.0 or later and don't load
+> in older versions. Build the core first so that `Plugins\SDK` contains it.
+
 ## Settings
 
 ```csharp
@@ -115,6 +170,10 @@ m_settings.Server = "ldap.example.com";
 ```
 
 Global settings: `pGinaDynamicSettings.GetSettings(pGinaDynamicSettings.pGinaRoot, new[] { "notify_pass" })`.
+
+Store secrets with `SetEncryptedSetting` and without custom entropy. The
+[configuration export](../core/config-transfer.md) then recognizes and protects
+them.
 
 ## Helpers in Abstractions
 

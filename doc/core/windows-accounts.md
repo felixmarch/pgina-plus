@@ -50,6 +50,10 @@ marked; if you enable this option, set their description to `pGina created`
 (for example `net user <name> /comment:"pGina created"`), otherwise they are
 treated as plain Windows accounts.
 
+To keep the plugins running but stop them from taking over existing local
+accounts, use the [account protection](../plugins/local-machine.md#account-protection-new-in-110)
+of the Local Machine plugin *(new in 1.1.0)*.
+
 ## Last user name
 
 Setting: **Display the last logged on user name** (`LastUsernameEnable`). See

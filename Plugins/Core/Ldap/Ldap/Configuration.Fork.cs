@@ -90,12 +90,55 @@ namespace pGina.Plugin.Ldap
 
             page.Controls.Add(m_attribConvDgv);
             tabControl1.TabPages.Add(page);
+            InitOptionalFeaturesUI();
+        }
+
+        // ---- optional features (pGina Plus 1.1.0), all off by default ----
+        private readonly Dictionary<string, CheckBox> m_optionalCbs = new Dictionary<string, CheckBox>();
+
+        private void InitOptionalFeaturesUI()
+        {
+            TabPage page = new TabPage("Optional features");
+            page.Padding = new Padding(6);
+            FlowLayoutPanel panel = new FlowLayoutPanel();
+            panel.Dock = DockStyle.Fill;
+            panel.FlowDirection = FlowDirection.TopDown;
+            panel.WrapContents = false;
+            panel.AutoScroll = true;
+            panel.Controls.Add(new Label { Text = "These options are off by default.", AutoSize = true, Margin = new Padding(3, 3, 3, 8) });
+
+            AddOptional(panel, LdapExtensions.NestedGroupsSetting, "Include nested Active Directory groups",
+                "A user also counts as a member of a group if the membership comes through another group. " +
+                "Uses the LDAP_MATCHING_RULE_IN_CHAIN rule of Active Directory. The primary group (usually \"Domain Users\") is not found this way.");
+            AddOptional(panel, LdapExtensions.PasswordModifySetting, "Change passwords with the standard Password Modify operation (RFC 3062)",
+                "The server hashes the new password and applies its password policy. The attributes on the change password tab are ignored. " +
+                "For OpenLDAP, 389 Directory Server and similar servers; Active Directory doesn't support it. Use TLS, because the password is sent to the server.");
+            AddOptional(panel, LdapExtensions.EscapeSetting, "Escape special characters in user names",
+                "Characters such as *, (, ), \\ and , in user names are treated as plain text in search filters and DNs. " +
+                "This prevents LDAP injection. Leave it off if users type a full DN as their user name.");
+            AddOptional(panel, LdapExtensions.AdMessagesSetting, "Show clearer messages for expired, locked or disabled Active Directory accounts",
+                "Tells users why the logon failed, e.g. that the password has expired. Active Directory reports some of these reasons even for a wrong password.");
+
+            page.Controls.Add(panel);
+            tabControl1.TabPages.Add(page);
+        }
+
+        private void AddOptional(Control parent, string setting, string text, string help)
+        {
+            CheckBox cb = new CheckBox { Text = text, AutoSize = true, Margin = new Padding(3, 10, 3, 2) };
+            m_optionalCbs[setting] = cb;
+            parent.Controls.Add(cb);
+            parent.Controls.Add(new Label { Text = help, AutoSize = true, MaximumSize = new Size(600, 0), Margin = new Padding(21, 0, 3, 4) });
         }
 
         private void LoadForkSettings()
         {
             if (m_attribConvDgv == null)
                 return;
+
+            pGina.Plugin.Common.OptionalSettings options = new pGina.Plugin.Common.OptionalSettings(LdapPlugin.LdapUuid);
+            foreach (KeyValuePair<string, CheckBox> o in m_optionalCbs)
+                o.Value.Checked = options.GetBool(o.Key, false);
 
             bool verifyHostname = Settings.Store.VerifyCertHostname;
             m_verifyCertHostnameCb.Checked = verifyHostname;
@@ -118,6 +161,11 @@ namespace pGina.Plugin.Ldap
         {
             if (m_attribConvDgv == null)
                 return;
+
+            pGina.Plugin.Common.OptionalSettings options = new pGina.Plugin.Common.OptionalSettings(LdapPlugin.LdapUuid);
+            foreach (KeyValuePair<string, CheckBox> o in m_optionalCbs)
+                if (o.Value.Checked != options.GetBool(o.Key, false))
+                    options.Set(o.Key, o.Value.Checked);
 
             Settings.Store.VerifyCertHostname = m_verifyCertHostnameCb.Checked;
 

@@ -43,7 +43,19 @@ namespace pGina.Plugin.SessionLimit
             InitializeComponent();
 
             InitUI();
+
+            m_options = new pGina.Plugin.Common.OptionsEditor(PluginImpl.PluginUuid, "Session Limit - Warning before logoff")
+                .Bool(LogoffWarning.EnabledSetting, "Warn users before their session is logged off")
+                .Text(LogoffWarning.MinutesSetting, "Minutes before the logoff (comma separated):", LogoffWarning.DefaultMinutes,
+                    "Sessions are checked once a minute, so a warning can appear up to 30 seconds early or late.", LogoffWarning.EnabledSetting,
+                    v => { int[] m = LogoffWarning.ParseMinutes(v[0]); return m == null || m.Length == 0 ? "Enter one or more numbers of minutes between 1 and 1440, e.g. 5,1." : null; })
+                .Text(LogoffWarning.TitleSetting, "Title:", LogoffWarning.DefaultTitle, null, LogoffWarning.EnabledSetting)
+                .Text(LogoffWarning.MessageSetting, "Message:", LogoffWarning.DefaultMessage,
+                    "%m = minutes left, %l = time limit in minutes, \\n = new line.", LogoffWarning.EnabledSetting);
+            m_options.AttachTo(this, "Warning before logoff...");
         }
+
+        private pGina.Plugin.Common.OptionsEditor m_options = null;
 
         private void InitUI()
         {
@@ -71,6 +83,7 @@ namespace pGina.Plugin.SessionLimit
             }
 
             Settings.Store.GlobalLimit = limit;
+            m_options.Save();
             return true;
         }
 

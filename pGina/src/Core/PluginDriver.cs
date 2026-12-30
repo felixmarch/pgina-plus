@@ -42,6 +42,10 @@ namespace pGina.Core
         private SessionProperties m_properties = null;
         private ILog m_logger = null;
 
+        // optional features, null while disabled
+        private OfflineLogonSession m_offline = null;
+        internal AuditTrace AuditTrace = null;
+
         public Guid SessionId
         {
             get { return m_sessionId; }
@@ -117,10 +121,16 @@ namespace pGina.Core
                 if (string.IsNullOrEmpty(userInfo.OriginalPassword))
                     userInfo.OriginalPassword = userInfo.Password;
 
+                m_offline = OfflineLogonSession.Begin(m_properties);
+                AuditTrace = AuditLog.Enabled ? new AuditTrace() : null;
+
                 // Execute login
                 BeginChain();
                 BooleanResult result = ExecuteLoginChain();
                 EndChain();
+
+                if (m_offline != null)
+                    m_offline.Complete(result.Success);
 
                 return result;
             }
@@ -189,8 +199,10 @@ namespace pGina.Core
 
                 try
                 {
-                    pluginResult = plugin.AuthenticateUser(m_properties);
+                    pluginResult = m_offline == null ? plugin.AuthenticateUser(m_properties) : m_offline.Authenticate(plugin);
                     pluginInfo.AddAuthenticateResult(plugin.Uuid, pluginResult);
+                    if (AuditTrace != null)
+                        AuditTrace.Authentication(plugin, pluginResult.Success);
 
                     if (pluginResult.Success)
                     {
@@ -213,9 +225,21 @@ namespace pGina.Core
                 catch (Exception e)
                 {
                     m_logger.ErrorFormat("{0} Threw an unexpected exception, assuming failure: {1}", plugin.Uuid, e);
+                    if (AuditTrace != null)
+                        AuditTrace.Authentication(plugin, false);
                     Notification.SendErrorMail("Authentication plugin exception", e.ToString());
                     if (!finalResult.Success)
                         finalResult.Message = e.Message;
+                }
+            }
+
+            if (m_offline != null && m_offline.TryOfflineAuthentication(ref finalResult) && AuditTrace != null)
+            {
+                foreach (IPluginAuthentication plugin in plugins)
+                {
+                    if (plugin is IReportsServerAvailability && pluginInfo.GetAuthenticationPlugins().Contains(plugin.Uuid) &&
+                        pluginInfo.GetAuthenticationResult(plugin.Uuid).Success)
+                        AuditTrace.Authentication(plugin, true);
                 }
             }
 
@@ -248,7 +272,15 @@ namespace pGina.Core
 
                 try
                 {
-                    pluginResult = plugin.AuthorizeUser(m_properties);
+                    if (m_offline == null)
+                        pluginResult = plugin.AuthorizeUser(m_properties);
+                    else
+                    {
+                        IPluginAuthorization current = plugin;
+                        pluginResult = m_offline.RunStep(OfflineStep.Authorization, current, () => current.AuthorizeUser(m_properties));
+                    }
+                    if (AuditTrace != null)
+                        AuditTrace.Step("Authorization", plugin, pluginResult.Success);
                     pluginInfo.AddAuthorizationResult(plugin.Uuid, pluginResult);
 
                     // All must succeed, fail = total fail
@@ -261,6 +293,8 @@ namespace pGina.Core
                 catch (Exception e)
                 {
                     m_logger.ErrorFormat("{0} Threw an unexpected exception, treating this as failure: {1}", plugin.Uuid, e);
+                    if (AuditTrace != null)
+                        AuditTrace.Step("Authorization", plugin, false);
                     Notification.SendErrorMail("Plugin exception", e.ToString());
                     return new BooleanResult() { Success = false, Message = e.Message };
                 }
@@ -285,7 +319,15 @@ namespace pGina.Core
 
                 try
                 {
-                    pluginResult = plugin.AuthenticatedUserGateway(m_properties);
+                    if (m_offline == null)
+                        pluginResult = plugin.AuthenticatedUserGateway(m_properties);
+                    else
+                    {
+                        IPluginAuthenticationGateway current = plugin;
+                        pluginResult = m_offline.RunStep(OfflineStep.Gateway, current, () => current.AuthenticatedUserGateway(m_properties));
+                    }
+                    if (AuditTrace != null)
+                        AuditTrace.Step("Gateway", plugin, pluginResult.Success);
                     pluginInfo.AddGatewayResult(plugin.Uuid, pluginResult);
 
                     // All must succeed, fail = total fail
@@ -298,6 +340,8 @@ namespace pGina.Core
                 catch (Exception e)
                 {
                     m_logger.ErrorFormat("{0} Threw an unexpected exception, treating this as failure: {1}", plugin.Uuid, e);
+                    if (AuditTrace != null)
+                        AuditTrace.Step("Gateway", plugin, false);
                     Notification.SendErrorMail("Plugin exception", e.ToString());
                     return new BooleanResult() { Success = false, Message = e.Message };
                 }

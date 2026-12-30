@@ -8,14 +8,16 @@ the SSH server, but note that SSH authentication stage will return
 failure if the user shell is set to "/sbin/nologin".
 
 pGina Plus can also verify the server host key, answer a
-keyboard-interactive password prompt, and send UTF-8 credentials.
-Those options are off by default. See
+keyboard-interactive password prompt (optionally sending the password
+only once), and send UTF-8 credentials. It also supports the optional
+offline logon. Those options are off by default. See
 [`doc/plugins/sshauth.md`](../../../doc/plugins/sshauth.md).
 
 ## Known issues
 
 * Keyboard-interactive answers a single password prompt only. Extra
-  prompts such as one-time codes are not supported.
+  prompts such as one-time codes are not supported. Enable "Send the
+  password only once" so that a later prompt doesn't receive the password.
 
 * SSH public-key authentication is not supported.
 

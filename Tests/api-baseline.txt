@@ -417,6 +417,9 @@ pGina.Core.dll | base pGina.Core.Messages.LoginRequestMessage : pGina.Core.Messa
 pGina.Core.dll | base pGina.Core.Messages.LoginResponseMessage : pGina.Core.Messages.LoginRequestMessage
 pGina.Core.dll | base pGina.Core.Messages.UserInformationRequestMessage : pGina.Core.Messages.MessageBase
 pGina.Core.dll | base pGina.Core.Messages.UserInformationResponseMessage : pGina.Core.Messages.UserInformationRequestMessage
+pGina.Core.dll | enum pGina.Core.HealthSeverity.Error = 0
+pGina.Core.dll | enum pGina.Core.HealthSeverity.Info = 2
+pGina.Core.dll | enum pGina.Core.HealthSeverity.Warning = 1
 pGina.Core.dll | enum pGina.Core.Messages.LoginRequestMessage+LoginReason.CredUI = 2
 pGina.Core.dll | enum pGina.Core.Messages.LoginRequestMessage+LoginReason.Login = 0
 pGina.Core.dll | enum pGina.Core.Messages.LoginRequestMessage+LoginReason.Unlock = 1
@@ -440,6 +443,9 @@ pGina.Core.dll | enum pGina.Core.PluginLoader+State.ChangePasswordEnabled = 32
 pGina.Core.dll | enum pGina.Core.PluginLoader+State.GatewayEnabled = 8
 pGina.Core.dll | enum pGina.Core.PluginLoader+State.NotificationEnabled = 16
 pGina.Core.dll | enum pGina.Core.PluginLoader+State.UIEnabled = 1
+pGina.Core.dll | implements pGina.Core.HealthSeverity : System.IComparable
+pGina.Core.dll | implements pGina.Core.HealthSeverity : System.IConvertible
+pGina.Core.dll | implements pGina.Core.HealthSeverity : System.IFormattable
 pGina.Core.dll | implements pGina.Core.Messages.LoginRequestMessage+LoginReason : System.IComparable
 pGina.Core.dll | implements pGina.Core.Messages.LoginRequestMessage+LoginReason : System.IConvertible
 pGina.Core.dll | implements pGina.Core.Messages.LoginRequestMessage+LoginReason : System.IFormattable
@@ -449,7 +455,38 @@ pGina.Core.dll | implements pGina.Core.Messages.MessageType : System.IFormattabl
 pGina.Core.dll | implements pGina.Core.PluginLoader+State : System.IComparable
 pGina.Core.dll | implements pGina.Core.PluginLoader+State : System.IConvertible
 pGina.Core.dll | implements pGina.Core.PluginLoader+State : System.IFormattable
+pGina.Core.dll | member pGina.Core.AuditLog :: Property Boolean Enabled
+pGina.Core.dll | member pGina.Core.AuditLog :: static Field Int32 LogonFailed = 4101
+pGina.Core.dll | member pGina.Core.AuditLog :: static Field Int32 LogonSucceeded = 4100
+pGina.Core.dll | member pGina.Core.AuditLog :: static Field Int32 OfflineLogonSucceeded = 4102
+pGina.Core.dll | member pGina.Core.AuditLog :: static Field Int32 PasswordChangeFailed = 4111
+pGina.Core.dll | member pGina.Core.AuditLog :: static Field Int32 PasswordChanged = 4110
+pGina.Core.dll | member pGina.Core.AuditLog :: static Field System.String Source = pGinaAudit
+pGina.Core.dll | member pGina.Core.AuditLog :: static Method Boolean get_Enabled()
+pGina.Core.dll | member pGina.Core.AuditLog :: static Method Void DirectLogon(System.String, Boolean, System.String, System.String, System.String, Int32, System.String, System.String)
+pGina.Core.dll | member pGina.Core.AuditLog :: static Method Void Logon(pGina.Core.PluginDriver, System.String, pGina.Shared.Types.BooleanResult)
+pGina.Core.dll | member pGina.Core.AuditLog :: static Method Void PasswordChange(System.String, System.String, Boolean, System.Collections.Generic.IEnumerable`1[pGina.Shared.Interfaces.IPluginBase], System.String)
+pGina.Core.dll | member pGina.Core.ConfigurationTransfer :: static Field Int32 MinimumPassphraseLength = 8
+pGina.Core.dll | member pGina.Core.ConfigurationTransfer :: static Method Boolean RequiresPassphrase(System.String)
+pGina.Core.dll | member pGina.Core.ConfigurationTransfer :: static Method pGina.Core.ConfigurationTransferResult Export(System.String, System.String)
+pGina.Core.dll | member pGina.Core.ConfigurationTransfer :: static Method pGina.Core.ConfigurationTransferResult Import(System.String, System.String)
+pGina.Core.dll | member pGina.Core.ConfigurationTransfer :: static Method pGina.Core.ConfigurationTransferResult Validate(System.String, System.String)
+pGina.Core.dll | member pGina.Core.ConfigurationTransferResult :: Method Int32 get_Secrets()
+pGina.Core.dll | member pGina.Core.ConfigurationTransferResult :: Method Int32 get_Settings()
+pGina.Core.dll | member pGina.Core.ConfigurationTransferResult :: Method System.Collections.Generic.List`1[System.String] get_Skipped()
+pGina.Core.dll | member pGina.Core.ConfigurationTransferResult :: Property Int32 Secrets
+pGina.Core.dll | member pGina.Core.ConfigurationTransferResult :: Property Int32 Settings
+pGina.Core.dll | member pGina.Core.ConfigurationTransferResult :: Property System.Collections.Generic.List`1[System.String] Skipped
 pGina.Core.dll | member pGina.Core.Framework :: static Method Void Init()
+pGina.Core.dll | member pGina.Core.HealthCheck :: static Method System.Collections.Generic.List`1[pGina.Core.HealthFinding] Run()
+pGina.Core.dll | member pGina.Core.HealthFinding :: Constructor Void .ctor(pGina.Core.HealthSeverity, System.String, System.String)
+pGina.Core.dll | member pGina.Core.HealthFinding :: Method System.String get_Area()
+pGina.Core.dll | member pGina.Core.HealthFinding :: Method System.String get_Message()
+pGina.Core.dll | member pGina.Core.HealthFinding :: Method pGina.Core.HealthSeverity get_Severity()
+pGina.Core.dll | member pGina.Core.HealthFinding :: Property System.String Area
+pGina.Core.dll | member pGina.Core.HealthFinding :: Property System.String Message
+pGina.Core.dll | member pGina.Core.HealthFinding :: Property pGina.Core.HealthSeverity Severity
+pGina.Core.dll | member pGina.Core.HealthFinding :: virtual Method System.String ToString()
 pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Constructor Void .ctor()
 pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Constructor Void .ctor(System.Collections.Generic.IDictionary`2[System.String,System.Object])
 pGina.Core.dll | member pGina.Core.Messages.ChangePasswordRequestMessage :: Method System.String get_Domain()
@@ -575,6 +612,12 @@ pGina.Core.dll | member pGina.Core.Notification :: Property Boolean Enabled
 pGina.Core.dll | member pGina.Core.Notification :: readonly static Field System.String[] EncryptedSettings
 pGina.Core.dll | member pGina.Core.Notification :: static Method Boolean get_Enabled()
 pGina.Core.dll | member pGina.Core.Notification :: static Method Void SendErrorMail(System.String, System.String)
+pGina.Core.dll | member pGina.Core.OfflineLogonCache :: Property Boolean Enabled
+pGina.Core.dll | member pGina.Core.OfflineLogonCache :: Property Int32 Count
+pGina.Core.dll | member pGina.Core.OfflineLogonCache :: static Method Boolean get_Enabled()
+pGina.Core.dll | member pGina.Core.OfflineLogonCache :: static Method Int32 get_Count()
+pGina.Core.dll | member pGina.Core.OfflineLogonCache :: static Method Void Clear()
+pGina.Core.dll | member pGina.Core.OfflineLogonCache :: static Method Void Forget(System.String)
 pGina.Core.dll | member pGina.Core.PluginDriver :: Constructor Void .ctor()
 pGina.Core.dll | member pGina.Core.PluginDriver :: Method System.Collections.Generic.List`1[pGina.Shared.Types.GroupInformation] get_GroupInformation()
 pGina.Core.dll | member pGina.Core.PluginDriver :: Method System.Guid get_SessionId()
@@ -617,11 +660,21 @@ pGina.Core.dll | member pGina.Core.ProductInfo :: static Method System.String ge
 pGina.Core.dll | member pGina.Core.ProductInfo :: static Method System.String get_Name()
 pGina.Core.dll | member pGina.Core.ProductInfo :: static Method System.String get_PluginApiVersion()
 pGina.Core.dll | member pGina.Core.ProductInfo :: static Method System.String get_Version()
+pGina.Core.dll | member pGina.Core.ServiceRecovery :: Property Boolean Enabled
+pGina.Core.dll | member pGina.Core.ServiceRecovery :: static Method Boolean Configure(Boolean)
+pGina.Core.dll | member pGina.Core.ServiceRecovery :: static Method Boolean get_Enabled()
+pGina.Core.dll | member pGina.Core.ServiceRecovery :: static Method Void ApplyIfEnabled()
 pGina.Core.dll | member pGina.Core.Settings :: Property System.Object Get
 pGina.Core.dll | member pGina.Core.Settings :: static Field System.Object s_settings
 pGina.Core.dll | member pGina.Core.Settings :: static Method System.Object get_Get()
 pGina.Core.dll | member pGina.Core.Settings :: static Method Void Init()
+pGina.Core.dll | type pGina.Core.AuditLog static class
+pGina.Core.dll | type pGina.Core.ConfigurationTransfer static class
+pGina.Core.dll | type pGina.Core.ConfigurationTransferResult class
 pGina.Core.dll | type pGina.Core.Framework static class
+pGina.Core.dll | type pGina.Core.HealthCheck static class
+pGina.Core.dll | type pGina.Core.HealthFinding class
+pGina.Core.dll | type pGina.Core.HealthSeverity enum
 pGina.Core.dll | type pGina.Core.Messages.ChangePasswordRequestMessage class
 pGina.Core.dll | type pGina.Core.Messages.ChangePasswordResponseMessage class
 pGina.Core.dll | type pGina.Core.Messages.DynamicLabelRequestMessage class
@@ -637,10 +690,12 @@ pGina.Core.dll | type pGina.Core.Messages.MessageType enum
 pGina.Core.dll | type pGina.Core.Messages.UserInformationRequestMessage class
 pGina.Core.dll | type pGina.Core.Messages.UserInformationResponseMessage class
 pGina.Core.dll | type pGina.Core.Notification static class
+pGina.Core.dll | type pGina.Core.OfflineLogonCache static class
 pGina.Core.dll | type pGina.Core.PluginDriver class
 pGina.Core.dll | type pGina.Core.PluginLoader static class
 pGina.Core.dll | type pGina.Core.PluginLoader+State enum
 pGina.Core.dll | type pGina.Core.ProductInfo static class
+pGina.Core.dll | type pGina.Core.ServiceRecovery static class
 pGina.Core.dll | type pGina.Core.Settings static class
 pGina.Shared.dll | base pGina.CredentialProvider.Registration.DefaultCredProviderManager : pGina.CredentialProvider.Registration.CredProviderManager
 pGina.Shared.dll | base pGina.CredentialProvider.Registration.GinaCredProviderManager : pGina.CredentialProvider.Registration.CredProviderManager
@@ -767,8 +822,20 @@ pGina.Shared.dll | member pGina.Shared.Logging.InProcAppender+MessageHandler :: 
 pGina.Shared.dll | member pGina.Shared.Logging.InProcAppender+MessageHandler :: virtual Method System.IAsyncResult BeginInvoke(System.String, System.AsyncCallback, System.Object)
 pGina.Shared.dll | member pGina.Shared.Logging.InProcAppender+MessageHandler :: virtual Method Void EndInvoke(System.IAsyncResult)
 pGina.Shared.dll | member pGina.Shared.Logging.InProcAppender+MessageHandler :: virtual Method Void Invoke(System.String)
+pGina.Shared.dll | member pGina.Shared.Logging.LogRotation :: static Field Int32 DefaultMaxFiles = 5
+pGina.Shared.dll | member pGina.Shared.Logging.LogRotation :: static Field Int32 DefaultMaxSizeMB = 10
+pGina.Shared.dll | member pGina.Shared.Logging.LogRotation :: static Method System.String RotatedName(System.String, Int32)
+pGina.Shared.dll | member pGina.Shared.Logging.LogRotation :: static Method Void ApplyFromSettings()
+pGina.Shared.dll | member pGina.Shared.Logging.LogRotation :: static Method Void Rotate(System.String, Int32)
 pGina.Shared.dll | member pGina.Shared.Logging.Logging :: static Method System.String GetLogFile()
 pGina.Shared.dll | member pGina.Shared.Logging.Logging :: static Method Void Init()
+pGina.Shared.dll | member pGina.Shared.Settings.TlsPolicy :: Property Boolean Enabled
+pGina.Shared.dll | member pGina.Shared.Settings.TlsPolicy :: static Field System.String SettingName = UseSystemDefaultTls
+pGina.Shared.dll | member pGina.Shared.Settings.TlsPolicy :: static Method Boolean get_Enabled()
+pGina.Shared.dll | member pGina.Shared.Settings.TlsPolicy :: static Method Int32 GetFrameworkRelease()
+pGina.Shared.dll | member pGina.Shared.Settings.TlsPolicy :: static Method System.String Apply()
+pGina.Shared.dll | member pGina.Shared.Settings.TlsPolicy :: static Method System.String ApplyFromSettings()
+pGina.Shared.dll | member pGina.Shared.Settings.TlsPolicy :: static Method Void AuthenticateAsClient(System.Net.Security.SslStream, System.String)
 pGina.Shared.dll | member pGina.Shared.Settings.pGinaDynamicSettings :: Constructor Void .ctor()
 pGina.Shared.dll | member pGina.Shared.Settings.pGinaDynamicSettings :: Constructor Void .ctor(System.Guid)
 pGina.Shared.dll | member pGina.Shared.Settings.pGinaDynamicSettings :: Constructor Void .ctor(System.Guid, System.String)
@@ -857,6 +924,10 @@ pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Proper
 pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Property System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginAuthentication] LoadedAuthenticationPlugins
 pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Property System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginAuthorization] LoadedAuthorizationPlugins
 pGina.Shared.dll | member pGina.Shared.Types.PluginActivityInformation :: Property System.Collections.Generic.List`1[pGina.Shared.Interfaces.IPluginEventNotifications] LoadedNotificationPlugins
+pGina.Shared.dll | member pGina.Shared.Types.ServerAvailability :: static Method Boolean IsOfflineLogon(pGina.Shared.Types.SessionProperties)
+pGina.Shared.dll | member pGina.Shared.Types.ServerAvailability :: static Method Boolean IsUnavailable(pGina.Shared.Types.SessionProperties, System.Guid)
+pGina.Shared.dll | member pGina.Shared.Types.ServerAvailability :: static Method Void MarkOfflineLogon(pGina.Shared.Types.SessionProperties)
+pGina.Shared.dll | member pGina.Shared.Types.ServerAvailability :: static Method Void ReportUnavailable(pGina.Shared.Types.SessionProperties, System.Guid)
 pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Constructor Void .ctor(System.Guid)
 pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Constructor Void .ctor(System.Guid, Boolean)
 pGina.Shared.dll | member pGina.Shared.Types.SessionProperties :: Method Boolean get_CREDUI()
@@ -984,14 +1055,18 @@ pGina.Shared.dll | type pGina.Shared.Interfaces.IPluginLogoffRequestAddTime inte
 pGina.Shared.dll | type pGina.Shared.Interfaces.IStatefulPlugin interface
 pGina.Shared.dll | type pGina.Shared.Logging.InProcAppender class
 pGina.Shared.dll | type pGina.Shared.Logging.InProcAppender+MessageHandler sealed class
+pGina.Shared.dll | type pGina.Shared.Logging.LogRotation static class
 pGina.Shared.dll | type pGina.Shared.Logging.Logging static class
+pGina.Shared.dll | type pGina.Shared.Settings.TlsPolicy static class
 pGina.Shared.dll | type pGina.Shared.Settings.pGinaDynamicSettings class
 pGina.Shared.dll | type pGina.Shared.Types.BooleanResult struct
 pGina.Shared.dll | type pGina.Shared.Types.BooleanResultEx struct
 pGina.Shared.dll | type pGina.Shared.Types.ChangePasswordInfo class
 pGina.Shared.dll | type pGina.Shared.Types.ChangePasswordPluginActivityInfo class
 pGina.Shared.dll | type pGina.Shared.Types.GroupInformation class
+pGina.Shared.dll | type pGina.Shared.Types.IReportsServerAvailability interface
 pGina.Shared.dll | type pGina.Shared.Types.LogonInformation class
 pGina.Shared.dll | type pGina.Shared.Types.PluginActivityInformation class
+pGina.Shared.dll | type pGina.Shared.Types.ServerAvailability static class
 pGina.Shared.dll | type pGina.Shared.Types.SessionProperties class
 pGina.Shared.dll | type pGina.Shared.Types.UserInformation class

@@ -36,7 +36,7 @@ namespace pGina.Plugin.MySQLAuth
 {
     enum PasswordHashAlgorithm
     {
-        NONE, MD5, SHA1, SHA256, SHA384, SHA512, SMD5, SSHA1, SSHA256, SSHA384, SSHA512
+        NONE, MD5, SHA1, SHA256, SHA384, SHA512, SMD5, SSHA1, SSHA256, SSHA384, SSHA512, BCRYPT, PBKDF2
     }
 
     class UserEntry
@@ -57,7 +57,7 @@ namespace pGina.Plugin.MySQLAuth
             m_name = uname;
             m_hashAlg = alg;
             m_hashedPass = hashedPass;
-            if (m_hashAlg != PasswordHashAlgorithm.NONE)
+            if (m_hashAlg != PasswordHashAlgorithm.NONE && m_hashAlg != PasswordHashAlgorithm.BCRYPT && m_hashAlg != PasswordHashAlgorithm.PBKDF2)
                 m_passBytes = this.Decode(m_hashedPass);
             else
                 m_passBytes = null;
@@ -85,6 +85,9 @@ namespace pGina.Plugin.MySQLAuth
                 // If hash algorithm is NONE, just compare the strings
                 if (HashAlg == PasswordHashAlgorithm.NONE)
                     return plainText.Equals(HashedPassword);
+
+                if (HashAlg == PasswordHashAlgorithm.BCRYPT || HashAlg == PasswordHashAlgorithm.PBKDF2)
+                    return ModernHashes.Verify(HashAlg, plainText, HashedPassword);
 
                 // Is it a salted hash?
                 if (HashAlg == PasswordHashAlgorithm.SMD5 ||

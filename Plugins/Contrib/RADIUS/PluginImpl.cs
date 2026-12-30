@@ -49,7 +49,7 @@ namespace pGina.Plugin.RADIUS
     //Idle-Timeout - Unsure if possible / pgina's responsibility
 
 
-    public class RADIUSPlugin : IPluginConfiguration, IPluginAuthentication, IPluginEventNotifications
+    public class RADIUSPlugin : IPluginConfiguration, IPluginAuthentication, IPluginEventNotifications, IReportsServerAvailability
     {
         private ILog m_logger = LogManager.GetLogger("RADIUSPlugin");
         public static Guid SimpleUuid = new Guid("{350047A0-2D0B-4E24-9F99-16CD18D6B142}");
@@ -112,14 +112,29 @@ namespace pGina.Plugin.RADIUS
             if(String.IsNullOrEmpty(userInfo.Username) || String.IsNullOrEmpty(userInfo.Password))
                 return new BooleanResult() { Success = false, Message = "Username and password must be provided." };
 
+            RADIUSClient authClient = null;
             try
             {
                 RADIUSClient client = GetClient(); 
+                authClient = client;
+                pGina.Plugin.Common.OptionalSettings options = new pGina.Plugin.Common.OptionalSettings(SimpleUuid);
+                client.messageAuthenticatorMode = options.GetString(MessageAuthenticator.ModeSetting, MessageAuthenticator.ModeOff);
                 bool result = client.Authenticate(userInfo.Username, userInfo.Password);
                 if (result)
                 {
                     Session session = new Session(properties.Id, userInfo.Username, client);
                     Packet p = client.lastReceievedPacket;
+
+                    // Optional mapping of reply attributes to local groups
+                    if (options.GetBool(GroupMapping.EnabledSetting, false))
+                    {
+                        foreach (string group in GroupMapping.Evaluate(options.GetList(GroupMapping.RulesSetting), client.lastResponseBytes,
+                            error => m_logger.ErrorFormat("Ignoring invalid group mapping rule: {0}", error)))
+                        {
+                            m_logger.DebugFormat("Adding group {0} from the RADIUS reply for {1}", group, userInfo.Username);
+                            userInfo.AddGroup(new GroupInformation() { Name = group });
+                        }
+                    }
 
                     //Check for session timeout
                     if ((bool)Settings.Store.AllowSessionTimeout && p.containsAttribute(Packet.AttributeType.Session_Timeout))
@@ -234,11 +249,16 @@ namespace pGina.Plugin.RADIUS
             catch (RADIUSException re)
             {
                 m_logger.Error("An error occurred during while authenticating.", re);
+                if (authClient != null && authClient.noResponse)
+                    ServerAvailability.ReportUnavailable(properties, SimpleUuid);
                 return new BooleanResult() { Success = false, Message = re.Message };
             }
             catch (Exception e)
             {
                 m_logger.Error("An unexpected error occurred while authenticating.", e);
+                // e.g. the name of the server can't be resolved
+                if (e is SocketException && authClient != null)
+                    ServerAvailability.ReportUnavailable(properties, SimpleUuid);
                 throw e;
             }
         }

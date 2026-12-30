@@ -29,6 +29,9 @@ The installers are built by GitHub Actions; see [Building on GitHub](doc/develop
 
 * [Download](doc/download.md) and [Installation](doc/install.md)
 * [Documentation](doc/documentation.md): architecture, logon process, configuration
+* [Security and maintenance](doc/core/security-maintenance.md): the optional
+  features of 1.1.0, including [offline logon](doc/core/offline-logon.md) and
+  [configuration export and import](doc/core/config-transfer.md)
 * [Plugins](doc/plugins/README.md)
 * [FAQ](doc/faq.md)
 * [Development](doc/development/README.md): building, writing plugins

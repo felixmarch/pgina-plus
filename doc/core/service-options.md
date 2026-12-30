@@ -27,6 +27,9 @@ background, so a slow SMTP server never delays a logon. The SMTP server's
 certificate is validated normally. (The fork disabled TLS certificate validation
 for the whole service; pGina Plus does not.)
 
+For SMTP servers that require TLS 1.2 or 1.3, enable
+[modern TLS](security-maintenance.md#modern-tls).
+
 > The pGina log can contain user names. Send notifications only to administrators.
 
 ## Shutdown delay
@@ -53,3 +56,10 @@ plugins is still busy with their previous logoff. The logon is rejected with
 
 Setting: `ntpservers` (space separated). Used by plugins that need a reliable time
 source, currently [pgSMB2](../plugins/pgsmb2.md).
+
+## More options *(new in 1.1.0)*
+
+[Log rotation](security-maintenance.md#log-rotation),
+[automatic service restart](security-maintenance.md#automatic-service-restart) and
+[audit events](security-maintenance.md#audit-events) are on the
+*Security & Maintenance* tab.

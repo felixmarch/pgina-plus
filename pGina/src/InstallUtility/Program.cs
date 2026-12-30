@@ -86,7 +86,15 @@ namespace pGina.InstallUtil
             {
                 if (args[0].Equals("post-install", StringComparison.CurrentCultureIgnoreCase))
                 {
+                    if (args.Length > 1)
+                        return DoPostInstallWithConfig(args);
                     DoPostInstall();
+                }
+                else if (args[0].Equals("export-config", StringComparison.OrdinalIgnoreCase) ||
+                         args[0].Equals("import-config", StringComparison.OrdinalIgnoreCase) ||
+                         args[0].Equals("check-config", StringComparison.OrdinalIgnoreCase))
+                {
+                    return DoConfigTransfer(args);
                 }
                 else if (args[0].Equals("post-uninstall", StringComparison.CurrentCultureIgnoreCase))
                 {
@@ -112,6 +120,155 @@ namespace pGina.InstallUtil
             SetRegistryAcls();
             InstallAndStartService();
             RegisterAndEnableCredentialProvider();
+        }
+
+        // ---- Configuration export and import (pGina Plus 1.1.0) ----
+        //   export-config <file> [--passphrase-file <file>]
+        //   import-config <file> [--passphrase-file <file>]
+        //   check-config  <file> [--passphrase-file <file>]
+        //   post-install --config <file> [--passphrase-file <file>]
+        // The passphrase can also be passed in the environment variable PGINA_CONFIG_PASSPHRASE.
+        // Exit codes: 0 = success, 2 = invalid arguments, 3 = the configuration file was not applied.
+
+        private const string PassphraseVariable = "PGINA_CONFIG_PASSPHRASE";
+
+        private static string Option(string[] args, string name)
+        {
+            for (int i = 1; i < args.Length; i++)
+            {
+                if (args[i].Equals(name, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (i + 1 >= args.Length || args[i + 1].Length == 0)
+                        throw new ArgumentException(name + " needs a value.");
+                    return args[i + 1];
+                }
+            }
+            return null;
+        }
+
+        private static void CheckOptions(string[] args, int first, params string[] allowed)
+        {
+            for (int i = first; i < args.Length; i += 2)
+            {
+                string a = args[i];
+                if (!allowed.Any(o => o.Equals(a, StringComparison.OrdinalIgnoreCase)))
+                    throw new ArgumentException("Unknown argument: " + a);
+                Option(args, a);
+            }
+        }
+
+        private static string ReadPassphrase(string[] args)
+        {
+            string file = Option(args, "--passphrase-file");
+            if (file != null)
+            {
+                string[] lines = File.ReadAllLines(file);
+                if (lines.Length == 0 || lines[0].Length == 0)
+                    throw new ArgumentException("The passphrase file is empty: " + file);
+                return lines[0];
+            }
+            string value = Environment.GetEnvironmentVariable(PassphraseVariable);
+            return string.IsNullOrEmpty(value) ? null : value;
+        }
+
+        private static void Report(string text, bool error)
+        {
+            if (error) m_logger.Error(text);
+            else m_logger.Info(text);
+
+            // log4net usually prints to the console already
+            bool onConsole = LogManager.GetRepository().GetAppenders().Any(a =>
+                a is log4net.Appender.ColoredConsoleAppender || a is log4net.Appender.ConsoleAppender);
+            if (!onConsole)
+                (error ? Console.Error : Console.Out).WriteLine(text);
+        }
+
+        private static void Report(string action, pGina.Core.ConfigurationTransferResult result)
+        {
+            Report(string.Format("{0}: {1} setting(s), {2} of them secret.", action, result.Settings, result.Secrets), false);
+            foreach (string s in result.Skipped)
+                Report("  skipped " + s, false);
+        }
+
+        private static int DoConfigTransfer(string[] args)
+        {
+            string file, passphrase;
+            try
+            {
+                if (args.Length < 2 || args[1].StartsWith("--"))
+                    throw new ArgumentException(string.Format("Usage: pGina.InstallUtil.exe {0} <file> [--passphrase-file <file>]", args[0]));
+                file = args[1];
+                CheckOptions(args, 2, "--passphrase-file");
+                passphrase = ReadPassphrase(args);
+            }
+            catch (Exception e)
+            {
+                Report(e.Message, true);
+                return 2;
+            }
+
+            try
+            {
+                switch (args[0].ToLowerInvariant())
+                {
+                    case "export-config":
+                        Report("Exported", pGina.Core.ConfigurationTransfer.Export(file, passphrase));
+                        break;
+                    case "check-config":
+                        Report("Valid", pGina.Core.ConfigurationTransfer.Validate(file, passphrase));
+                        break;
+                    default:
+                        pGina.Core.ConfigurationTransfer.Validate(file, passphrase);
+                        SetRegistryAcls();
+                        Report("Imported", pGina.Core.ConfigurationTransfer.Import(file, passphrase));
+                        Report("Restart the pGina service to apply the settings.", false);
+                        break;
+                }
+                return 0;
+            }
+            catch (Exception e)
+            {
+                Report(string.Format("{0} failed: {1}", args[0], e.Message), true);
+                return 3;
+            }
+        }
+
+        /// <summary>
+        /// post-install that applies a configuration file before the service starts.
+        /// If the file is invalid nothing is installed or changed.
+        /// </summary>
+        private static int DoPostInstallWithConfig(string[] args)
+        {
+            string file, passphrase;
+            try
+            {
+                CheckOptions(args, 1, "--config", "--passphrase-file");
+                file = Option(args, "--config");
+                if (file == null)
+                    throw new ArgumentException("Usage: pGina.InstallUtil.exe post-install --config <file> [--passphrase-file <file>]");
+                passphrase = ReadPassphrase(args);
+            }
+            catch (Exception e)
+            {
+                Report(e.Message, true);
+                return 2;
+            }
+
+            try
+            {
+                pGina.Core.ConfigurationTransfer.Validate(file, passphrase);
+                SetRegistryAcls();
+                Report("Imported", pGina.Core.ConfigurationTransfer.Import(file, passphrase));
+            }
+            catch (Exception e)
+            {
+                Report("The configuration file was not applied: " + e.Message, true);
+                return 3;
+            }
+
+            InstallAndStartService();
+            RegisterAndEnableCredentialProvider();
+            return 0;
         }
 
         private static void DoPostUninstall()

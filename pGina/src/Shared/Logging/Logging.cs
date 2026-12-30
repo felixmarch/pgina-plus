@@ -71,6 +71,10 @@ namespace pGina.Shared.Logging
         {
             try
             {
+                string rotated = LogRotation.CurrentFile;
+                if (rotated != null)
+                    return rotated;
+
                 log4net.Appender.FileAppender[] appenders = LogManager.GetRepository().GetAppenders().OfType<log4net.Appender.FileAppender>().ToArray();
                 log4net.Appender.FileAppender fa = appenders.FirstOrDefault(a => a.Name == "bigfile");
                 if (fa == null)

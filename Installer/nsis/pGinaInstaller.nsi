@@ -11,6 +11,13 @@
 !include WinVer.nsh
 !include x64.nsh
 !include MUI2.nsh
+!include FileFunc.nsh
+
+# Optional command line switches to apply an exported configuration:
+#   setup.exe /S /CONFIG="C:\deploy\pgina.xml" [/CONFIGPASSFILE="C:\deploy\pass.txt"]
+# The passphrase can also be given in the environment variable PGINA_CONFIG_PASSPHRASE.
+Var ConfigFile
+Var ConfigPassFile
 
 !define APPNAME "pGina Plus"
 !define VERSION "1.0.3"
@@ -81,6 +88,41 @@ Function .onInit
   ${If} ${RunningX64}
     SetRegView 64
   ${EndIf}
+
+  # Optional configuration file
+  StrCpy $ConfigFile ""
+  StrCpy $ConfigPassFile ""
+  ${GetParameters} $R0
+  ClearErrors
+  ${GetOptions} $R0 "/CONFIG=" $ConfigFile
+  ${If} ${Errors}
+    StrCpy $ConfigFile ""
+  ${EndIf}
+  ClearErrors
+  ${GetOptions} $R0 "/CONFIGPASSFILE=" $ConfigPassFile
+  ${If} ${Errors}
+    StrCpy $ConfigPassFile ""
+  ${EndIf}
+  ClearErrors
+
+  ${If} $ConfigFile != ""
+    GetFullPathName $0 $ConfigFile
+    ${If} $0 == ""
+      MessageBox MB_OK|MB_ICONSTOP "The configuration file $ConfigFile was not found." /SD IDOK
+      SetErrorLevel 3
+      Abort
+    ${EndIf}
+    StrCpy $ConfigFile $0
+    ${If} $ConfigPassFile != ""
+      GetFullPathName $0 $ConfigPassFile
+      ${If} $0 == ""
+        MessageBox MB_OK|MB_ICONSTOP "The passphrase file $ConfigPassFile was not found." /SD IDOK
+        SetErrorLevel 3
+        Abort
+      ${EndIf}
+      StrCpy $ConfigPassFile $0
+    ${EndIf}
+  ${EndIf}
 FunctionEnd
 
 #############################################
@@ -109,6 +151,10 @@ SectionEnd
 Section "Core plugins" InstallCorePlugins
   SetOutPath $INSTDIR\Plugins\Core
   File "..\..\Plugins\Core\bin\*.dll"
+  # Optional libraries of the MySQL plugins, outside the plugin directories
+  SetOutPath $INSTDIR\lib\mysql
+  File "..\..\Plugins\lib\mysql-modern\*.dll"
+  File "..\..\Plugins\lib\mysql-modern\*.txt"
 SectionEnd
 
 Section "Contributed plugins" InstallContribPlugins
@@ -136,7 +182,24 @@ SectionEnd
 
 Section ; Run installer script
   SetOutPath $INSTDIR
-  ExecWait '"$INSTDIR\pGina.InstallUtil.exe" post-install'
+  ${If} $ConfigFile == ""
+    ExecWait '"$INSTDIR\pGina.InstallUtil.exe" post-install'
+  ${Else}
+    StrCpy $1 '"$INSTDIR\pGina.InstallUtil.exe" post-install --config "$ConfigFile"'
+    ${If} $ConfigPassFile != ""
+      StrCpy $1 '$1 --passphrase-file "$ConfigPassFile"'
+    ${EndIf}
+    ClearErrors
+    ExecWait $1 $0
+    ${If} ${Errors}
+      StrCpy $0 1
+    ${EndIf}
+    ${If} $0 != 0
+      MessageBox MB_OK|MB_ICONSTOP "The configuration file $ConfigFile could not be applied (error $0). See $INSTDIR\log for details." /SD IDOK
+      SetErrorLevel $0
+      Abort "The configuration file could not be applied (error $0)."
+    ${EndIf}
+  ${EndIf}
 SectionEnd
 
 Section "un.pGina" ; Uninstall pGina
@@ -159,6 +222,10 @@ Section "un.pGina" ; Uninstall pGina
   Delete $INSTDIR\Plugins\Contrib\*.exe
   RmDir $INSTDIR\Plugins\Contrib
   RmDir $INSTDIR\Plugins
+  Delete $INSTDIR\lib\mysql\*.dll
+  Delete $INSTDIR\lib\mysql\*.txt
+  RmDir $INSTDIR\lib\mysql
+  RmDir $INSTDIR\lib
 
   ${If} ${AtLeastWin7}
     Delete "$INSTDIR\Win32\pGinaCredentialProvider.dll"

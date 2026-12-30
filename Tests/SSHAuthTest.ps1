@@ -242,6 +242,7 @@ try {
         $kiCases = @(
             @{ Name = 'password method rejected when sshd password auth is off'; Mode = 'pw'; Host = '127.0.0.1'; Port = '22'; User = $User; Password = $Password; Expect = 'authfail' }
             @{ Name = 'keyboard-interactive rejected by Windows OpenSSH'; Mode = 'auth'; Host = '127.0.0.1'; Port = '22'; User = $User; Password = $Password; Utf8 = $false; Flags = 6; Fingerprint = ''; KnownHosts = ''; Expect = 'authfail' }
+            @{ Name = 'keyboard-interactive (password once) rejected by Windows OpenSSH'; Mode = 'auth'; Host = '127.0.0.1'; Port = '22'; User = $User; Password = $Password; Utf8 = $false; Flags = 14; Fingerprint = ''; KnownHosts = ''; Expect = 'authfail' }
         )
         $callerFile = Join-Path $tmp 'caller.ps1'
         $casesFile = Join-Path $tmp 'cases.json'

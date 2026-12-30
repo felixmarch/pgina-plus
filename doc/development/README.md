@@ -26,6 +26,8 @@
 |---|---|
 | `pGina/src` | Core: `pGina-3.x.sln` with Abstractions, Shared, Core, Service, Configuration, credential provider (C++), GINA (C++), tools |
 | `Plugins/Core`, `Plugins/Contrib` | Plugins, one solution each |
+| `Plugins/Common` | Source shared by several plugins and linked into their projects: `OptionalSettings.cs` (optional settings and their dialog), `MySqlCompat.cs` (choice of MySQL connector) |
+| `Plugins/lib/mysql-modern` | Prebuilt libraries for the optional MySQL features, installed to `lib\mysql` and loaded at runtime |
 | `Plugins/SDK` | Reference assemblies for plugins (refreshed by every core build) |
 | `Installer/nsis` | NSIS installer |
 | `Tests` | Regression tests and the installer smoke test, see [Tests](#tests) |
@@ -128,6 +130,10 @@ pGina Plus is a drop-in replacement for pGina 3.x. Please keep it that way:
 
 The regression tests check the first and the last rule automatically, see [Tests](#tests).
 
+Libraries that need a newer .NET Framework than 4.0 must not be referenced at
+build time or placed in the plugin folders. Load them at runtime from a separate
+folder, as `Plugins/Common/MySqlCompat.cs` does.
+
 ## Tests
 
 The [GitHub workflow](#building-on-github) runs two kinds of tests after every
@@ -149,6 +155,8 @@ or, after a build, `Tests\bin\pGina.RegressionTests.exe`. They check:
 | Plugins | Every plugin loads against the new core, implements all methods of its interfaces and still has the same stages; the Kerberos native DLLs have the right architecture |
 | LDAP | The numbers of the password hash methods, every hash method (OpenSSL reference values, MD4 test suite of RFC 1320, salts, timestamps), the certificate host name check |
 | Versions | The installer, the .NET assemblies, the credential provider (x64 and Win32) and `CHANGELOG.md` have the same version and the name "pGina Plus" |
+| Optional core features | Defaults are off; PBKDF2; TLS policy with a local handshake; log rotation; service recovery; offline logon with simulated plugins; audit events; configuration export and import; configuration check (`CoreFeatureTests.cs`) |
+| Optional plugin features | Detection of unreachable servers; account protection rules; Session Limit warnings; RADIUS against a local test server; LDAP escaping, filters and encoding; bcrypt and PBKDF2; both MySQL connectors against a minimal local test server (`PluginFeatureTests.cs`) |
 
 If you **add** public API on purpose, the test fails until the baseline is updated:
 run `Tests\bin\pGina.RegressionTests.exe --update-api-baseline` and commit
@@ -167,7 +175,11 @@ new virtual machine for every run) or with `-Force` on a disposable test VM:
 * the default settings: every pGina Plus feature is off, and only the LocalMachine
   plugin is enabled (authentication and gateway), as in pGina 3.x
 * the service log reports the version
+* configuration export, check and import with `pGina.InstallUtil.exe`; the
+  service starts with the optional core features enabled and restarts after its
+  process was killed
 * after the uninstall: service, credential provider, settings and files are gone
+* a second silent install with `/CONFIG=` applies the configuration file
 
 **SSHAuth test** (`Tests/SSHAuthTest.ps1`). It starts the OpenSSH server of Windows
 and creates a temporary local user, so it also runs only on the GitHub runner (or
@@ -192,7 +204,10 @@ server. Test keyboard-interactive against an SSH server that implements it.
 
 Not covered: a real interactive logon, unlock or password-change tile (the
 GitHub-hosted runner has no logon screen) and plugins against production LDAP,
-MySQL, RADIUS or mail servers. Test those in a VM.
+MySQL, RADIUS or mail servers. The same goes for the parts of the 1.1.0 features
+that need those servers or a real session: offline logon end to end, changes to
+local accounts, the Session Limit message box, and writing audit events. Test
+those in a VM.
 
 ## Debugging
 

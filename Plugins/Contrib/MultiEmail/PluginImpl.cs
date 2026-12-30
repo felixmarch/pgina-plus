@@ -46,7 +46,7 @@ using log4net;
 
 namespace pGina.Plugin.MultiEmail
 {
-    public class PluginImpl : IPluginConfiguration, IPluginAuthentication
+    public class PluginImpl : IPluginConfiguration, IPluginAuthentication, IReportsServerAvailability
     {
         private ILog m_logger = LogManager.GetLogger("MultiEmail");
         private JavaScriptSerializer m_jsonSerializer = new JavaScriptSerializer();
@@ -104,15 +104,20 @@ namespace pGina.Plugin.MultiEmail
             BooleanResult authResult =  new BooleanResult { Success = false };
 
             List<ServersList> servers = GetServers();
+            int unreachable = 0;
             foreach (ServersList email_server in servers)
             {
-                authResult.Success = authResult.Success || checkServer(email_server, properties).Success;
+                authResult.Success = authResult.Success || checkServer(email_server, properties, ref unreachable).Success;
             }
+
+            // Only if no server answered: a server that answered may have rejected the user.
+            if (!authResult.Success && unreachable > 0 && unreachable == servers.Count)
+                ServerAvailability.ReportUnavailable(properties, PluginUuid);
 
             return authResult;
         }
 
-        BooleanResult checkServer(ServersList email_server, SessionProperties properties)
+        BooleanResult checkServer(ServersList email_server, SessionProperties properties, ref int unreachable)
         {
             try
             {
@@ -148,7 +153,17 @@ namespace pGina.Plugin.MultiEmail
                 int timeout = Convert.ToInt32((string)email_server.Timeout);
 
                 //Connect to server
-                using (Stream stream = getNetworkStream(server, port, useSsl, timeout))
+                Stream connected;
+                try
+                {
+                    connected = getNetworkStream(server, port, useSsl, timeout);
+                }
+                catch (SocketException)
+                {
+                    unreachable++;
+                    throw;
+                }
+                using (Stream stream = connected)
                 {
                     bool authenticated = false;
 
@@ -213,7 +228,7 @@ namespace pGina.Plugin.MultiEmail
             if (ssl)
             {
                 SslStream sns = new SslStream(ns, true);
-                sns.AuthenticateAsClient(server);
+                pGina.Shared.Settings.TlsPolicy.AuthenticateAsClient(sns, server);
                 return sns;
             }
             return ns;

@@ -38,6 +38,14 @@ the order is set on the *Plugin Order* tab. Stages: **Ae** authentication,
 | [pgSMB2](pgsmb2.md) *(new)* | Gw N | Roaming profiles as WIM images on an SMB share | `10C41590-07F9-4FF2-B77B-E51E7A51206F` |
 | [LogonScript from LDAP](logonscript-from-ldap.md) | Gw N | Run a logon script named in LDAP (source only, not installed) | `A26FEFFF-1753-4E81-9782-12D3C779ABEA` |
 
+## Optional features of 1.1.0
+
+Several plugins have additional options, all off by default, behind a button at
+the bottom of their settings or on an extra tab. The
+[overview](../core/security-maintenance.md#overview) lists them. LDAP, MySQL,
+RADIUS, SSHAuth, HttpAuth, Kerberos, Email and MultiEmail also support
+[offline logon](../core/offline-logon.md).
+
 ## Typical setups
 
 **Users in LDAP, local accounts created automatically**

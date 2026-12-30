@@ -47,6 +47,7 @@ namespace pGina.Plugin.SessionLimit
 
         private Timer m_timer;
         private SessionCache m_cache;
+        private LogoffWarning m_warning = new LogoffWarning();
 
         public PluginImpl()
         {
@@ -89,6 +90,44 @@ namespace pGina.Plugin.SessionLimit
                     else
                         m_logger.Debug("Log off failed.");
                 }
+
+                WarnSessions(limit);
+            }
+        }
+
+        /// <summary>
+        /// Optional warning before the logoff (off by default).
+        /// </summary>
+        private void WarnSessions(int limit)
+        {
+            try
+            {
+                pGina.Plugin.Common.OptionalSettings options = new pGina.Plugin.Common.OptionalSettings(PluginUuid);
+                if (!options.GetBool(LogoffWarning.EnabledSetting, false) || m_cache == null)
+                    return;
+
+                int[] warnings = LogoffWarning.ParseMinutes(options.GetString(LogoffWarning.MinutesSetting, LogoffWarning.DefaultMinutes));
+                if (warnings == null || warnings.Length == 0)
+                    warnings = LogoffWarning.ParseMinutes(LogoffWarning.DefaultMinutes);
+                string title = options.GetString(LogoffWarning.TitleSetting, LogoffWarning.DefaultTitle);
+                if (string.IsNullOrEmpty(title)) title = LogoffWarning.DefaultTitle;
+                string message = options.GetString(LogoffWarning.MessageSetting, LogoffWarning.DefaultMessage);
+
+                foreach (KeyValuePair<int, TimeSpan> s in m_cache.LoggedOnTimes())
+                {
+                    TimeSpan remaining = TimeSpan.FromMinutes(limit) - s.Value;
+                    int left;
+                    if (m_warning.IsDue(s.Key, remaining, warnings, out left))
+                    {
+                        m_logger.InfoFormat("Warning session {0}: {1} minute(s) left.", s.Key, left);
+                        if (!LogoffWarning.Show(s.Key, title, LogoffWarning.Format(message, left, limit), (int)Math.Max(1, remaining.TotalSeconds)))
+                            m_logger.WarnFormat("Unable to show the warning in session {0}.", s.Key);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                m_logger.ErrorFormat("Unable to warn before logoff: {0}", e);
             }
         }
 
@@ -153,6 +192,7 @@ namespace pGina.Plugin.SessionLimit
         private void LogonEvent(int sessId)
         {
             m_logger.DebugFormat("LogonEvent: {0}", sessId);
+            m_warning.Forget(sessId);
             m_cache.Add(sessId);
         }
 
@@ -160,6 +200,7 @@ namespace pGina.Plugin.SessionLimit
         {
             m_logger.DebugFormat("LogoffEvent: {0}", sessId);
             m_cache.Remove(sessId);
+            m_warning.Forget(sessId);
         }
     }
 }

@@ -21,6 +21,27 @@ start, for example `Starting service: pGina Plus 1.0.3 (plugin API 3.2.4.1)`.
 `TraceMsgTraffic = True` in `HKLM\SOFTWARE\pGina3` additionally logs every message
 between the credential provider and the service (very verbose).
 
+*New in 1.1.0:* [log rotation](security-maintenance.md#log-rotation) limits the
+size of the log files and keeps older ones as `<name>.1.txt`, `<name>.2.txt`, ...
+
+## Audit events *(new in 1.1.0)*
+
+Logon results and password changes can be written to the Windows Application
+event log with the source `pGinaAudit`. See
+[Audit events](security-maintenance.md#audit-events).
+
+## Configuration check *(new in 1.1.0)*
+
+**Check configuration...** on the *Security & Maintenance* tab lists risky or
+incomplete settings. See
+[Configuration check](security-maintenance.md#configuration-check).
+
+## Export and import *(new in 1.1.0)*
+
+`pGina.InstallUtil.exe export-config`, `import-config` and `check-config` transfer
+the configuration, including secrets, between computers. See
+[Export and import the configuration](config-transfer.md#command-line).
+
 ## Simulator
 
 The **Simulation** tab of the configuration tool runs a logon with the current

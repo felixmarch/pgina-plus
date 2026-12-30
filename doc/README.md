@@ -25,6 +25,27 @@ stability and compatibility come first:
 * **Every new feature is opt-in.** Until you enable something, pGina Plus behaves
   like pGina 3.2.4.1.
 
+## What's new in 1.1.0
+
+All of these are optional and off by default. See
+[Security and maintenance](core/security-maintenance.md) for an overview.
+
+* **Security:** [modern TLS](core/security-maintenance.md#modern-tls) for all
+  plugins, [protection of existing local accounts](plugins/local-machine.md#account-protection-new-in-110),
+  [RADIUS Message-Authenticator](plugins/radius.md#message-authenticator) and
+  [audit events](core/security-maintenance.md#audit-events) in the Windows event log.
+* **Offline logon** with cached credentials that expire. See [Offline logon](core/offline-logon.md).
+* **Deployment and operations:** [export and import](core/config-transfer.md) of
+  the configuration, also during a silent install, a
+  [configuration check](core/security-maintenance.md#configuration-check),
+  [log rotation](core/security-maintenance.md#log-rotation) and
+  [automatic service restart](core/security-maintenance.md#automatic-service-restart).
+* **Plugins:** [LDAP](plugins/ldap.md#optional-features-tab-new-in-110) nested AD
+  groups, RFC 3062 and escaping; current [MySQL](plugins/mysql-auth.md#optional-features-new-in-110)
+  support with bcrypt and PBKDF2; [RADIUS groups](plugins/radius.md#groups-from-reply-attributes);
+  a [Session Limit warning](plugins/session-limit.md#warning-before-logoff-new-in-110);
+  [SSHAuth](plugins/sshauth.md) host key verification and keyboard-interactive.
+
 ## What's new compared to pGina 3.2.4.1
 
 * **New plugins:** [Kerberos](plugins/kerberos.md), [MultiEmail](plugins/multi-email.md),
@@ -56,6 +77,8 @@ The complete list, with what was deliberately *not* taken from the fork, is in
 | understand how a logon works | [Architecture](core/architecture.md), [Logon process](core/logon-process.md) |
 | configure it | [Configuration](core/configuration.md) |
 | choose and configure plugins | [Plugins](plugins/README.md) |
+| secure it or let users log on offline | [Security and maintenance](core/security-maintenance.md), [Offline logon](core/offline-logon.md) |
+| roll it out to many computers | [Export and import the configuration](core/config-transfer.md) |
 | build it or write a plugin | [Development](development/README.md) |
 | report a problem | [Support](support.md) |
 

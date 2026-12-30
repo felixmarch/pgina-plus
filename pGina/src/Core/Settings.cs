@@ -103,6 +103,70 @@ namespace pGina.Core
 
             // NTP servers used by plugins (e.g. pgSMB2) to get the current time
             s_settings.SetDefault("ntpservers", new string[] { "" });
+
+            // ---- Optional features of pGina Plus 1.1.0, all disabled by default ----
+
+            // Let Windows choose the TLS version for all plugins (TlsPolicy)
+            s_settings.SetDefault("UseSystemDefaultTls", false);
+
+            // Offline logon with cached credentials while the server is unreachable
+            s_settings.SetDefault("OfflineLogon", false);
+            s_settings.SetDefault("OfflineLogonDays", 14);
+
+            // Write logon results to the Windows event log
+            s_settings.SetDefault("AuditEvents", false);
+
+            // Rotate the log files by size
+            s_settings.SetDefault("LogRotation", false);
+            s_settings.SetDefault("LogRotationMaxSizeMB", 10);
+            s_settings.SetDefault("LogRotationMaxFiles", 5);
+
+            // Restart the service automatically after a crash
+            s_settings.SetDefault("ServiceAutoRestart", false);
+            s_settings.SetDefault("ServiceAutoRestartDelaySeconds", 10);
+        }
+
+        /// <summary>
+        /// Reads an optional global setting; returns the default if it is missing or invalid.
+        /// </summary>
+        internal static bool GetBool(string name, bool def)
+        {
+            try
+            {
+                object value = TestOverrides != null ? Override(name, def) : ((pGinaDynamicSettings)s_settings).GetSetting(name, def).RawValue;
+                if (value is bool) return (bool)value;
+                if (value is int) return (int)value != 0;
+                bool parsed;
+                return bool.TryParse(Convert.ToString(value), out parsed) ? parsed : def;
+            }
+            catch
+            {
+                return def;
+            }
+        }
+
+        // replaces the registry in the regression tests
+        internal static System.Collections.Generic.Dictionary<string, object> TestOverrides = null;
+
+        private static object Override(string name, object def)
+        {
+            object value;
+            return TestOverrides.TryGetValue(name, out value) ? value : def;
+        }
+
+        internal static int GetInt(string name, int def)
+        {
+            try
+            {
+                object value = TestOverrides != null ? Override(name, def) : ((pGinaDynamicSettings)s_settings).GetSetting(name, def).RawValue;
+                if (value is int) return (int)value;
+                int parsed;
+                return int.TryParse(Convert.ToString(value), out parsed) ? parsed : def;
+            }
+            catch
+            {
+                return def;
+            }
         }
     }
 }

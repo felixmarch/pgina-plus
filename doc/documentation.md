@@ -19,6 +19,10 @@
 * [Windows accounts](core/windows-accounts.md): domain logon, local accounts, last user name
 * [Change password](core/change-password.md)
 * [Service options](core/service-options.md): e-mail notification, shutdown delay, NTP servers
+* [Security and maintenance](core/security-maintenance.md): modern TLS, audit events,
+  log rotation, automatic restart, configuration check
+* [Offline logon](core/offline-logon.md): cached credentials with an expiry
+* [Export and import the configuration](core/config-transfer.md): backups and deployment
 * [Remote Desktop, UAC and "Run as"](core/rdp-uac.md)
 * [Tools and logs](core/tools.md): simulator, logs, `encryptsetting`
 

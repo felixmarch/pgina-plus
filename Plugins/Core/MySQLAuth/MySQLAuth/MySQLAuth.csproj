@@ -58,6 +58,13 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ModernHashes.cs" />
+    <Compile Include="..\..\..\Common\OptionalSettings.cs">
+      <Link>Common\OptionalSettings.cs</Link>
+    </Compile>
+    <Compile Include="..\..\..\Common\MySqlCompat.cs">
+      <Link>Common\MySqlCompat.cs</Link>
+    </Compile>
     <Compile Include="Configuration.cs">
       <SubType>Form</SubType>
     </Compile>

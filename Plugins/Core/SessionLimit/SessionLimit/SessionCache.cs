@@ -67,6 +67,20 @@ namespace pGina.Plugin.SessionLimit
                 return TimeSpan.Zero;
         }
 
+        /// <summary>
+        /// How long each session has been logged on.
+        /// </summary>
+        public Dictionary<int, TimeSpan> LoggedOnTimes()
+        {
+            lock (this)
+            {
+                Dictionary<int, TimeSpan> result = new Dictionary<int, TimeSpan>();
+                foreach (int sessId in m_cache.Keys)
+                    result[sessId] = LoggedInTimeSpan(sessId);
+                return result;
+            }
+        }
+
         public List<int> SessionsLoggedOnLongerThan(TimeSpan span)
         {
             lock (this)

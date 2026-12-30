@@ -25,7 +25,22 @@ namespace pGina.Plugin.RADIUS
             enableAcctCB.CheckedChanged += checkboxModifyInputs;
             sendInterimUpdatesCB.CheckedChanged += checkboxModifyInputs;
             load();
+
+            m_options = new pGina.Plugin.Common.OptionsEditor(RADIUSPlugin.SimpleUuid, "RADIUS - Security and groups")
+                .Choice(MessageAuthenticator.ModeSetting, "Message-Authenticator (protection against BlastRADIUS, CVE-2024-3596):",
+                    new string[] { MessageAuthenticator.ModeOff, MessageAuthenticator.ModeSend, MessageAuthenticator.ModeRequire },
+                    "Send: add the attribute to requests and check it in responses that contain it. " +
+                    "Require: also reject responses without it. Only Require protects against the attack; make sure your server sends the attribute.")
+                .Bool(GroupMapping.EnabledSetting, "Map attributes of the RADIUS reply to local groups")
+                .List(GroupMapping.RulesSetting, "Rules, one per line: attribute=value -> group1, group2",
+                    "Example: Filter-Id=admins -> Administrators, Users\n" +
+                    "Attributes: Filter-Id, Class, Reply-Message, Service-Type, Tunnel-Private-Group-Id, User-Name, an attribute number, or vendor:id:type. " +
+                    "The value may contain * and ?. %v in a group name inserts the value. All matching rules apply.",
+                    GroupMapping.Validate, GroupMapping.EnabledSetting);
+            m_options.AttachTo(this, "Security and groups...");
         }
+
+        private pGina.Plugin.Common.OptionsEditor m_options = null;
 
         private bool save()
         {
@@ -101,6 +116,7 @@ namespace pGina.Plugin.RADIUS
             
             Settings.Store.UseModifiedName = useModifiedNameCB.Checked;
             Settings.Store.IPSuggestion = ipAddrSuggestionTB.Text.Trim();
+            m_options.Save();
 
             return true;
         }

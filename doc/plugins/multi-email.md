@@ -19,3 +19,7 @@ For every server (*New* / *Delete* in the configuration):
 | Use SSL | |
 | Append Domain to Username, Domain | Log on as `user@domain`. A `DOMAIN\` prefix typed by the user is removed |
 | Timeout | Milliseconds |
+
+*New in 1.1.0:* enable [modern TLS](../core/security-maintenance.md#modern-tls)
+for mail servers that require TLS 1.2 or 1.3. [Offline logon](../core/offline-logon.md)
+is used only if none of the servers can be reached.

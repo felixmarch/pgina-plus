@@ -21,6 +21,7 @@ namespace pGina.Plugin.SSHAuth
             m_settings.SetDefault("KeyboardInteractive", false);
             m_settings.SetDefault("DisablePassword", false);
             m_settings.SetDefault("UseUtf8Credentials", false);
+            m_settings.SetDefault("KeyboardInteractiveOnce", false);
         }
 
         public static dynamic Store

@@ -20,6 +20,36 @@ namespace pGina.Plugin.HttpAuth
 
         public static BooleanResult getResponse(String uname, String pwd)
         {
+            bool unavailable;
+            return getResponse(uname, pwd, out unavailable);
+        }
+
+        /// <summary>
+        /// true if the server could not be reached or a gateway in front of it reported
+        /// that it is down.  Certificate errors and other HTTP errors don't count.
+        /// </summary>
+        internal static bool IsUnavailable(WebExceptionStatus status, int httpStatus)
+        {
+            switch (status)
+            {
+                case WebExceptionStatus.NameResolutionFailure:
+                case WebExceptionStatus.ProxyNameResolutionFailure:
+                case WebExceptionStatus.ConnectFailure:
+                case WebExceptionStatus.Timeout:
+                case WebExceptionStatus.ReceiveFailure:
+                case WebExceptionStatus.SendFailure:
+                case WebExceptionStatus.ConnectionClosed:
+                case WebExceptionStatus.KeepAliveFailure:
+                    return true;
+                case WebExceptionStatus.ProtocolError:
+                    return httpStatus == 502 || httpStatus == 503 || httpStatus == 504;
+            }
+            return false;
+        }
+
+        internal static BooleanResult getResponse(String uname, String pwd, out bool unavailable)
+        {
+            unavailable = false;
             try
             {
                 // Create a request using a URL that can receive a post. 
@@ -73,6 +103,8 @@ namespace pGina.Plugin.HttpAuth
             catch(WebException webx)
             {
                 m_logger.ErrorFormat("Accessor.WebException: {0}", webx.Message);
+                HttpWebResponse failed = webx.Response as HttpWebResponse;
+                unavailable = IsUnavailable(webx.Status, failed == null ? 0 : (int)failed.StatusCode);
 
                 using (HttpWebResponse res = (HttpWebResponse)webx.Response)
                 {

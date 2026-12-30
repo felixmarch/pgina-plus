@@ -11,6 +11,7 @@
 //                            flags, fingerprint, known_hosts, errmsg, errlen)
 //     Opt-in host-key check, keyboard-interactive, disable password, and
 //     explicit credential lengths (UTF-8 or ANSI bytes from the plugin).
+//     Flag 8 sends the password only once over keyboard-interactive.
 //
 //   int ssh_get_hostkey_fingerprint(host, port, fingerprint, fplen, errmsg, errlen)
 //     SHA256 fingerprint of the server host key, for the configuration dialog.
@@ -40,6 +41,7 @@ static const long SSH_TIMEOUT_MS = 30 * 1000;
 #define SSHAUTH_FLAG_VERIFY_HOSTKEY         1
 #define SSHAUTH_FLAG_KEYBOARD_INTERACTIVE   2
 #define SSHAUTH_FLAG_DISABLE_PASSWORD       4
+#define SSHAUTH_FLAG_KBD_PASSWORD_ONCE      8
 
 struct sshauth_options {
 	const char *host;
@@ -57,6 +59,8 @@ struct kbd_ctx {
 	const char *password;
 	int password_len;
 	int extra_prompts;
+	int once;
+	int answered;
 };
 
 static int cred_len(const char *s, int len)
@@ -220,7 +224,9 @@ static void kbd_callback(const char *name, int name_len, const char *instruction
 	if (num_prompts == 0)
 		return;
 
-	if (num_prompts != 1 || ctx == NULL || ctx->password == NULL) {
+	/* With "once", a later round (e.g. a one-time code) doesn't get the password. */
+	if (num_prompts != 1 || ctx == NULL || ctx->password == NULL ||
+		(ctx->once && (ctx->answered || ctx->extra_prompts))) {
 		if (ctx != NULL)
 			ctx->extra_prompts = 1;
 		for (i = 0; i < num_prompts; i++) {
@@ -230,6 +236,7 @@ static void kbd_callback(const char *name, int name_len, const char *instruction
 		return;
 	}
 
+	ctx->answered = 1;
 	responses[0].length = (unsigned int)ctx->password_len;
 	responses[0].text = (char *)malloc((size_t)ctx->password_len + 1);
 	if (responses[0].text == NULL) {
@@ -267,6 +274,7 @@ static int authenticate(LIBSSH2_SESSION *session, const struct sshauth_options *
 		memset(&kbd, 0, sizeof(kbd));
 		kbd.password = opt->password;
 		kbd.password_len = password_len;
+		kbd.once = (opt->flags & SSHAUTH_FLAG_KBD_PASSWORD_ONCE) != 0;
 		*libssh2_session_abstract(session) = &kbd;
 		rc = libssh2_userauth_keyboard_interactive_ex(session, opt->user, (unsigned int)user_len, kbd_callback);
 		if (rc == 0)

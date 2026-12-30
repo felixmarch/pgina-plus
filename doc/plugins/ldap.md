@@ -108,6 +108,85 @@ successful LDAP authentication, so other plugins can use them:
 Example: `Email` ← `mail`, `usri4_profile` ← `profilePath`, `LoginScript` ← `scriptPath`.
 Only these properties can be set.
 
+## Optional features tab *(new in 1.1.0)*
+
+All four options are off by default.
+
+| Option | Setting |
+|---|---|
+| Include nested Active Directory groups | `NestedAdGroups` |
+| Change passwords with the standard Password Modify operation (RFC 3062) | `UsePasswordModifyOperation` |
+| Escape special characters in user names | `EscapeUsernames` |
+| Show clearer messages for expired, locked or disabled Active Directory accounts | `DetailedAdErrors` |
+
+### Nested Active Directory groups
+
+Normally only direct members of a group match a group rule. With this option a
+user also matches if the membership comes through one or more other groups. It
+applies to the authorization and gateway rules.
+
+The plugin asks the domain controller with the matching rule
+`LDAP_MATCHING_RULE_IN_CHAIN` (`1.2.840.113556.1.4.1941`) on the `member`
+attribute. The existing check runs first.
+
+* Intended for Active Directory. Other servers usually don't support this rule.
+* The primary group of a user (usually *Domain Users*) is not found this way.
+* If users bind with a plain name such as `%u@example.com` or `EXAMPLE\%u`, the
+  plugin looks up the user's DN in the domain (`dc=...`) of the group DN.
+* Nested lookups cost more on the domain controller in large directories.
+
+### Password Modify operation (RFC 3062)
+
+With this option the plugin changes passwords with the standard LDAP Password
+Modify extended operation. It binds as the user with the old password and sends
+the old and the new password. The server hashes the new password and enforces
+its password policy; a rejection by the server is shown to the user.
+
+* For OpenLDAP, 389 Directory Server and other servers that support RFC 3062.
+  Active Directory doesn't; keep using the *Active Directory password* method there.
+* **The attribute list on the Change Password tab is ignored**, including
+  `sambaNTPassword` and timestamp attributes.
+* Use SSL or StartTLS. The password travels to the server unhashed, and many
+  servers refuse the operation on unencrypted connections.
+
+### Escaping user names
+
+Special characters in the user name are treated as plain text, which prevents
+LDAP injection:
+
+* in the search filter and in group membership filters, following RFC 4515
+  (`*`, `(`, `)`, `\`, NUL),
+* in the User DN Pattern, following RFC 4514 (`,`, `+`, `"`, `\`, `<`, `>`, `;`,
+  `=`, a leading `#` and leading or trailing spaces).
+
+Plain bind patterns without `=`, such as `%u@example.com` or `EXAMPLE\%u`, are
+left unchanged. Leave the option off if your setup relies on users typing a full
+DN or a pattern into a DN-style User DN Pattern or into the search filter.
+
+### Clearer Active Directory messages
+
+Instead of the generic "Invalid credentials", users see why Active Directory
+refused the logon:
+
+| AD code | Message |
+|---|---|
+| 530 | You are not allowed to log on at this time. |
+| 531 | You are not allowed to log on to this computer. |
+| 532 | Your password has expired. Please change your password or contact your administrator. |
+| 533 | Your account has been disabled. Please contact your administrator. |
+| 701 | Your account has expired. Please contact your administrator. |
+| 773 | You must change your password before you can log on. |
+| 775 | Your account is locked. Please try again later or contact your administrator. |
+
+Wrong passwords and unknown codes keep the generic message. Active Directory
+reports some of these reasons, such as a locked account, even when the password
+is wrong, so the messages can reveal that an account exists.
+
+## Offline logon
+
+The plugin supports [offline logon](../core/offline-logon.md), including the
+cached authorization decision, groups and converted attributes.
+
 ## Notes
 
 * The plugin no longer needs `BouncyCastle.Crypto.dll`; hashes are computed with

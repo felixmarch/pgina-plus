@@ -11,11 +11,12 @@ using pGina.Shared.Types;
 
 namespace pGina.Plugin.SSHAuth
 {
-    public class PluginImpl : IPluginAuthentication, IPluginConfiguration
+    public class PluginImpl : IPluginAuthentication, IPluginConfiguration, IReportsServerAvailability
     {
         public const int FlagVerifyHostKey = 1;
         public const int FlagKeyboardInteractive = 2;
         public const int FlagDisablePassword = 4;
+        public const int FlagKeyboardInteractiveOnce = 8;
 
         private ILog m_logger = LogManager.GetLogger("SSHAuth");
 
@@ -117,6 +118,7 @@ namespace pGina.Plugin.SSHAuth
                 case "KeyboardInteractive": value = Settings.Store.KeyboardInteractive; break;
                 case "DisablePassword": value = Settings.Store.DisablePassword; break;
                 case "UseUtf8Credentials": value = Settings.Store.UseUtf8Credentials; break;
+                case "KeyboardInteractiveOnce": value = Settings.Store.KeyboardInteractiveOnce; break;
             }
             if (value is bool)
                 return (bool)value;
@@ -155,6 +157,7 @@ namespace pGina.Plugin.SSHAuth
                     if (verifyHostKey) flags |= FlagVerifyHostKey;
                     if (keyboardInteractive) flags |= FlagKeyboardInteractive;
                     if (disablePassword) flags |= FlagDisablePassword;
+                    if (keyboardInteractive && ConvertSetting("KeyboardInteractiveOnce")) flags |= FlagKeyboardInteractiveOnce;
                     string fingerprint = Settings.Store.HostKeyFingerprint;
                     string knownHosts = Settings.Store.KnownHostsFile;
                     rc = ssh_connect_and_auth(sshHost, sshPort ?? "22", userInfo.Username ?? "", userInfo.Password ?? "", useUtf8, flags, fingerprint, knownHosts, errsb, errsb.Capacity);
@@ -174,6 +177,9 @@ namespace pGina.Plugin.SSHAuth
             {
                 return new BooleanResult() { Success = true };
             }
+            // 2 = name resolution failed, 3/4 = no TCP connection
+            if (rc >= 2 && rc <= 4)
+                ServerAvailability.ReportUnavailable(properties, PluginUuid);
             return new BooleanResult() { Success = false, Message = errsb.ToString() };
         }
     }

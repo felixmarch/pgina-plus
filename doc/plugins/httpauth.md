@@ -55,3 +55,11 @@ logons. Now a configured URL always wins and nothing is stored. Use **HTTPS**.
 
 *Also fixed:* JSON escaping of user name and password, the old password in the
 change request, thread safety, and honoring the "can't log on" line.
+
+## TLS and offline logon *(new in 1.1.0)*
+
+* For servers that require TLS 1.2 or 1.3, enable
+  [modern TLS](../core/security-maintenance.md#modern-tls).
+* The plugin supports [offline logon](../core/offline-logon.md). Network errors,
+  timeouts (the request timeout is 2 seconds) and HTTP 502, 503 and 504 count as
+  an unreachable server. Use another status, such as 400 or 403, to reject a user.

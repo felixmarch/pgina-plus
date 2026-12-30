@@ -37,7 +37,7 @@ using pGina.Shared.Types;
 using Abstractions.WindowsApi;
 using log4net;
 
-using MySql.Data.MySqlClient;
+using pGina.Plugin.Common.MySql;
 
 namespace pGina.Plugin.MySqlLogger
 {

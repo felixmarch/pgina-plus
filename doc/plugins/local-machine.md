@@ -61,6 +61,102 @@ Options:
 Cleanup (scramble/remove) runs in the background every `BackgroundTimerSeconds`
 (60) seconds, for users who are no longer logged on.
 
+## Account protection *(new in 1.1.0)*
+
+By default the gateway takes over any existing local account that has the same
+name as the authenticated user: it resets the password and replaces the group
+memberships. A user named `Administrator` on an external server would therefore
+get the local Administrator account.
+
+The **Account protection...** button at the bottom of the plugin settings opens
+these options. All are off or empty by default.
+
+| Option | Setting |
+|---|---|
+| Don't take over existing local accounts that pGina didn't create | `ProtectExistingAccounts` |
+| Existing accounts that pGina may take over anyway | `AllowedExistingAccounts` (list) |
+| Protected accounts | `ProtectedAccounts` (list) |
+| Don't reset the local password if it is unchanged | `KeepUnchangedPassword` |
+| Use a cryptographic random generator for scrambled passwords | `SecureRandomPasswords` |
+
+### Existing accounts
+
+With **Don't take over existing local accounts that pGina didn't create**, the
+gateway handles a logon like this:
+
+| Local account | Result |
+|---|---|
+| Doesn't exist | Created as usual |
+| Managed by pGina | Updated as usual |
+| Any other account, and the user entered its current local password | Logon succeeds; the account is left unchanged |
+| Any other account, with a different or empty password | Logon denied: "This local account is protected and can't be used for this logon." |
+
+An account counts as managed by pGina if
+
+* its description contains `pGina created`, or
+* it is listed under **Existing accounts that pGina may take over anyway**, or
+* pGina created or updated it earlier while this protection was on. The SIDs of
+  these accounts are remembered in `ManagedAccounts`.
+
+While the protection is on, a description supplied by another plugin gets the
+suffix `(pGina created)`, so the marker is kept.
+
+> **Upgrades from pGina 3.x:** accounts created by older versions have no marker.
+> Add them to the list of allowed accounts (or set their description to
+> `pGina created`) before you enable the protection. Otherwise their users can
+> only log on as long as their password equals the local one, and their groups
+> are no longer updated.
+
+### Protected accounts
+
+**Protected accounts** works independently of the option above and takes
+precedence over it. pGina never creates or changes an account on this list, even
+if it created the account earlier. Only someone who enters the current local
+password can log on with it, and the account stays unchanged. If no such account
+exists, the logon is denied.
+
+Both lists take one entry per line:
+
+* an account name, case-insensitive; a `COMPUTER\` prefix is ignored,
+* a pattern with `*` and `?`, for example `svc_*`,
+* a SID, for example `S-1-5-21-...-1001`.
+
+`Administrator` and `Guest` also match the built-in accounts when they were
+renamed or have a localized name.
+
+### Accounts left unchanged
+
+For these accounts the gateway changes nothing: no password, groups, profile
+settings or cleanup after logoff. A pending cleanup of an account that was put on
+the protected list in the meantime is dropped. The SID and description are still
+passed on to later plugins.
+
+Unless Local Machine already authenticated the same user in this logon, the local
+password is verified with a network logon. If a policy denies network logons to
+that account, the check fails.
+
+The protection applies to the gateway stage. Changing the password of such an
+account through pGina Plus remains possible for someone who knows the current
+password.
+
+If you combine the protection with [Single User](single-user.md), put the shared
+account on the list of allowed accounts when pGina should manage it.
+
+### Keep unchanged passwords
+
+**Don't reset the local password if it is unchanged** skips the password reset
+when the local account already has that password. Resetting a password through
+the administrative interface can make EFS-encrypted files and stored credentials
+inaccessible, and can conflict with password history and minimum age policies.
+When the password has changed, or was scrambled, this adds one failed local logon
+check before the reset.
+
+### Stronger random passwords
+
+**Use a cryptographic random generator for scrambled passwords** replaces the
+generator used by *Scramble password after logout*. The 30-character passwords
+contain upper and lower case letters, digits and symbols.
+
 ## Notification *(new, optional)*
 
 Only active if you enable Local Machine for the **Notification** stage. At logon of
@@ -79,4 +175,8 @@ Changes the password of the local account (if it exists).
 ## Notes
 
 * Accounts created by pGina 3.x are not marked `pGina created`. See
-  [Windows accounts](../core/windows-accounts.md#local-accounts-not-created-by-pgina).
+  [Windows accounts](../core/windows-accounts.md#local-accounts-not-created-by-pgina)
+  and [Existing accounts](#existing-accounts).
+* Local Machine authentication accepts the last local password without expiry.
+  See [Offline logon](../core/offline-logon.md#local-machine-authentication) if
+  you use that feature.

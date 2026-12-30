@@ -136,6 +136,8 @@ namespace pGina.Service.Impl
             HookUpAbstractionsLibraryLogging();            
             m_server.Start();
             PluginDriver.Starting();
+            // re-applies the recovery actions, e.g. after the service was reinstalled
+            ServiceRecovery.ApplyIfEnabled();
         }
 
         public void Stop()
@@ -317,6 +319,8 @@ namespace pGina.Service.Impl
                 if (msg.Reason != LoginRequestMessage.LoginReason.Unlock &&
                     LogoffWorkInProgress(sessionDriver.UserInformation.Username))
                 {
+                    AuditLog.DirectLogon(sessionDriver.UserInformation.Username, false, null, null, msg.Reason.ToString(), msg.Session,
+                        "pGina service", "The logoff of this user is still being processed.");
                     return new LoginResponseMessage()
                     {
                         Result = false,
@@ -331,6 +335,9 @@ namespace pGina.Service.Impl
                 {
                     if (windowsAccountResult.Result && msg.Reason == LoginRequestMessage.LoginReason.Login)
                         SaveLastUsername(sessionDriver.UserInformation.Username);
+                    AuditLog.DirectLogon(sessionDriver.UserInformation.Username, windowsAccountResult.Result, windowsAccountResult.Domain,
+                        windowsAccountResult.Username, msg.Reason.ToString(), msg.Session,
+                        "Windows account check (" + windowsAccountResult.Domain + ")", windowsAccountResult.Message);
                     return windowsAccountResult;
                 }
 
@@ -338,6 +345,7 @@ namespace pGina.Service.Impl
                     sessionDriver.UserInformation.Username, msg.Session, msg.Reason);
                 string enteredUsername = sessionDriver.UserInformation.Username;
                 BooleanResult result = sessionDriver.PerformLoginProcess();
+                AuditLog.Logon(sessionDriver, enteredUsername, result);
 
                 if (msg.Reason == LoginRequestMessage.LoginReason.Login)
                 {
@@ -363,6 +371,7 @@ namespace pGina.Service.Impl
             {
                 m_logger.ErrorFormat("Internal error, unexpected exception while handling login request: {0}", e);
                 Notification.SendErrorMail("HandleLoginRequest exception", e.ToString());
+                AuditLog.DirectLogon(msg.Username, false, null, null, msg.Reason.ToString(), msg.Session, "pGina service", "Internal error");
                 return new LoginResponseMessage() { Result = false, Message = "Internal error" };
             }
         }
@@ -662,6 +671,8 @@ namespace pGina.Service.Impl
                 ChangePasswordPluginActivityInfo pluginInfo = new ChangePasswordPluginActivityInfo();
                 pluginInfo.LoadedPlugins = PluginLoader.GetOrderedPluginsOfType<IPluginChangePassword>();
                 BooleanResult finalResult = new BooleanResult { Success = false, Message = "" };
+                List<IPluginBase> accepted = new List<IPluginBase>();
+                List<IPluginBase> rejected = new List<IPluginBase>();
 
                 // One success means the final result is a success, and we return the message from
                 // the last success.  Otherwise, we return the message from the last failure.
@@ -677,6 +688,7 @@ namespace pGina.Service.Impl
                     m_logger.DebugFormat("ChangePassword: result from {0} is {1} message: {2}",
                         plug.Uuid, pluginResult.Success, pluginResult.Message);
 
+                    (pluginResult.Success ? accepted : rejected).Add(plug);
                     if (pluginResult.Success)
                     {
                         finalResult.Success = true;
@@ -694,6 +706,15 @@ namespace pGina.Service.Impl
                 m_logger.DebugFormat("ChangePassword: returning final result {0}, message {1}",
                     finalResult.Success, finalResult.Message);
 
+                if (finalResult.Success)
+                {
+                    // the cached old password must not work offline any more
+                    OfflineLogonCache.Forget(msg.Username);
+                    if (cpInfo.Username != msg.Username)
+                        OfflineLogonCache.Forget(cpInfo.Username);
+                }
+                AuditLog.PasswordChange(msg.Username, msg.Domain, finalResult.Success, finalResult.Success ? accepted : rejected, finalResult.Message);
+
                 return new ChangePasswordResponseMessage()
                 {
                     Result = finalResult.Success,
@@ -705,6 +726,7 @@ namespace pGina.Service.Impl
             catch (Exception e)
             {
                 m_logger.ErrorFormat("Internal error, unexpected exception while handling change password request: {0}", e);
+                AuditLog.PasswordChange(msg.Username, msg.Domain, false, null, "Internal error");
                 return new ChangePasswordResponseMessage() { Result = false, Message = "Internal error" };
             }
         }

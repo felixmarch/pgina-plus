@@ -76,8 +76,32 @@ namespace pGina.Plugin.Ldap
         /// </summary>
         public int Timeout { get; set; }
 
+        // ---- optional features (pGina Plus 1.1.0) ----
+        private bool m_nestedGroups, m_escape, m_adMessages;
+        private bool m_certRejected = false;
+        [ThreadStatic] private static bool t_certRejected;
+
+        /// <summary>true if the server certificate was rejected on this thread since the last constructor call.</summary>
+        internal static bool LastCertificateRejected { get { return t_certRejected; } }
+
+        /// <summary>
+        /// true if the error means that the server can't be reached.  Windows reports a
+        /// rejected certificate as "server unavailable" too; that doesn't count.
+        /// </summary>
+        internal bool IsUnavailable(Exception e)
+        {
+            LdapException le = e as LdapException;
+            return le != null && !m_certRejected && LdapExtensions.IsUnavailableCode(le.ErrorCode);
+        }
+
         public LdapServer()
         {
+            t_certRejected = false;
+            pGina.Plugin.Common.OptionalSettings options = new pGina.Plugin.Common.OptionalSettings(LdapPlugin.LdapUuid);
+            m_nestedGroups = options.GetBool(LdapExtensions.NestedGroupsSetting, false);
+            m_escape = options.GetBool(LdapExtensions.EscapeSetting, false);
+            m_adMessages = options.GetBool(LdapExtensions.AdMessagesSetting, false);
+
             m_conn = null;
             m_cert = null;
             Timeout = Settings.Store.LdapTimeout;
@@ -143,6 +167,24 @@ namespace pGina.Plugin.Ldap
         /// <param name="cert">The server's certificate</param>
         /// <returns>true if verification succeeds, false otherwise.</returns>
         private bool VerifyCert(LdapConnection conn, X509Certificate cert)
+        {
+            bool ok = false;
+            try
+            {
+                ok = VerifyCertInternal(conn, cert);
+                return ok;
+            }
+            finally
+            {
+                if (!ok)
+                {
+                    m_certRejected = true;
+                    t_certRejected = true;
+                }
+            }
+        }
+
+        private bool VerifyCertInternal(LdapConnection conn, X509Certificate cert)
         {
             m_logger.Debug("VerifyCert(...)");
             m_logger.DebugFormat("Verifying certificate from host: {0}", conn.SessionOptions.HostName);
@@ -423,7 +465,7 @@ namespace pGina.Plugin.Ldap
                 }
             }
 
-            string filter = string.Format("({0}={1})", groupAttribute, target);
+            string filter = string.Format("({0}={1})", groupAttribute, m_escape ? LdapExtensions.EscapeFilterValue(target) : target);
 
             m_logger.DebugFormat("Searching for group membership, DN: {0}  Filter: {1}", groupDn, filter);
             try
@@ -438,6 +480,9 @@ namespace pGina.Plugin.Ldap
                 {
                     return true;
                 }
+
+                if (m_nestedGroups && IsNestedMember(user, groupDn))
+                    return true;
 
                 
                 //We go and search for the GID of a group and see if the user has this GID set to.
@@ -502,6 +547,61 @@ namespace pGina.Plugin.Ldap
             }
         }
 
+        /// <summary>
+        /// Checks direct and nested membership in an Active Directory group.
+        /// </summary>
+        private bool IsNestedMember(string user, string groupDn)
+        {
+            string userDn = this.GetUserDN(user);
+            if (string.IsNullOrEmpty(userDn))
+                return false;
+
+            if (!LdapExtensions.IsDnPattern(userDn))
+            {
+                // bound with a plain name such as user@example.com: look up the DN
+                string domain = LdapExtensions.DomainOf(groupDn);
+                if (domain == null)
+                {
+                    m_logger.ErrorFormat("Nested groups: can't find the domain in the group DN {0}.", groupDn);
+                    return false;
+                }
+                string lookup = LdapExtensions.BindNameFilter(userDn);
+                SearchRequest find = new SearchRequest(domain, lookup, SearchScope.Subtree, new string[] { "1.1" });
+                SearchResponse found = (SearchResponse)m_conn.SendRequest(find);
+                if (found.Entries.Count == 0)
+                {
+                    m_logger.WarnFormat("Nested groups: no object found in {0} for {1}.", domain, lookup);
+                    return false;
+                }
+                userDn = found.Entries[0].DistinguishedName;
+            }
+
+            string filter = LdapExtensions.NestedMemberFilter(userDn);
+            m_logger.DebugFormat("Searching for nested group membership, DN: {0}  Filter: {1}", groupDn, filter);
+            SearchRequest req = new SearchRequest(groupDn, filter, SearchScope.Base, new string[] { "1.1" });
+            SearchResponse resp = (SearchResponse)m_conn.SendRequest(req);
+            return resp.Entries.Count > 0;
+        }
+
+        /// <summary>
+        /// Changes the password of the user authenticated last with the Password Modify
+        /// extended operation (RFC 3062).  The server hashes the password.
+        /// </summary>
+        internal void ModifyPassword(string oldPassword, string newPassword)
+        {
+            if (string.IsNullOrEmpty(m_lastAuthenticatedDN))
+                throw new InvalidOperationException("No authenticated user.");
+            if (m_encryptionMethod == Settings.EncryptionMethod.NO_ENCRYPTION)
+                m_logger.Warn("The Password Modify operation sends the password over an unencrypted connection.");
+
+            // the connection is bound as the user, so the identity can be left out
+            ExtendedRequest req = new ExtendedRequest(LdapExtensions.PasswordModifyOid,
+                LdapExtensions.EncodePasswordModify(null, oldPassword, newPassword));
+            ExtendedResponse resp = (ExtendedResponse)m_conn.SendRequest(req);
+            if (resp.ResultCode != ResultCode.Success)
+                throw new DirectoryOperationException(resp);
+        }
+
         public void Dispose()
         {
             this.Close();
@@ -542,6 +642,12 @@ namespace pGina.Plugin.Ldap
                     if (e.ErrorCode == 49)
                     {
                         m_logger.ErrorFormat("LDAP bind failed: invalid credentials.");
+                        if (m_adMessages)
+                        {
+                            string detail = LdapExtensions.DescribeAdError(e.ServerErrorMessage);
+                            if (detail != null)
+                                return new BooleanResult { Success = false, Message = detail };
+                        }
                         return new BooleanResult { Success = false, Message = "Authentication via LDAP failed. Invalid credentials." };
                     }
 
@@ -721,6 +827,8 @@ namespace pGina.Plugin.Ldap
         private string CreateUserDN(string uname)
         {
             string result = Settings.Store.DnPattern;
+            if (m_escape)
+                return LdapExtensions.FillDnPattern(result, uname);
 
             // Replace the username
             result = Regex.Replace(result, @"\%u", uname);
@@ -735,6 +843,8 @@ namespace pGina.Plugin.Ldap
         private string CreateSearchFilter(string uname)
         {
             string result = Settings.Store.SearchFilter;
+            if (m_escape)
+                return LdapExtensions.FillSearchFilter(result, uname);
 
             // Replace the username
             result = Regex.Replace(result, @"\%u", uname);

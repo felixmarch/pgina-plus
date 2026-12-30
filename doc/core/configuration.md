@@ -61,6 +61,20 @@ All options are disabled by default.
 | E-mail notification of errors | `notify_*` | [Service options](service-options.md#e-mail-notification) |
 | NTP servers | `ntpservers` | [Service options](service-options.md#ntp-servers) |
 
+## Security & Maintenance tab *(new in 1.1.0)*
+
+All options are disabled by default. Restart the pGina service after changing them.
+
+| Option | Setting | See |
+|---|---|---|
+| Let Windows choose the TLS version for all plugins | `UseSystemDefaultTls` | [Modern TLS](security-maintenance.md#modern-tls) |
+| Write audit events for logons to the Windows event log | `AuditEvents` | [Audit events](security-maintenance.md#audit-events) |
+| Allow offline logon with cached credentials | `OfflineLogon`, `OfflineLogonDays` | [Offline logon](offline-logon.md) |
+| Rotate the log files | `LogRotation`, `LogRotationMaxSizeMB`, `LogRotationMaxFiles` | [Log rotation](security-maintenance.md#log-rotation) |
+| Restart the pGina service automatically after a crash | `ServiceAutoRestart`, `ServiceAutoRestartDelaySeconds` | [Automatic service restart](security-maintenance.md#automatic-service-restart) |
+| **Check configuration...** | | [Configuration check](security-maintenance.md#configuration-check) |
+| **Export configuration...**, **Import configuration...** | | [Export and import](config-transfer.md) |
+
 ## Registry reference
 
 Global settings in `HKLM\SOFTWARE\pGina3`:
@@ -87,7 +101,17 @@ Global settings in `HKLM\SOFTWARE\pGina3`:
 | `PreshutdownTimeoutMinutes` | 0 | *new* |
 | `notify_email`, `notify_smtp`, `notify_user`, `notify_pass` (encrypted), `notify_ssl`, `notify_cred` | empty / False | *new* |
 | `ntpservers` | empty | *new* |
+| `UseSystemDefaultTls` | False | *1.1.0:* modern TLS |
+| `AuditEvents` | False | *1.1.0:* audit events in the event log |
+| `OfflineLogon`, `OfflineLogonDays` (DWORD) | False, 14 | *1.1.0:* offline logon and its expiry in days |
+| `LogRotation`, `LogRotationMaxSizeMB` (DWORD), `LogRotationMaxFiles` (DWORD) | False, 10, 5 | *1.1.0:* log rotation |
+| `ServiceAutoRestart`, `ServiceAutoRestartDelaySeconds` (DWORD) | False, 10 | *1.1.0:* restart after a crash |
+| `OfflineLogonCache` (subkey) | | *1.1.0:* cached credentials of the offline logon |
+
+On/off values are stored as the strings `True` and `False`.
 
 Plugin settings are in `HKLM\SOFTWARE\pGina3\Plugins\{GUID}`; the GUIDs are listed
 in the [plugin overview](../plugins/README.md). Encrypted values can be set from
-the command line with [`encryptsetting`](tools.md#encryptsetting-new).
+the command line with [`encryptsetting`](tools.md#encryptsetting-new). To back up
+all settings or copy them to another computer, use
+[export and import](config-transfer.md).

@@ -30,3 +30,6 @@ next to `pGina.Plugin.Kerberos.dll`; both are installed with the contributed plu
 
 *Fixed in pGina Plus:* the strings were passed to the native helper in the wrong
 character set, an empty password crashed the pGina service, and SSPI handles leaked.
+
+*New in 1.1.0:* when the KDC can't be contacted, the optional
+[offline logon](../core/offline-logon.md) can be used.

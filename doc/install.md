@@ -35,9 +35,11 @@ Installation folder: `C:\Program Files\pGina` (the same as pGina 3.x).
 | `pGina.Service.ServiceHost.exe` | The pGina service (service name `pGina`) |
 | `pGina.Configuration.exe` | Configuration tool |
 | `encryptsetting.exe` | Store encrypted settings, see [Tools](core/tools.md) |
+| `pGina.InstallUtil.exe` | Setup helper; also [exports and imports the configuration](core/config-transfer.md#command-line) |
 | `ImagexEX.exe` | Helper of the pgSMB2 plugin |
 | `Win32\`, `x64\` | Credential provider DLLs (32 bit for CredUI in 32-bit programs, 64 bit for LogonUI) |
 | `Plugins\Core\`, `Plugins\Contrib\` | Plugins (plus native helper DLLs and `proquota.exe`) |
+| `lib\mysql\` | Optional libraries of the [MySQL plugins](plugins/mysql-auth.md#current-mysql-connector) |
 | `log\` | Log files |
 
 Settings are stored in `HKLM\SOFTWARE\pGina3`, plugin settings in
@@ -57,7 +59,9 @@ Two changes need your attention:
 * Accounts created by the **Local Machine** plugin from now on are marked with the
   description `pGina created`. Accounts created by older versions are not marked.
   This matters only if you enable
-  [*Skip plugins for local accounts*](core/windows-accounts.md#local-accounts-not-created-by-pgina).
+  [*Skip plugins for local accounts*](core/windows-accounts.md#local-accounts-not-created-by-pgina)
+  or the [account protection](plugins/local-machine.md#existing-accounts) of the
+  Local Machine plugin.
 
 ## Silent install
 
@@ -72,6 +76,17 @@ pGinaPlus-1.0.3-setup.exe /S
 installation folder only when the window opens, so a silent install (`/S`) without
 `/D=` has no installation folder. Use `/S /D=C:\Program Files\pGina` with these
 versions. Fixed in 1.0.2.
+
+### Apply a configuration during installation *(new in 1.1.0)*
+
+```
+pGinaPlus-<version>-setup.exe /S /CONFIG="C:\deploy\pgina-config.xml" /CONFIGPASSFILE="C:\deploy\pass.txt"
+```
+
+`/CONFIG=` names a configuration exported on another computer, which is applied
+before the service starts. `/CONFIGPASSFILE=` names a text file with the
+passphrase, if the export is protected. See
+[Export and import the configuration](core/config-transfer.md#silent-installation-with-a-configuration).
 
 ## Uninstall
 

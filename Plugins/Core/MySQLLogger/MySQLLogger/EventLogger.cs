@@ -31,7 +31,7 @@ using System.Text;
 using System.Net;
 
 using MySql.Data;
-using MySql.Data.MySqlClient;
+using pGina.Plugin.Common.MySql;
 
 using log4net;
 

@@ -446,7 +446,7 @@ namespace pGina.IntegrationTests
                 r.Contains("server used keyboard-interactive", "Accepted keyboard-interactive/pam for pgtssh", Linux.Script("show", "sshlog", "kbd"));
                 s.Set("DisablePassword", true).Set("KeyboardInteractiveOnce", true);
                 r.Accepted("keyboard-interactive only, password sent once", "pgtssh", m_pw);
-                r.Rejected("wrong password", "pgtssh", Wrong);
+                r.Rejected("wrong password", "pgtssh", Wrong, "failed for user pgtssh (");
 
                 s.Set("KeyboardInteractiveOnce", false);
                 r.Accepted("second prompt gets the password by default", "pgttwice", m_pw);

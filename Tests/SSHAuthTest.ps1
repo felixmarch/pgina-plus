@@ -17,6 +17,7 @@
       matching fingerprint / known_hosts file and rejects a mismatch
     * keyboard-interactive password prompts work when enabled
     * UTF-8 credentials work when that option is on
+    * the error message of a failed logon contains exactly the user name
 
   Windows PowerShell 5.1 (powershell.exe), run as administrator.
 #>
@@ -125,6 +126,19 @@ foreach ($c in (Get-Content $CasesFile -Raw | ConvertFrom-Json)) {
         [pscustomobject]@{ Name = $c.Name; Rc = $rc; Message = $sb.ToString(); Fingerprint = $fp.ToString() } | ConvertTo-Json -Compress
         continue
     }
+    if ($c.Mode -eq 'raw') {
+        # call the native function directly, with more text behind the user name
+        $raw = $t.GetMethod($(if ([IntPtr]::Size -eq 8) { 'ssh_connect_and_authx64' } else { 'ssh_connect_and_authx86' }), [Reflection.BindingFlags]'NonPublic,Static')
+        $userBytes = [Text.Encoding]::ASCII.GetBytes($c.User + '-BEYOND-THE-END' + [char]0)
+        $passBytes = [Text.Encoding]::ASCII.GetBytes($c.Password)
+        $p = [object[]]::new(11)
+        $p[0] = [string]$c.Host; $p[1] = [string]$c.Port; $p[2] = $userBytes; $p[3] = [int]$c.User.Length
+        $p[4] = $passBytes; $p[5] = [int]$passBytes.Length; $p[6] = [int]$c.Flags; $p[7] = ''; $p[8] = ''
+        $p[9] = $sb; $p[10] = 1024
+        $rc = $raw.Invoke($null, $p)
+        [pscustomobject]@{ Name = $c.Name; Rc = $rc; Message = $sb.ToString() } | ConvertTo-Json -Compress
+        continue
+    }
     if ($c.Mode -eq 'auth') {
         $p = [object[]]::new(11)
         $p[0] = $c.Host; $p[1] = $c.Port; $p[2] = $c.User; $p[3] = $c.Password
@@ -204,6 +218,8 @@ try {
             @{ Name = 'keyboard-interactive password'; Mode = 'auth'; Host = '127.0.0.1'; Port = '22'; User = $User; Password = $Password; Utf8 = $false; Flags = 2; Fingerprint = ''; KnownHosts = ''; Expect = 'ok' }
             @{ Name = 'disable password without keyboard-interactive'; Mode = 'auth'; Host = '127.0.0.1'; Port = '22'; User = $User; Password = $Password; Utf8 = $false; Flags = 4; Fingerprint = ''; KnownHosts = ''; Expect = 'rc9' }
             @{ Name = 'new path default flags'; Mode = 'auth'; Host = '127.0.0.1'; Port = '22'; User = $User; Password = $Password; Utf8 = $false; Flags = 0; Fingerprint = ''; KnownHosts = ''; Expect = 'ok' }
+            @{ Name = 'error message has exactly the user name'; Mode = 'auth'; Host = '127.0.0.1'; Port = '22'; User = 'no-such-user-pgina'; Password = 'wrong-password'; Utf8 = $false; Flags = 1; Fingerprint = $fp; KnownHosts = ''; Expect = 'exactuser' }
+            @{ Name = 'error message stops at the end of the user name'; Mode = 'raw'; Host = '127.0.0.1'; Port = '22'; User = 'no-such-user-pgina'; Password = 'wrong-password'; Flags = 0; Expect = 'exactuser' }
         )
         $extra | ConvertTo-Json | Set-Content $casesFile -Encoding UTF8
         $output = & $ps.Exe -NoProfile -ExecutionPolicy Bypass -File $callerFile -PluginDir $PluginDir -CasesFile $casesFile 2>&1
@@ -221,6 +237,7 @@ try {
                 'ok'  { Check "$($ps.Bits)-bit $($c.Name)" ($r.Rc -eq 0) $detail }
                 'rc8' { Check "$($ps.Bits)-bit $($c.Name)" ($r.Rc -eq 8) $detail }
                 'rc9' { Check "$($ps.Bits)-bit $($c.Name)" ($r.Rc -eq 9) $detail }
+                'exactuser' { Check "$($ps.Bits)-bit $($c.Name)" ($r.Rc -lt 0 -and $r.Message.StartsWith("SSH authentication failed for user $($c.User) (")) $detail }
             }
             if ($c.Expect -eq 'ok' -and $r.Rc -ne 0) { Write-Host "        $($c.Name): $detail" }
         }

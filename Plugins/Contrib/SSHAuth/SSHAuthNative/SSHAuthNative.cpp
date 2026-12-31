@@ -286,8 +286,9 @@ static int authenticate(LIBSSH2_SESSION *session, const struct sshauth_options *
 	}
 
 	libssh2_session_last_error(session, &ssh_err_desc, NULL, 0);
-	_snprintf_s(errmsg, errlen, _TRUNCATE, "SSH authentication failed for user %s (%d: %s)",
-		opt->user, rc, ssh_err_desc ? ssh_err_desc : "");
+	/* opt->user is not necessarily NUL terminated */
+	_snprintf_s(errmsg, errlen, _TRUNCATE, "SSH authentication failed for user %.*s (%d: %s)",
+		user_len, opt->user, rc, ssh_err_desc ? ssh_err_desc : "");
 	return rc;
 }
 

@@ -89,8 +89,27 @@ namespace pGina.Plugin.SSHAuth
             Settings.Store.KeyboardInteractiveOnce = this.keyboardInteractiveOnceCheck.Checked;
         }
 
+        /// <summary>
+        /// Returns why every logon would fail with these settings, or null.
+        /// </summary>
+        internal static string ValidateSettings(bool verifyHostKey, string fingerprint, string knownHosts, bool keyboardInteractive, bool disablePassword)
+        {
+            if (verifyHostKey && string.IsNullOrWhiteSpace(fingerprint) && string.IsNullOrWhiteSpace(knownHosts))
+                return "Host key verification needs a SHA256 fingerprint or a known hosts file. Enter one of them, or turn off \"Verify SSH host key\".";
+            if (disablePassword && !keyboardInteractive)
+                return "No authentication method is left. Turn on \"Allow keyboard-interactive password prompts\", or turn off \"Disable SSH password authentication\".";
+            return null;
+        }
+
         private void save_Click(object sender, EventArgs e)
         {
+            string error = ValidateSettings(this.verifyHostKeyCheck.Checked, this.fingerprintText.Text, this.knownHostsText.Text,
+                this.keyboardInteractiveCheck.Checked, this.disablePasswordCheck.Checked);
+            if (error != null)
+            {
+                MessageBox.Show(this, error, "SSHAuth", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
             this.UiToSettings();
             this.Close();
         }

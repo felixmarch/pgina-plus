@@ -132,12 +132,27 @@ namespace pGina.Configuration
 
             m_advancedTab.Controls.Add(panel);
 
-            // insert before the simulation tab, if present
-            int index = m_tabs.TabPages.IndexOf(m_simTab);
-            if (index >= 0)
-                m_tabs.TabPages.Insert(index, m_advancedTab);
+            InsertTabBefore(m_tabs, m_simTab, m_advancedTab);
+        }
+
+        /// <summary>
+        /// Inserts a tab before another one, or appends it if that one is missing.
+        /// </summary>
+        private static void InsertTabBefore(TabControl tabs, TabPage next, TabPage page)
+        {
+            int index = tabs.TabPages.IndexOf(next);
+            if (index >= 0 && tabs.IsHandleCreated)
+                tabs.TabPages.Insert(index, page);
+            else if (index >= 0)
+            {
+                // TabPages.Insert drops the page while the control has no handle yet
+                List<TabPage> later = tabs.TabPages.Cast<TabPage>().Skip(index).ToList();
+                foreach (TabPage p in later) tabs.TabPages.Remove(p);
+                tabs.TabPages.Add(page);
+                tabs.TabPages.AddRange(later.ToArray());
+            }
             else
-                m_tabs.TabPages.Add(m_advancedTab);
+                tabs.TabPages.Add(page);
         }
 
         private static GroupBox NewGroup(string text)

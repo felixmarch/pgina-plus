@@ -101,7 +101,9 @@ removed. The option has no effect unless certificate verification is on.
 
 **Allow retrieval of the server's public key without TLS** is only needed for
 `caching_sha2_password` accounts on servers that offer no TLS. An attacker on the
-network path could intercept the password this way, so prefer TLS.
+network path could intercept the password this way, so prefer TLS. The option
+can't be changed in the dialog while certificate verification is on, because
+that always uses TLS.
 
 ### bcrypt and PBKDF2 hashes
 

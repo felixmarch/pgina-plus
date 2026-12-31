@@ -47,6 +47,8 @@ pGina Plus 1.1.0 (unreleased)
    service at the old version, and a silent install still reported success.
    The installer now stops the service before it copies files (bug from
    pGina 3.x).
+ - Fixed: the "Advanced" tab of the configuration tool was never shown (bug
+   since pGina Plus 1.0.0).
  - Integration tests (Tests/IntegrationTests) run by the GitHub workflow: logons
    through the installed service, upgrade from 1.0.3, real MySQL, OpenLDAP,
    FreeRADIUS, OpenSSH and Samba AD servers, and a Windows session opened over

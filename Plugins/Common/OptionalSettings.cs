@@ -88,7 +88,7 @@ namespace pGina.Plugin.Common
         private class Option
         {
             public Kind Kind;
-            public string Name, Label, Help, DependsOn;
+            public string Name, Label, Help, DependsOn, DisabledBy;
             public object Value, Original;
             public int Min, Max;
             public string[] Choices;
@@ -142,6 +142,24 @@ namespace pGina.Plugin.Common
         }
 
         /// <summary>
+        /// Disables an option in the editor while the Bool option other is on.
+        /// The stored value is kept.
+        /// </summary>
+        public OptionsEditor DisableWhile(string name, string other)
+        {
+            m_options.First(x => x.Name == name).DisabledBy = other;
+            return this;
+        }
+
+        private bool IsActive(Option o, Dictionary<string, Control> controls)
+        {
+            for (Option d = o; d != null && d.DependsOn != null; d = m_options.First(x => x.Name == d.DependsOn))
+                if (!((CheckBox)controls[d.DependsOn]).Checked)
+                    return false;
+            return true;
+        }
+
+        /// <summary>
         /// Adds a bar with a button that opens the editor to the bottom of the form.
         /// </summary>
         public void AttachTo(Form form, string buttonText)
@@ -192,9 +210,13 @@ namespace pGina.Plugin.Common
                 foreach (Option o in m_options)
                 {
                     Control c;
+                int indent = 0;
                     if (o.Kind == Kind.Bool)
                     {
-                        c = new CheckBox { Text = o.Label, Checked = (bool)o.Value, AutoSize = true, MaximumSize = new Size(width, 0), Margin = new Padding(3, 8, 3, 2) };
+                    // indent a check box below the check box it depends on
+                    for (Option d = o; d.DependsOn != null; d = m_options.First(x => x.Name == d.DependsOn))
+                        indent += 18;
+                    c = new CheckBox { Text = o.Label, Checked = (bool)o.Value, AutoSize = true, MaximumSize = new Size(width - indent, 0), Margin = new Padding(3 + indent, 8, 3, 2) };
                     }
                     else
                     {
@@ -221,22 +243,25 @@ namespace pGina.Plugin.Common
                     controls[o.Name] = c;
                     panel.Controls.Add(c);
                     if (!string.IsNullOrEmpty(o.Help))
-                        panel.Controls.Add(new Label { Text = o.Help, AutoSize = true, MaximumSize = new Size(width - 18, 0), ForeColor = SystemColors.GrayText, Margin = new Padding(o.Kind == Kind.Bool ? 20 : 3, 0, 3, 2) });
+                    panel.Controls.Add(new Label { Text = o.Help, AutoSize = true, MaximumSize = new Size(width - 18 - indent, 0), ForeColor = SystemColors.GrayText, Margin = new Padding(o.Kind == Kind.Bool ? 20 + indent : 3, 0, 3, 2) });
                 }
 
                 // an option may depend on an option that depends on another one
                 EventHandler update = delegate
                 {
-                    foreach (Option o in m_options.Where(x => x.DependsOn != null))
+                foreach (Option o in m_options.Where(x => x.DependsOn != null || x.DisabledBy != null))
                     {
-                        bool enabled = true;
-                        for (Option d = o; d != null && d.DependsOn != null; d = m_options.First(x => x.Name == d.DependsOn))
-                            enabled &= ((CheckBox)controls[d.DependsOn]).Checked;
+                    bool enabled = IsActive(o, controls);
+                    if (enabled && o.DisabledBy != null)
+                    {
+                        Option other = m_options.First(x => x.Name == o.DisabledBy);
+                        enabled = !(IsActive(other, controls) && ((CheckBox)controls[other.Name]).Checked);
+                    }
                         controls[o.Name].Enabled = enabled;
                     }
                 };
                 update(null, EventArgs.Empty);
-                foreach (string master in m_options.Where(x => x.DependsOn != null).Select(x => x.DependsOn).Distinct())
+            foreach (string master in m_options.SelectMany(x => new string[] { x.DependsOn, x.DisabledBy }).Where(x => x != null).Distinct())
                     ((CheckBox)controls[master]).CheckedChanged += update;
 
                 Button ok = new Button { Text = "OK", AutoSize = true };
@@ -281,6 +306,9 @@ namespace pGina.Plugin.Common
                 FlowLayoutPanel buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Anchor = AnchorStyles.Right, Margin = new Padding(0, 12, 0, 0) };
                 buttons.Controls.Add(cancel);
                 buttons.Controls.Add(ok);
+            // laid out from right to left, but the Tab key goes from left to right
+            ok.TabIndex = 0;
+            cancel.TabIndex = 1;
                 panel.Controls.Add(buttons);
                 dlg.Controls.Add(panel);
                 dlg.CancelButton = cancel;

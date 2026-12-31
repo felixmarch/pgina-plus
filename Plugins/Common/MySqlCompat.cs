@@ -145,7 +145,8 @@ namespace pGina.Plugin.Common.MySql
                 .Bool(SkipRevocationSetting, "Don't check whether the certificate was revoked",
                     "For private CAs whose certificates have no reachable CRL or OCSP address. Trust and host name are still checked, but revoked certificates are accepted.", false, VerifyCertificateSetting)
                 .Bool(PublicKeySetting, "Allow retrieval of the server's public key without TLS",
-                    "Only needed for caching_sha2_password on servers without TLS. Less secure than TLS.", false, ModernSetting);
+                    "Only needed for caching_sha2_password on servers without TLS. Less secure than TLS.", false, ModernSetting)
+                .DisableWhile(PublicKeySetting, VerifyCertificateSetting);
         }
 
         /// <summary>

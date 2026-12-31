@@ -79,6 +79,7 @@ namespace pGina.RegressionTests
             t.Run("RADIUS Message-Authenticator and groups", PluginFeatureTests.RunRadius);
             t.Run("Optional LDAP features", PluginFeatureTests.RunLdap);
             t.Run("Optional MySQL features", PluginFeatureTests.RunMySql);
+            t.Run("Configuration screens", ConfigurationUiTests.Run);
 
             Console.WriteLine();
             if (t.Failures.Count == 0)

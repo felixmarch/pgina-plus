@@ -159,6 +159,7 @@ or, after a build, `Tests\bin\pGina.RegressionTests.exe`. They check:
 | Versions | The installer, the .NET assemblies, the credential provider (x64 and Win32) and `CHANGELOG.md` have the same version and the name "pGina Plus" |
 | Optional core features | Defaults are off; PBKDF2; TLS policy with a local handshake; log rotation; service recovery; offline logon with simulated plugins; audit events; configuration export and import; configuration check (`CoreFeatureTests.cs`) |
 | Optional plugin features | Detection of unreachable servers; account protection rules; Session Limit warnings; RADIUS against a local test server; LDAP escaping, filters and encoding; bcrypt and PBKDF2; both MySQL connectors against a minimal local test server (`PluginFeatureTests.cs`) |
+| Configuration screens | Added tabs of the configuration tool are kept; the SSHAuth dialog refuses settings that fail every logon (`ConfigurationUiTests.cs`) |
 
 If you **add** public API on purpose, the test fails until the baseline is updated:
 run `Tests\bin\pGina.RegressionTests.exe --update-api-baseline` and commit

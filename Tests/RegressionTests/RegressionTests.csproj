@@ -30,11 +30,13 @@
     <Reference Include="System.Core" />
     <Reference Include="System.Data" />
     <Reference Include="System.Security" />
+    <Reference Include="System.Windows.Forms" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Reflect.cs" />
     <Compile Include="CoreFeatureTests.cs" />
     <Compile Include="PluginFeatureTests.cs" />
+    <Compile Include="ConfigurationUiTests.cs" />
     <Compile Include="FakeMySqlServer.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="TestRunner.cs" />

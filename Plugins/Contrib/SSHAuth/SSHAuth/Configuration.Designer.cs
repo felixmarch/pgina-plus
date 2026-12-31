@@ -63,14 +63,14 @@
             //
             this.hostText.Location = new System.Drawing.Point(110, 12);
             this.hostText.Name = "hostText";
-            this.hostText.Size = new System.Drawing.Size(250, 20);
+            this.hostText.Size = new System.Drawing.Size(370, 20);
             this.hostText.TabIndex = 1;
             //
             // hostDescription
             //
             this.hostDescription.Location = new System.Drawing.Point(107, 35);
             this.hostDescription.Name = "hostDescription";
-            this.hostDescription.Size = new System.Drawing.Size(253, 18);
+            this.hostDescription.Size = new System.Drawing.Size(373, 18);
             this.hostDescription.TabIndex = 2;
             this.hostDescription.Text = "Hostname or address of SSH Server";
             this.hostDescription.Click += new System.EventHandler(this.description_Click);
@@ -124,12 +124,12 @@
             //
             this.fingerprintText.Location = new System.Drawing.Point(110, 115);
             this.fingerprintText.Name = "fingerprintText";
-            this.fingerprintText.Size = new System.Drawing.Size(250, 20);
+            this.fingerprintText.Size = new System.Drawing.Size(370, 20);
             this.fingerprintText.TabIndex = 8;
             //
             // fetchFingerprint
             //
-            this.fetchFingerprint.Location = new System.Drawing.Point(366, 113);
+            this.fetchFingerprint.Location = new System.Drawing.Point(486, 113);
             this.fetchFingerprint.Name = "fetchFingerprint";
             this.fetchFingerprint.Size = new System.Drawing.Size(75, 23);
             this.fetchFingerprint.TabIndex = 9;
@@ -150,12 +150,12 @@
             //
             this.knownHostsText.Location = new System.Drawing.Point(110, 143);
             this.knownHostsText.Name = "knownHostsText";
-            this.knownHostsText.Size = new System.Drawing.Size(250, 20);
+            this.knownHostsText.Size = new System.Drawing.Size(370, 20);
             this.knownHostsText.TabIndex = 11;
             //
             // browseKnownHosts
             //
-            this.browseKnownHosts.Location = new System.Drawing.Point(366, 141);
+            this.browseKnownHosts.Location = new System.Drawing.Point(486, 141);
             this.browseKnownHosts.Name = "browseKnownHosts";
             this.browseKnownHosts.Size = new System.Drawing.Size(75, 23);
             this.browseKnownHosts.TabIndex = 12;
@@ -197,13 +197,13 @@
             //
             this.optionsDescription.Location = new System.Drawing.Point(12, 246);
             this.optionsDescription.Name = "optionsDescription";
-            this.optionsDescription.Size = new System.Drawing.Size(429, 48);
+            this.optionsDescription.Size = new System.Drawing.Size(549, 58);
             this.optionsDescription.TabIndex = 16;
-            this.optionsDescription.Text = "All new options are off by default. Host key verification needs a SHA256 fingerprint or a known_hosts file. Keyboard-interactive answers a single password prompt with the typed password.";
+            this.optionsDescription.Text = "All new options are off by default. Host key verification needs a SHA256 fingerprint or a known_hosts file. Keyboard-interactive answers every prompt with the typed password, also later prompts such as one for a one-time code. Choose \"Send the password only once\" to answer only the first prompt.";
             //
             // help
             //
-            this.help.Location = new System.Drawing.Point(15, 304);
+            this.help.Location = new System.Drawing.Point(15, 314);
             this.help.Name = "help";
             this.help.Size = new System.Drawing.Size(75, 23);
             this.help.TabIndex = 17;
@@ -213,7 +213,7 @@
             //
             // cancel
             //
-            this.cancel.Location = new System.Drawing.Point(285, 304);
+            this.cancel.Location = new System.Drawing.Point(405, 314);
             this.cancel.Name = "cancel";
             this.cancel.Size = new System.Drawing.Size(75, 23);
             this.cancel.TabIndex = 18;
@@ -223,7 +223,7 @@
             //
             // save
             //
-            this.save.Location = new System.Drawing.Point(366, 304);
+            this.save.Location = new System.Drawing.Point(486, 314);
             this.save.Name = "save";
             this.save.Size = new System.Drawing.Size(75, 23);
             this.save.TabIndex = 19;
@@ -235,7 +235,7 @@
             //
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(456, 342);
+            this.ClientSize = new System.Drawing.Size(576, 352);
             this.Controls.Add(this.optionsDescription);
             this.Controls.Add(this.utf8Check);
             this.Controls.Add(this.disablePasswordCheck);

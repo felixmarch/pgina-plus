@@ -78,19 +78,7 @@ namespace pGina.Configuration
             panel.Controls.Add(NewNote("Restart the pGina service after changing these options."));
 
             m_featuresTab.Controls.Add(panel);
-            int index = m_tabs.TabPages.IndexOf(m_simTab);
-            if (index >= 0 && m_tabs.IsHandleCreated)
-                m_tabs.TabPages.Insert(index, m_featuresTab);
-            else if (index >= 0)
-            {
-                // TabPages.Insert drops the page while the control has no handle yet
-                List<TabPage> later = m_tabs.TabPages.Cast<TabPage>().Skip(index).ToList();
-                foreach (TabPage p in later) m_tabs.TabPages.Remove(p);
-                m_tabs.TabPages.Add(m_featuresTab);
-                m_tabs.TabPages.AddRange(later.ToArray());
-            }
-            else
-                m_tabs.TabPages.Add(m_featuresTab);
+            InsertTabBefore(m_tabs, m_simTab, m_featuresTab);
         }
 
         private static TableLayoutPanel AddGroup(Control parent, string title)
@@ -229,10 +217,10 @@ namespace pGina.Configuration
             MessageBox.Show(this, e.Message, title, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
-        private bool ConfirmSave(string action)
+        private bool ConfirmSave(string title, string action)
         {
             if (MessageBox.Show(this, action + " uses the saved settings. Save all pending changes now and continue?",
-                action, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK)
+                title, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK)
                 return false;
             SaveSettings();
             return true;
@@ -242,7 +230,7 @@ namespace pGina.Configuration
 
         private void ShowHealthCheck()
         {
-            if (!ConfirmSave("The configuration check"))
+            if (!ConfirmSave("Configuration check", "The configuration check"))
                 return;
             try
             {
@@ -280,7 +268,7 @@ namespace pGina.Configuration
 
         private void ExportConfiguration()
         {
-            if (!ConfirmSave("The export"))
+            if (!ConfirmSave("Export configuration", "The export"))
                 return;
             string file;
             using (SaveFileDialog dlg = new SaveFileDialog { Filter = ConfigFilter, FileName = "pgina-config.xml", DefaultExt = "xml" })
@@ -409,6 +397,9 @@ namespace pGina.Configuration
                 FlowLayoutPanel buttons = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Anchor = AnchorStyles.Right };
                 buttons.Controls.Add(cancel);
                 buttons.Controls.Add(ok);
+                // laid out from right to left, but the Tab key goes from left to right
+                ok.TabIndex = 0;
+                cancel.TabIndex = 1;
                 p.Controls.Add(buttons);
                 dlg.Controls.Add(p);
                 dlg.AcceptButton = ok;
@@ -475,12 +466,17 @@ namespace pGina.Configuration
             };
             buttons.Controls.Add(close);
             buttons.Controls.Add(copy);
+            copy.TabIndex = 0;
+            close.TabIndex = 1;
 
             dlg.Controls.Add(grid);
             dlg.Controls.Add(summary);
             dlg.Controls.Add(buttons);
             dlg.AcceptButton = close;
             dlg.CancelButton = close;
+            // the grid selects its first row when shown, which hides the color of that finding
+            dlg.ActiveControl = close;
+            dlg.Shown += delegate { grid.ClearSelection(); };
             return dlg;
         }
     }

@@ -34,22 +34,27 @@ the password is sent) is retried up to 3 times.
 When **Verify SSH host key** is on, the plugin checks the server key after the
 handshake and before the password is sent. Configure a SHA256 fingerprint
 (`SHA256:…`, as printed by `ssh-keygen -lf`), an OpenSSH `known_hosts` file, or
-both. If both are set, both must match. If verification is on and neither is
-set, the logon fails. **Fetch** in the configuration dialog reads the current
-fingerprint from the configured host.
+both. If both are set, both must match. The configuration dialog doesn't save
+verification without either of them. If it is turned on that way in the
+registry, the logon fails. **Fetch** in the configuration dialog reads the
+current fingerprint from the configured host.
 
 Leave this off to keep the 1.0.3 behaviour.
 
 ## Keyboard-interactive and password authentication *(opt-in)*
 
 **Allow keyboard-interactive password prompts** tries *password* first, then
-*keyboard-interactive*. A single prompt is answered with the typed Windows
-password. Extra prompts (one-time codes, several questions) fail the logon.
-Windows OpenSSH advertises keyboard-interactive but does not send a prompt, so
-this option is for SSH servers that implement keyboard-interactive.
+*keyboard-interactive*. Each prompt is answered with the typed Windows password.
+By default this includes later prompts that the server sends one after another,
+such as one for a one-time code; see
+[Send the password only once](#send-the-password-only-once). If the server asks
+several questions at the same time, they get empty answers and the logon usually
+fails. Windows OpenSSH advertises keyboard-interactive but does not send a
+prompt, so this option is for SSH servers that implement keyboard-interactive.
 
 **Disable SSH password authentication** skips the *password* method. Use it
-together with keyboard-interactive when the server offers only that method.
+together with keyboard-interactive when the server offers only that method. The
+configuration dialog only saves it while keyboard-interactive is on.
 
 SSH public-key authentication is not part of this release.
 

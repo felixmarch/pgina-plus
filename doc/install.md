@@ -51,6 +51,14 @@ Run the installer over the existing installation. Everything is kept: the
 settings, the enabled plugins and their order. The new features stay disabled
 until you enable them.
 
+From 1.1.0 on, the installer stops a running pGina service before it replaces
+the files and starts it again afterwards. If the service can't be stopped, the
+installer ends with exit code 4. Close the configuration tool before you upgrade.
+
+**pGina Plus 1.0.3 and earlier:** their installers copy the files while the
+service is still running, so files in use stay at the old version. Stop the
+service first (`net stop pGina`) when you upgrade with one of these installers.
+
 Two changes need your attention:
 
 * The **LDAP plugin** now offers a certificate host name check. Existing

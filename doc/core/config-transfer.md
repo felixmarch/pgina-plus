@@ -118,7 +118,9 @@ too. If you also use `/D=`, it must come last.
 * If the configuration is invalid or the passphrase is wrong, the installer exits
   with the error code of `pGina.InstallUtil.exe`. The program files have been
   copied by then, but the service and the credential provider are not set up.
+  On an upgrade, the installer starts the service again if it was running before.
   Run `check-config` on a test machine before a rollout.
+* If a running pGina service can't be stopped, the installer exits with code 4.
 * Delete the passphrase file after the deployment.
 
 ## File format

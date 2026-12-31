@@ -18,6 +18,7 @@
 # The passphrase can also be given in the environment variable PGINA_CONFIG_PASSPHRASE.
 Var ConfigFile
 Var ConfigPassFile
+Var ServiceStopped
 
 !define APPNAME "pGina Plus"
 !define VERSION "1.0.3"
@@ -125,6 +126,46 @@ Function .onInit
   ${EndIf}
 FunctionEnd
 
+# Upgrades: the running service keeps its files open, and they can't be replaced
+# then (a silent install skips them without an error).  Stop the service before
+# any file is copied.  post-install starts it again.
+Function StopRunningService
+  StrCpy $ServiceStopped 0
+  ClearErrors
+  ReadRegStr $0 HKLM "SYSTEM\CurrentControlSet\Services\pGina" "ImagePath"
+  ${If} ${Errors}
+    Return
+  ${EndIf}
+
+  DetailPrint "Stopping the pGina service..."
+  # exit code 0 only if the service was running and is stopped now
+  nsExec::Exec '"$SYSDIR\net.exe" stop pGina /y'
+  Pop $0
+  ${If} $0 == 0
+    StrCpy $ServiceStopped 1
+  ${EndIf}
+
+  # The process may need a moment to release its files.
+  StrCpy $2 0
+  ${DoWhile} $2 < 60
+    ${IfNot} ${FileExists} "$INSTDIR\pGina.Service.ServiceHost.exe"
+      Return
+    ${EndIf}
+    ClearErrors
+    FileOpen $1 "$INSTDIR\pGina.Service.ServiceHost.exe" a
+    ${IfNot} ${Errors}
+      FileClose $1
+      Return
+    ${EndIf}
+    Sleep 500
+    IntOp $2 $2 + 1
+  ${Loop}
+
+  MessageBox MB_OK|MB_ICONSTOP "The pGina service in $INSTDIR is still running and could not be stopped. Stop it and run this setup again." /SD IDOK
+  SetErrorLevel 4
+  Abort "The pGina service could not be stopped."
+FunctionEnd
+
 #############################################
 # Sections                                  #
 #############################################
@@ -133,6 +174,7 @@ FunctionEnd
 Section "pGina Plus" InstallpGina 
   SectionIn RO ; Make this option read-only
 
+  Call StopRunningService
   SetOutPath $INSTDIR
   File "..\..\pGina\src\bin\*.exe"
   File "..\..\pGina\src\bin\*.dll"
@@ -195,6 +237,11 @@ Section ; Run installer script
       StrCpy $0 1
     ${EndIf}
     ${If} $0 != 0
+      # don't leave an upgraded installation without its service
+      ${If} $ServiceStopped == 1
+        nsExec::Exec '"$SYSDIR\net.exe" start pGina'
+        Pop $1
+      ${EndIf}
       MessageBox MB_OK|MB_ICONSTOP "The configuration file $ConfigFile could not be applied (error $0). See $INSTDIR\log for details." /SD IDOK
       SetErrorLevel $0
       Abort "The configuration file could not be applied (error $0)."

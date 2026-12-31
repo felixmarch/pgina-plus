@@ -40,6 +40,10 @@ pGina Plus 1.1.0 (unreleased)
  - Tests/SSHAuthTest.ps1 covers the new SSHAuth options against the OpenSSH
    server of Windows.
  - Regression tests and the installer smoke test cover the new features.
+ - Fixed: upgrading over a running pGina service left the files in use by the
+   service at the old version, and a silent install still reported success.
+   The installer now stops the service before it copies files (bug from
+   pGina 3.x).
  - The GitHub tag build writes the release notes from CHANGELOG.md and the
    installer SHA-256.
 

@@ -224,13 +224,20 @@ namespace pGina.Plugin.Common
                         panel.Controls.Add(new Label { Text = o.Help, AutoSize = true, MaximumSize = new Size(width - 18, 0), ForeColor = SystemColors.GrayText, Margin = new Padding(o.Kind == Kind.Bool ? 20 : 3, 0, 3, 2) });
                 }
 
-                foreach (Option o in m_options.Where(x => x.DependsOn != null))
+                // an option may depend on an option that depends on another one
+                EventHandler update = delegate
                 {
-                    CheckBox master = (CheckBox)controls[o.DependsOn];
-                    Control slave = controls[o.Name];
-                    slave.Enabled = master.Checked;
-                    master.CheckedChanged += delegate { slave.Enabled = master.Checked; };
-                }
+                    foreach (Option o in m_options.Where(x => x.DependsOn != null))
+                    {
+                        bool enabled = true;
+                        for (Option d = o; d != null && d.DependsOn != null; d = m_options.First(x => x.Name == d.DependsOn))
+                            enabled &= ((CheckBox)controls[d.DependsOn]).Checked;
+                        controls[o.Name].Enabled = enabled;
+                    }
+                };
+                update(null, EventArgs.Empty);
+                foreach (string master in m_options.Where(x => x.DependsOn != null).Select(x => x.DependsOn).Distinct())
+                    ((CheckBox)controls[master]).CheckedChanged += update;
 
                 Button ok = new Button { Text = "OK", AutoSize = true };
                 Button cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };

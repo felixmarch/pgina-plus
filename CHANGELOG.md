@@ -26,7 +26,10 @@ pGina Plus 1.1.0 (unreleased)
  - LDAP: nested Active Directory groups, password change with RFC 3062,
    escaping of user names, clearer messages for Active Directory errors.
  - MySQL and MySQL Logger: current connector (MySqlConnector 2.6.2) for MySQL 8
-   and later, with optional certificate verification.
+   and later, with optional certificate verification. The revocation check can
+   be skipped for private CAs, and the log explains why a connection failed.
+ - MySQL: with the current connector, table names are quoted, so the default
+   group table "groups" works on MySQL 8, where it is a reserved word.
  - MySQL: bcrypt and PBKDF2 password hashes.
  - MySQL Logger: open sessions can be marked with NULL instead of a zero date,
    which MySQL 5.7 and later reject by default.

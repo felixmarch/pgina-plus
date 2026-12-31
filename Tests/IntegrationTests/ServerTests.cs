@@ -133,23 +133,9 @@ namespace pGina.IntegrationTests
 
         private static Settings MySqlSettings()
         {
-            // "groups", the default name, is a reserved word in MySQL 8
+            // keeps "groups", the default table name, which is a reserved word in MySQL 8
             return PGina.Of(Plugin.MySql).Set("Host", Host).Set("Port", 3306).Set("User", "pgina").Secret("Password", m_pw)
-                .Set("Database", "account_db").Set("GroupTableName", "account_groups").Set("UseModernConnector", true);
-        }
-
-        private static string MySqlCertificateError()
-        {
-            try
-            {
-                string lib = Path.Combine(PGina.InstallDir, @"lib\mysql\MySqlConnector.dll");
-                Type type = System.Reflection.Assembly.LoadFrom(lib).GetType("MySqlConnector.MySqlConnection", true);
-                string cs = "Server=" + Host + ";User ID=pgina;Password=" + m_pw + ";Database=account_db;SslMode=VerifyFull;Pooling=false";
-                using (IDisposable c = (IDisposable)Activator.CreateInstance(type, cs))
-                    type.GetMethod("Open").Invoke(c, null);
-                return "the connector itself accepts the certificate";
-            }
-            catch (Exception e) { return e.ToString(); }
+                .Set("Database", "account_db").Set("UseModernConnector", true);
         }
 
         private static void MySql(TestRunner t)
@@ -185,12 +171,21 @@ namespace pGina.IntegrationTests
                 Chain(Plugin.MySql);
                 r.Accepted("TLS required", "pgtsha256", m_pw);
                 s.Set("VerifyServerCertificate", true);
+                s.Set("SkipRevocationCheck", true);
+                long mark = PGina.LogMark();
                 r.Rejected("untrusted certificate", "pgtsha256", m_pw);
+                r.Check("reason for the rejection logged", PGina.Logged(mark, "The server certificate was rejected"));
                 Machine.TrustRoot(Ca, true);
-                // the plugin doesn't log why a certificate was rejected
-                if (!r.Accepted("trusted certificate", "pgtsha256", m_pw).Success) r.Info(MySqlCertificateError());
+                s.Set("SkipRevocationCheck", false);
+                mark = PGina.LogMark();
+                r.Rejected("certificate without revocation information", "pgtsha256", m_pw);
+                r.Check("hint to skip the revocation check logged", PGina.Logged(mark, "(SkipRevocationCheck)"));
+                s.Set("SkipRevocationCheck", true);
+                r.Accepted("trusted certificate without revocation check", "pgtsha256", m_pw);
                 s.Set("Host", OtherHost);
+                mark = PGina.LogMark();
                 r.Rejected("certificate for another host name", "pgtsha256", m_pw);
+                r.Check("wrong host name logged", PGina.Logged(mark, "issued for another host name"));
 
                 s.Set("Host", Host).Set("VerifyServerCertificate", false).Set("UseSsl", false).Set("Port", 3307);
                 r.Rejected("no TLS and no public key retrieval", "pgtsha256", m_pw);

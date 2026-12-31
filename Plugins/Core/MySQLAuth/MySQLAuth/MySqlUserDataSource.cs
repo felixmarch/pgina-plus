@@ -53,7 +53,7 @@ namespace pGina.Plugin.MySQLAuth
             string passwdCol = Settings.Store.PasswordColumn;
 
             string query = string.Format("SELECT {1}, {2}, {3} " +
-                "FROM {0} WHERE {1}=@user", tableName, unameCol, hashMethodCol, passwdCol);
+                "FROM {0} WHERE {1}=@user", m_conn.QuoteTable(tableName), unameCol, hashMethodCol, passwdCol);
             MySqlCommand cmd = new MySqlCommand(query, m_conn);
             cmd.Parameters.AddWithValue("@user", userName);
             MySqlDataReader rdr = cmd.ExecuteReader();
@@ -121,7 +121,7 @@ namespace pGina.Plugin.MySQLAuth
 
             // Get the user ID (the primary key for the user)
             string query = string.Format("SELECT {1}, {2} " +
-               "FROM {0} WHERE {1}=@user", userTableName, unameCol, userPK);
+               "FROM {0} WHERE {1}=@user", m_conn.QuoteTable(userTableName), unameCol, userPK);
             MySqlCommand cmd = new MySqlCommand(query, m_conn);
             cmd.Parameters.AddWithValue("@user", userName);
             MySqlDataReader rdr = cmd.ExecuteReader();
@@ -148,7 +148,7 @@ namespace pGina.Plugin.MySQLAuth
 
             query = string.Format("SELECT {0}.{5} FROM {0},{1} " +
                 "WHERE {0}.{4} = {1}.{3} AND {1}.{2} = @user_id",
-                groupTableName, userGroupTableName, userFKCol, groupFKCol, groupPKCol, groupNameCol);
+                m_conn.QuoteTable(groupTableName), m_conn.QuoteTable(userGroupTableName), userFKCol, groupFKCol, groupPKCol, groupNameCol);
             cmd = new MySqlCommand(query, m_conn);
             cmd.Parameters.AddWithValue("@user_id", user_id);
             try

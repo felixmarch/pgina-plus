@@ -43,11 +43,13 @@ the connector options, because the service keeps its database connection open.
 ### Current MySQL connector
 
 **Use the current MySQL connector** (`UseModernConnector`), **Require TLS and
-verify the server certificate** (`VerifyServerCertificate`) and **Allow retrieval
+verify the server certificate** (`VerifyServerCertificate`), **Don't check whether
+the certificate was revoked** (`SkipRevocationCheck`) and **Allow retrieval
 of the server's public key without TLS** (`AllowPublicKeyRetrieval`) work as in
-the [MySQL plugin](mysql-auth.md#current-mysql-connector). They are configured
-separately for each plugin. The logger has no SSL option of its own; use the
-certificate verification to require an encrypted connection.
+the [MySQL plugin](mysql-auth.md#current-mysql-connector), except that the logger
+doesn't quote table names. They are configured separately for each plugin. The
+logger has no SSL option of its own; use the certificate verification to require
+an encrypted connection.
 
 ### NULL for open sessions
 

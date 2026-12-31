@@ -276,6 +276,15 @@ namespace pGina.RegressionTests
             CheckRefused(t, MyAuth, "classic");
             t.Check("access denied is no outage", !R.Call<bool>(compat, "IsUnavailable", R.New(exType, "Access denied", 1045, null)), "");
             t.Check("certificate error is no outage", !R.Call<bool>(compat, "IsUnavailable", R.New(exType, "x", 1042, new System.Security.Authentication.AuthenticationException("bad"))), "");
+            t.Equal("classic: table name unchanged", "groups", R.Call<string>(lc, "QuoteTable", "groups"));
+            Func<string, string> quote = n => R.Call<string>(compat, "QuoteTable", n, true);
+            t.Equal("table name quoted", "`groups`", quote("groups"));
+            t.Equal("qualified table name quoted", "`db`.`groups`", quote("db.groups"));
+            foreach (string n in new[] { "`groups`", "groups g", "(SELECT 1) x", "a.b.c", "", "1abc" })
+                t.Equal("other table text unchanged: " + n, n, quote(n));
+            var unknown = System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.RevocationStatusUnknown;
+            t.Check("hint if only revocation is unknown", R.Call<bool>(compat, "OnlyRevocationUnknown", unknown | System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.OfflineRevocation), "");
+            t.Check("no hint for an untrusted certificate", !R.Call<bool>(compat, "OnlyRevocationUnknown", unknown | System.Security.Cryptography.X509Certificates.X509ChainStatusFlags.UntrustedRoot), "");
             t.Check("current connector not in the plugin folder", !File.Exists(Path.Combine(Program.PluginBins[0], "MySqlConnector.dll")), "found");
 
             // hashes that need no library
@@ -328,11 +337,50 @@ namespace pGina.RegressionTests
                     t.Check(label + ": TLS required", ConnString(dll, 3306, true).IndexOf("Required", StringComparison.OrdinalIgnoreCase) >= 0, ConnString(dll, 3306, true));
                     R.Set(c, "VerifyCertificate", true);
                     t.Check(label + ": certificate verified", ConnString(dll, 3306, true).IndexOf("VerifyFull", StringComparison.OrdinalIgnoreCase) >= 0, "");
+                    t.Check(label + ": revocation checked by default", ConnString(dll, 3306, true).IndexOf("Revocation", StringComparison.OrdinalIgnoreCase) < 0, "");
+                    R.Set(c, "SkipRevocationCheck", true);
+                    string skipped = ConnString(dll, 3306, true);
+                    t.Check(label + ": revocation check skipped", skipped.Contains("Skip Certificate Revocation Check=True") && skipped.Contains("VerifyFull"), skipped);
                     R.Set(c, "VerifyCertificate", false);
-                    if (dll == MyAuth) CheckRefused(t, dll, label);
+                    t.Check(label + ": skipping needs verification", ConnString(dll, 3306, true).IndexOf("Revocation", StringComparison.OrdinalIgnoreCase) < 0, "");
+                    R.Set(c, "SkipRevocationCheck", false);
+                    if (dll == MyAuth) { CheckRefused(t, dll, label); CheckCertificateErrors(t, c); }
                     RunAgainstServer(t, dll, label);
                 }
-                finally { R.Set(c, "Modern", false); }
+                finally { R.Set(c, "Modern", false); R.Set(c, "VerifyCertificate", false); R.Set(c, "SkipRevocationCheck", false); }
+            }
+        }
+
+        static void CheckCertificateErrors(TestRunner t, Type compat)
+        {
+            Func<int, Exception> open = port => R.Throws(() => R.Call(R.New(R.Plugin(MyAuth, Ns + "MySqlConnection"), ConnString(MyAuth, port, false)), "Open"));
+            using (FakeMySqlServer server = new FakeMySqlServer())
+            {
+                R.Set(compat, "VerifyCertificate", true);
+                Exception e = open(server.Port);
+                t.Check("missing TLS explained", e != null && R.Get<string>(e, "Details").Contains("does not support SSL"), e == null ? "connected" : e.ToString());
+
+                server.Certificate = CoreFeatureTests.TestCertificate();
+                if (server.Certificate == null) { t.Info("certificate check skipped on this runtime"); return; }
+                foreach (bool skip in new[] { false, true })
+                {
+                    R.Set(compat, "SkipRevocationCheck", skip);
+                    e = open(server.Port);
+                    string label = skip ? "skipped revocation check" : "revocation check";
+                    t.Check(label + ": untrusted certificate refused", e != null, "connected");
+                    if (e == null) continue;
+                    string details = R.Get<string>(e, "Details");
+                    t.Check(label + ": reason given", details.StartsWith("The server certificate was rejected: ") && details.Contains("another host name") &&
+                        !details.Contains("failed the revocation check"), details);
+                    t.Check(label + ": no hint to skip revocation", !details.Contains("SkipRevocationCheck"), details);
+                    t.Check(label + ": reason in the log", e.ToString().StartsWith(details), "");
+                    t.Check(label + ": no outage", !R.Call<bool>(compat, "IsUnavailable", e), "");
+                }
+                R.Set(compat, "SkipRevocationCheck", false);
+                R.Set(compat, "VerifyCertificate", false);
+                object conn = R.New(R.Plugin(MyAuth, Ns + "MySqlConnection"), ConnString(MyAuth, server.Port, true));
+                t.Check("TLS without verification accepts the certificate", R.Throws(() => R.Call(conn, "Open")) == null, "");
+                R.Call(conn, "Close");
             }
         }
 

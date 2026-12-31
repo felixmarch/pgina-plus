@@ -430,6 +430,8 @@ namespace pGina.Core
                     Error("The current MySQL connector needs .NET Framework 4.6.2 or later.");
                 else if (m_in.InstallDir != null && !m_in.FileExists(Path.Combine(m_in.InstallDir, @"lib\mysql\MySqlConnector.dll")))
                     Error(@"The current MySQL connector is enabled, but its files are missing in lib\mysql of the pGina folder.");
+                if (Bool("VerifyServerCertificate", false) && Bool("SkipRevocationCheck", false))
+                    Note("The revocation check of the MySQL server certificate is skipped, so revoked certificates are accepted.");
             }
 
             private void CheckMySql()

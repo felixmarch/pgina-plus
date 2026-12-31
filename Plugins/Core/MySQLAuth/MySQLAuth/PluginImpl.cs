@@ -60,7 +60,9 @@ namespace pGina.Plugin.MySQLAuth
             {
                 if (MySqlCompat.IsUnavailable(ex))
                     ServerAvailability.ReportUnavailable(properties, PluginUuid);
-                if (ex.Number == 1042)
+                if (ex.Number == 1042 && ex.Explanation != null)
+                    m_logger.ErrorFormat("Unable to connect to host: {0} ({1})", Settings.Store.Host, ex.Explanation);
+                else if (ex.Number == 1042)
                     m_logger.ErrorFormat("Unable to connect to host: {0}", Settings.Store.Host);
                 else
                 {
@@ -169,7 +171,7 @@ namespace pGina.Plugin.MySQLAuth
                 bool preventLogon = Settings.Store.PreventLogonOnServerError;
                 if( preventLogon )
                 {
-                    m_logger.DebugFormat("Encountered MySQL server error, and preventing logon: {0}", e.Message);
+                    m_logger.DebugFormat("Encountered MySQL server error, and preventing logon: {0}", e.Details);
                     return new BooleanResult {
                         Success = false,
                         Message = string.Format("Preventing logon due to server error: {0}", e.Message)
@@ -177,7 +179,7 @@ namespace pGina.Plugin.MySQLAuth
                 } 
                 else 
                 {
-                    m_logger.DebugFormat("Encoutered MySQL server error, but returning success anyway.  Error: {0}", e.Message);
+                    m_logger.DebugFormat("Encoutered MySQL server error, but returning success anyway.  Error: {0}", e.Details);
                     return new BooleanResult {
                         Success = true,
                         Message = string.Format("Encountered server error: {0}", e.Message)

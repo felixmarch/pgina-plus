@@ -138,7 +138,7 @@ namespace pGina.RegressionTests
             }
         }
 
-        static X509Certificate2 TestCertificate()
+        internal static X509Certificate2 TestCertificate()
         {
             Type reqType = typeof(System.Security.Cryptography.CngKey).Assembly.GetType("System.Security.Cryptography.X509Certificates.CertificateRequest");
             if (reqType == null) return null;
@@ -667,6 +667,7 @@ namespace pGina.RegressionTests
             i = With("MySql", 2, "UseModernConnector", "True");
             R.Set(i, "FrameworkRelease", 378389);
             Expect(t, "connector needs .NET 4.6.2", i, "4.6.2");
+            Expect(t, "skipped revocation check", With("MySql", 2, "UseModernConnector", "True", "VerifyServerCertificate", "True", "SkipRevocationCheck", "True"), "revocation check");
 
             List<string> sorted = Check(With("Ldap", 2, "LdapHost", new[] { "ldap.example.com" }, "DoSearch", "True"));
             t.Check("errors come first", sorted[0].StartsWith("[Error]"), sorted[0]);

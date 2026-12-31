@@ -218,7 +218,7 @@ stage are examined.
 | LDAP | No server; no encryption or certificate check; missing certificate file; SSL on port 389; empty passwords allowed; incomplete search; users allowed when the server is down |
 | RADIUS | Missing server or secret; short secret; Message-Authenticator not required |
 | SSHAuth | Host key not verified or incompletely configured; no authentication method left |
-| MySQL, MySQL Logger | Classic connector; missing connector files; unencrypted connection; default password; missing tables; zero dates for open sessions |
+| MySQL, MySQL Logger | Classic connector; missing connector files; unencrypted connection; skipped revocation check; default password; missing tables; zero dates for open sessions |
 | HttpAuth, Kerberos, Email, MultiEmail | Missing or unencrypted server |
 | Sample | Enabled for authentication (it accepts any password) |
 | Single User, Single User Switcher | No shared account or password; required plugin not enabled |

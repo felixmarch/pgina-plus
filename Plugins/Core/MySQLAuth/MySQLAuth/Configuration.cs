@@ -297,7 +297,7 @@ namespace pGina.Plugin.MySQLAuth
                 if (ex is MySqlException)
                 {
                     MySqlException mysqlEx = ex as MySqlException;
-                    infoDlg.AppendLine("MySQL ERROR: " + mysqlEx.Message);
+                    infoDlg.AppendLine("MySQL ERROR: " + mysqlEx.Details);
                 }
                 else
                 {
@@ -333,7 +333,7 @@ namespace pGina.Plugin.MySQLAuth
             {
                 // Get column names from DB
                 List<string> columnNamesFromDB = new List<string>();
-                string query = string.Format("DESCRIBE {0}", tableName);
+                string query = string.Format("DESCRIBE {0}", conn.QuoteTable(tableName));
                 MySqlCommand cmd = new MySqlCommand(query, conn);
                 MySqlDataReader rdr = cmd.ExecuteReader();
                 while (rdr.Read())
@@ -395,7 +395,7 @@ namespace pGina.Plugin.MySQLAuth
                             unameCol.Equals(pk, StringComparison.CurrentCultureIgnoreCase);
 
                         StringBuilder sql = new StringBuilder();
-                        sql.AppendFormat("CREATE TABLE {0} ( \r\n", tableName);
+                        sql.AppendFormat("CREATE TABLE {0} ( \r\n", conn.QuoteTable(tableName));
                         if (!pkIsUserName)
                             sql.AppendFormat(" {0} BIGINT auto_increment PRIMARY KEY, \r\n", pk);
                         sql.AppendFormat(" {0} VARCHAR(128) {1}, \r\n", unameCol, pkIsUserName ? "PRIMARY KEY" : "NOT NULL UNIQUE");
@@ -434,7 +434,7 @@ namespace pGina.Plugin.MySQLAuth
                             groupNameCol.Equals(pk, StringComparison.CurrentCultureIgnoreCase);
 
                         StringBuilder sql = new StringBuilder();
-                        sql.AppendFormat("CREATE TABLE {0} ( \r\n", tableName);
+                        sql.AppendFormat("CREATE TABLE {0} ( \r\n", conn.QuoteTable(tableName));
                         if (!pkIsGroupName)
                             sql.AppendFormat(" {0} BIGINT AUTO_INCREMENT PRIMARY KEY, \r\n", pk);
                         sql.AppendFormat(" {0} VARCHAR(128) {1} \r\n", groupNameCol, pkIsGroupName ? "PRIMARY KEY" : "NOT NULL UNIQUE");
@@ -478,7 +478,7 @@ namespace pGina.Plugin.MySQLAuth
                             unameCol.Equals(userPK, StringComparison.CurrentCultureIgnoreCase);
 
                         StringBuilder sql = new StringBuilder();
-                        sql.AppendFormat("CREATE TABLE {0} ( \r\n", tableName);
+                        sql.AppendFormat("CREATE TABLE {0} ( \r\n", conn.QuoteTable(tableName));
                         sql.AppendFormat(" {0} {1}, \r\n", groupFK, pkIsGroupName ? "VARCHAR(128)" : "BIGINT");
                         sql.AppendFormat(" {0} {1}, \r\n", userFK, pkIsUserName ? "VARCHAR(128)" : "BIGINT");
                         sql.AppendFormat(" PRIMARY KEY ({0}, {1}) \r\n", userFK, groupFK);
@@ -501,7 +501,7 @@ namespace pGina.Plugin.MySQLAuth
             }
             catch (MySqlException ex)
             {
-                infoDlg.AppendLine(String.Format("ERROR: {0}", ex.Message));
+                infoDlg.AppendLine(String.Format("ERROR: {0}", ex.Details));
             }
             finally
             {

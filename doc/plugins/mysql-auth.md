@@ -38,8 +38,10 @@ INSERT INTO users (user_name, hash_method, password)
 ## Groups
 
 Tables `groups` (`group_id`, `group_name`) and `usergroup` (`user_id`, `group_id`);
-all names are configurable. `groups` is a reserved word in MySQL 8.0.2 and later,
-so use another table name there (`GroupTableName`).
+all names are configurable. `groups` is a reserved word in MySQL 8.0.2 and later.
+The [current connector](#current-mysql-connector) quotes table names, so the
+default works with it. With the classic connector, use another table name there
+(`GroupTableName`).
 
 * **Authorization:** ordered rules *member of / not member of / always → allow /
   deny*, optionally only for users authenticated by MySQL (`AuthzRequireMySqlAuth`).
@@ -56,6 +58,7 @@ these options. All are off by default.
 |---|---|
 | Use the current MySQL connector (MySQL 8 and later, MariaDB) | `UseModernConnector` |
 | Require TLS and verify the server certificate | `VerifyServerCertificate` |
+| Don't check whether the certificate was revoked | `SkipRevocationCheck` |
 | Allow retrieval of the server's public key without TLS | `AllowPublicKeyRetrieval` |
 | Accept bcrypt and PBKDF2 password hashes | `AcceptModernHashes` |
 
@@ -72,6 +75,11 @@ later, MariaDB, the `caching_sha2_password` login method and TLS 1.2.
   the connection fails; the plugin doesn't fall back to the classic connector.
 * The test button in the plugin settings uses the selected connector before you
   save.
+* Plain table names such as `groups` or `db.groups` are quoted with backticks, so
+  reserved words work. Names that are already quoted and column names are used
+  as entered.
+* If a connection fails, the log and the test button show the reason, for
+  example why a certificate was rejected.
 
 Encryption with the current connector:
 
@@ -79,13 +87,17 @@ Encryption with the current connector:
 |---|---|
 | SSL off | TLS if the server offers it, without checking the certificate |
 | SSL on | TLS required, without checking the certificate |
-| **Require TLS and verify the server certificate** | TLS required. The certificate must be trusted by Windows and match the configured host name |
+| **Require TLS and verify the server certificate** | TLS required. The certificate must be trusted by Windows, match the configured host name and pass the revocation check |
 
 The certificate that MySQL generates for itself is self-signed, so verification
-needs a certificate from a CA that Windows trusts. The connector also checks
-whether the certificate was revoked. The certificate therefore needs a CRL
-distribution point or an OCSP address that this computer can reach; certificates
-of private CAs often have neither and are rejected.
+needs a certificate from a CA that Windows trusts. For the revocation check, the
+certificate needs a CRL distribution point or an OCSP address that this computer
+can reach. Certificates of private CAs often have neither and are rejected.
+
+**Don't check whether the certificate was revoked** turns off only the revocation
+check, for such private CAs. The certificate must still be trusted and match the
+host name, but a revoked certificate is accepted until it expires or its CA is
+removed. The option has no effect unless certificate verification is on.
 
 **Allow retrieval of the server's public key without TLS** is only needed for
 `caching_sha2_password` accounts on servers that offer no TLS. An attacker on the

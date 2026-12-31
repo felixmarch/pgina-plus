@@ -62,30 +62,11 @@ basicConstraints=CA:FALSE
 keyUsage=critical,digitalSignature,keyEncipherment
 extendedKeyUsage=serverAuth
 subjectAltName=DNS:server.pgina.test,DNS:dc.ad.pgina.test
-crlDistributionPoints=URI:http://server.pgina.test:8080/ca.crl
 EOF
+    # no CRL distribution point, like many certificates of private CAs
     openssl x509 -req -in "$d/server.csr" -CA "$d/ca.pem" -CAkey "$d/ca.key" -CAcreateserial -days 30 \
         -extfile "$d/ext" -out "$d/server.pem" 2> /dev/null
     chmod 644 "$d/server.key"
-
-    # The MySQL connector checks whether the certificate was revoked.
-    mkdir -p "$d/www"
-    touch "$d/index.txt"
-    echo 01 > "$d/crlnumber"
-    cat > "$d/ca.cnf" <<EOF
-[ca]
-default_ca = test
-[test]
-database = $d/index.txt
-crlnumber = $d/crlnumber
-default_md = sha256
-default_crl_days = 30
-EOF
-    openssl ca -config "$d/ca.cnf" -gencrl -keyfile "$d/ca.key" -cert "$d/ca.pem" -out "$d/ca.crl.pem" 2> "$LOGS/ca.log" ||
-        { cat "$LOGS/ca.log" >&2; return 1; }
-    openssl crl -in "$d/ca.crl.pem" -outform DER -out "$d/www/ca.crl"
-    setsid python3 -m http.server 8080 --directory "$d/www" < /dev/null > "$LOGS/crl.log" 2>&1 &
-    wait_port 8080
 }
 
 # ---------------------------------------------------------------- MySQL
@@ -148,9 +129,9 @@ CREATE USER 'pgina'@'%' IDENTIFIED WITH caching_sha2_password BY '$PW';
 GRANT ALL ON account_db.* TO 'pgina'@'%';
 USE account_db;
 CREATE TABLE users (user_id INT PRIMARY KEY, user_name VARCHAR(128) NOT NULL UNIQUE, hash_method VARCHAR(16) NOT NULL, password TEXT NOT NULL);
-CREATE TABLE account_groups (group_id INT PRIMARY KEY, group_name VARCHAR(128));
+CREATE TABLE \`groups\` (group_id INT PRIMARY KEY, group_name VARCHAR(128));
 CREATE TABLE usergroup (user_id INT, group_id INT);
-INSERT INTO account_groups VALUES (1, 'staff'), (2, 'other');
+INSERT INTO \`groups\` VALUES (1, 'staff'), (2, 'other');
 $hashes
 CREATE TABLE pGinaLog (TimeStamp DATETIME, Host TINYTEXT, Ip VARCHAR(15), Machine TINYTEXT, Message TEXT);
 CREATE TABLE sessions (dbid BIGINT NOT NULL AUTO_INCREMENT, loginstamp DATETIME NOT NULL,
@@ -393,7 +374,7 @@ case $cmd in
 setup)
     PW=$1 OUT=$2; shift 2
     echo "$PW" > "$BASE/pw"
-    apt_install openssl iproute2 procps python3
+    apt_install openssl iproute2 procps
     setup_certs
     cp "$BASE/certs/ca.pem" "$BASE/certs/server.pem" "$OUT/"
     for s in "$@"; do

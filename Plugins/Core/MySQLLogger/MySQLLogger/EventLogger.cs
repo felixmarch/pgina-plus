@@ -148,7 +148,7 @@ namespace pGina.Plugin.MySqlLogger
             }
             catch (MySqlException ex)
             {
-                return String.Format("Connection failed: {0}", ex.Message);
+                return String.Format("Connection failed: {0}", ex.Details);
             }
         }
 
@@ -180,7 +180,7 @@ namespace pGina.Plugin.MySqlLogger
             }
             catch (MySqlException ex)
             {
-                return String.Format("Error: {0}", ex.Message);
+                return String.Format("Error: {0}", ex.Details);
             }
         }
 

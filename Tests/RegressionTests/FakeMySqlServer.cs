@@ -18,6 +18,7 @@ namespace pGina.RegressionTests
         public readonly List<string> Queries = new List<string>();
         public string[] Row = { "alice", "value" };
         public int Port;
+        public System.Security.Cryptography.X509Certificates.X509Certificate2 Certificate;  // offers TLS if set
 
         public FakeMySqlServer()
         {
@@ -53,6 +54,7 @@ namespace pGina.RegressionTests
             w.Write(1);
             w.Write(Encoding.ASCII.GetBytes("abcdefgh\0"));
             uint caps = 0x0001 | 0x0004 | 0x0008 | 0x0200 | 0x2000 | 0x8000 | 0x80000; // long password, long flag, connect db, 41, transactions, secure, plugin auth
+            if (Certificate != null) caps |= 0x0800;
             w.Write((ushort)(caps & 0xffff));
             w.Write((byte)45);
             w.Write((ushort)2);
@@ -62,7 +64,14 @@ namespace pGina.RegressionTests
             w.Write(Encoding.ASCII.GetBytes("ijklmnopqrst\0"));
             w.Write(Encoding.ASCII.GetBytes("mysql_native_password\0"));
             x.Send(g.ToArray());
-            x.Receive();
+            byte[] hello = x.Receive();
+            if (Certificate != null && hello != null && hello.Length == 32)
+            {
+                var tls = new System.Net.Security.SslStream(s);
+                tls.AuthenticateAsServer(Certificate, false, (System.Security.Authentication.SslProtocols)3072, false);
+                x = new Session(tls) { Seq = x.Seq };
+                x.Receive();
+            }
             x.Ok(0);
 
             while (true)

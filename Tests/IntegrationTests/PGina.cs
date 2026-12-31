@@ -152,7 +152,7 @@ namespace pGina.IntegrationTests
             "ProtectExistingAccounts", "ProtectedAccounts", "AllowedExistingAccounts", "KeepUnchangedPassword",
             "SecureRandomPasswords", "ManagedAccounts", "WarnBeforeLogoff", "WarningMinutes", "WarningTitle", "WarningMessage",
             "MessageAuthenticator", "GroupMapping", "GroupMappingRules", "NestedAdGroups", "UsePasswordModifyOperation",
-            "EscapeUsernames", "DetailedAdErrors", "UseModernConnector", "VerifyServerCertificate", "AllowPublicKeyRetrieval",
+            "EscapeUsernames", "DetailedAdErrors", "UseModernConnector", "VerifyServerCertificate", "SkipRevocationCheck", "AllowPublicKeyRetrieval",
             "AcceptModernHashes", "UseNullForOpenSessions"
         };
 

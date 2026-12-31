@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  pGina Plus integration tests: a console program that installs pGina Plus on a
+  disposable computer and logs on through the installed service.  It has no
+  project or NuGet references and speaks the pipe protocol of the service
+  itself, so it also works with an older installed version.
+  See doc\development\README.md ("Integration tests").
+-->
+<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{8E2D6B41-3C7A-4F95-B0D8-61A4E9C27F50}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>pGina.IntegrationTests</RootNamespace>
+    <AssemblyName>pGina.IntegrationTests</AssemblyName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <OutputPath>..\bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.ServiceProcess" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="TestRunner.cs" />
+    <Compile Include="PipeClient.cs" />
+    <Compile Include="Machine.cs" />
+    <Compile Include="PGina.cs" />
+    <Compile Include="TestServers.cs" />
+    <Compile Include="ServiceHost.cs" />
+    <Compile Include="ServiceTests.cs" />
+    <Compile Include="Linux.cs" />
+    <Compile Include="ServerTests.cs" />
+    <Compile Include="RemoteDesktopTests.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

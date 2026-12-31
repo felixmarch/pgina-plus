@@ -29,6 +29,8 @@
     <SSHAuthNativeProject Include="Plugins\Contrib\SSHAuth\SSHAuthNative\SSHAuthNative.vcxproj" />
     <!-- Regression tests, see doc\development\README.md ("Tests") -->
     <TestProject Include="Tests\RegressionTests\RegressionTests.csproj" />
+    <!-- Integration tests, see doc\development\README.md ("Integration tests") -->
+    <TestProject Include="Tests\IntegrationTests\IntegrationTests.csproj" />
     <OutputDirectories Include="Plugins\bin;Plugins\Core\bin;Plugins\Contrib\bin;pGina\src\bin;pGina\src\build;Tests\bin" />
   </ItemGroup>
 

@@ -38,7 +38,8 @@ INSERT INTO users (user_name, hash_method, password)
 ## Groups
 
 Tables `groups` (`group_id`, `group_name`) and `usergroup` (`user_id`, `group_id`);
-all names are configurable.
+all names are configurable. `groups` is a reserved word in MySQL 8.0.2 and later,
+so use another table name there (`GroupTableName`).
 
 * **Authorization:** ordered rules *member of / not member of / always → allow /
   deny*, optionally only for users authenticated by MySQL (`AuthzRequireMySqlAuth`).
@@ -81,7 +82,10 @@ Encryption with the current connector:
 | **Require TLS and verify the server certificate** | TLS required. The certificate must be trusted by Windows and match the configured host name |
 
 The certificate that MySQL generates for itself is self-signed, so verification
-needs a certificate from a CA that Windows trusts.
+needs a certificate from a CA that Windows trusts. The connector also checks
+whether the certificate was revoked. The certificate therefore needs a CRL
+distribution point or an OCSP address that this computer can reach; certificates
+of private CAs often have neither and are rejected.
 
 **Allow retrieval of the server's public key without TLS** is only needed for
 `caching_sha2_password` accounts on servers that offer no TLS. An attacker on the

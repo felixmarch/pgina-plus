@@ -30,7 +30,7 @@
 | `Plugins/lib/mysql-modern` | Prebuilt libraries for the optional MySQL features, installed to `lib\mysql` and loaded at runtime |
 | `Plugins/SDK` | Reference assemblies for plugins (refreshed by every core build) |
 | `Installer/nsis` | NSIS installer |
-| `Tests` | Regression tests and the installer smoke test, see [Tests](#tests) |
+| `Tests` | Regression tests, the installer smoke test and the integration tests, see [Tests](#tests) |
 | `doc` | This documentation |
 
 ## Build
@@ -57,6 +57,7 @@ msbuild pGinaBuild.msbuild.xml /t:Installer
 | `BuildLibssh2` | downloads the pinned libssh2 source once, checks its SHA-256 and builds it with the Windows crypto backend (no OpenSSL), see [SSHAuth](../plugins/sshauth.md#native-library) |
 | `Installer` | `BuildAll`, copies `vc_redist.x86.exe`/`vc_redist.x64.exe` from Visual Studio and runs NSIS → `Installer\nsis\pGinaPlus-<version>-setup.exe` |
 | `Test` | `BuildAll`, builds and runs the regression tests (`TestsinpGina.RegressionTests.exe`), see [Tests](#tests) |
+| `BuildTests` | Builds the regression tests and the [integration tests](#integration-tests) to `Tests\bin` |
 | `Clean` | removes all outputs |
 
 Options: `/p:MakeNsis=<path to makensis.exe>` (default `C:\Program Files (x86)\NSIS\makensis.exe`),
@@ -101,7 +102,8 @@ Making a release (maintainers):
 2. Commit, then tag and push: `git tag v1.0.3` and `git push origin master v1.0.3`.
    The build fails if the tag doesn't match `VERSION` in `pGinaInstaller.nsi`.
 3. When the workflow has finished, review the draft release on GitHub and
-   publish it. The tag build fills the notes from the matching `CHANGELOG.md`
+   publish it. The installer is attached only if all tests, including the
+   [integration tests](#integration-tests), passed. The tag build fills the notes from the matching `CHANGELOG.md`
    section and the installer SHA-256. If the tag is rebuilt, the installer is
    replaced and the notes are updated with the new checksum.
 
@@ -136,7 +138,7 @@ folder, as `Plugins/Common/MySqlCompat.cs` does.
 
 ## Tests
 
-The [GitHub workflow](#building-on-github) runs two kinds of tests after every
+The [GitHub workflow](#building-on-github) runs the tests below after every
 build; a failing test fails the pull request or the release.
 
 **Regression tests** (`Tests/RegressionTests`, a console program without NuGet
@@ -200,14 +202,70 @@ The test creates and removes the local user `pgina-ssh-test`, and temporarily
 changes `C:\ProgramData\ssh\sshd_config`. If `sshd` was already running, it is
 left running. Windows OpenSSH advertises keyboard-interactive but does not send
 a prompt, so a keyboard-interactive-only logon cannot succeed against that
-server. Test keyboard-interactive against an SSH server that implements it.
+server. The [integration tests](#integration-tests) cover it with OpenSSH on Linux.
 
-Not covered: a real interactive logon, unlock or password-change tile (the
-GitHub-hosted runner has no logon screen) and plugins against production LDAP,
-MySQL, RADIUS or mail servers. The same goes for the parts of the 1.1.0 features
-that need those servers or a real session: offline logon end to end, changes to
-local accounts, the Session Limit message box, and writing audit events. Test
-those in a VM.
+### Integration tests
+
+`Tests/IntegrationTests` is a console program that installs pGina Plus and logs
+on through the installed service. It sends the same requests to the service as
+the logon screen does, and checks that Windows accepts the account and password
+that the service returns.
+
+> **Run these tests only on a disposable computer.** They install and uninstall
+> pGina Plus, create local accounts, and change the `hosts` file, the trusted root
+> certificates or the Remote Desktop settings.
+
+| Suite | Checks |
+|---|---|
+| `service` | Logons with local and external accounts (a local HttpAuth server); audit events; offline logon, expiry and removal of cached credentials; account protection; unchanged and scrambled passwords; password changes; upgrade from a previous release; install with `/CONFIG=` and protected secrets |
+| `servers --only mysql` | MySQL 8 with the current connector, all hash types, TLS and certificate checks, public key retrieval, groups, offline logon, MySQL Logger |
+| `servers --only ldap` | OpenLDAP: bind and search, escaping, LDAPS, StartTLS, certificate checks, groups, attributes, offline logon, password changes including RFC 3062 |
+| `servers --only radius` | FreeRADIUS: Message-Authenticator, group mapping, offline logon, accounting |
+| `servers --only ssh` | OpenSSH on Linux: password, UTF-8, host keys, offline logon, keyboard-interactive with one and two prompts |
+| `servers --only ad` | Samba Active Directory domain controller: bind with DN and user principal name, clearer error messages, nested groups, offline logon, password change |
+| `rdp` | A real Windows session: a Remote Desktop client (FreeRDP in WSL) connects to the same computer without Network Level Authentication, the credential provider passes the credentials to the service, and Windows opens the session. Then the Session Limit warning must appear on the desktop and the session must be logged off |
+
+The GitHub workflow runs the suites in parallel on separate runners; `ldap`,
+`radius` and `ssh` share one. The logs of pGina Plus and of the servers (and
+screenshots of the `rdp` suite) are attached to the run as
+`integration-logs-<suite>`.
+
+To run a suite on a disposable VM, build it with
+`msbuild pGinaBuild.msbuild.xml /t:BuildTests` and start it from the repository in
+an elevated prompt:
+
+```
+Tests\bin\pGina.IntegrationTests.exe service --installer C:\pGinaPlus-1.1.0-setup.exe --previous C:\pGinaPlus-1.0.3-setup.exe --force
+Tests\bin\pGina.IntegrationTests.exe servers --only ldap,radius --installer C:\pGinaPlus-1.1.0-setup.exe --force
+```
+
+| Option | Meaning |
+|---|---|
+| `--installer <file>` | Installer to test. Default: the newest one in `Installer\nsis` |
+| `--previous <file>` | Older installer for the upgrade test (`service`). Without it the upgrade test is skipped |
+| `--only <servers>` | Comma separated servers (`servers`). Default: all |
+| `--output <folder>` | Folder for the logs. Default: `%TEMP%\pgina-it-output` |
+| `--force` | Required outside GitHub Actions |
+
+* pGina must not be installed on the computer. The tests remove their
+  installation and their accounts (names starting with `pgt`) at the end.
+* The `servers` suite runs the servers in the WSL distribution `Ubuntu-24.04`
+  (`Tests/IntegrationTests/servers.sh`), and the `rdp` suite runs its Remote
+  Desktop client there. The tests install the distribution if it is missing and
+  keep it afterwards. WSL 2 must work on the VM, which needs nested
+  virtualization.
+* The passwords of the test accounts are generated for every run.
+* A section that hangs is stopped after a time limit, and the logs are saved.
+* For the MySQL Logger and RADIUS accounting, the tests run the service code in a
+  process of their own and send it the logon and logoff events.
+* The upgrade test in the workflow starts from the release set in
+  `PREVIOUS_VERSION` and `PREVIOUS_SHA256` in `.github/workflows/build.yml`.
+
+### Not covered
+
+Typing into the logon screen, the unlock and password change tiles, UAC prompts,
+a Windows Server domain controller, Kerberos and mail servers, and the
+configuration tool's user interface. Test those in a VM.
 
 ## Debugging
 

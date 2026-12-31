@@ -44,6 +44,10 @@ pGina Plus 1.1.0 (unreleased)
    service at the old version, and a silent install still reported success.
    The installer now stops the service before it copies files (bug from
    pGina 3.x).
+ - Integration tests (Tests/IntegrationTests) run by the GitHub workflow: logons
+   through the installed service, upgrade from 1.0.3, real MySQL, OpenLDAP,
+   FreeRADIUS, OpenSSH and Samba AD servers, and a Windows session opened over
+   Remote Desktop.
  - The GitHub tag build writes the release notes from CHANGELOG.md and the
    installer SHA-256.
 

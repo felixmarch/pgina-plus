@@ -3,7 +3,8 @@
 #
 # * Every push to master, every pull request and manual runs ("Run workflow"):
 #   the installer is uploaded as a workflow artifact (Actions tab -> run -> Artifacts),
-#   and the regression tests and the installer smoke test run (see Tests\).
+#   and the regression tests, the installer smoke test and the integration tests
+#   run (see Tests\).
 # * Pushing a tag v<version> (e.g. v1.0.1): additionally attaches the installer to the
 #   GitHub release of that tag. If the release doesn't exist yet, a draft release is
 #   created, to be reviewed and published by a maintainer. The notes come from
@@ -107,6 +108,13 @@ jobs:
             Installer/nsis/pGinaPlus-*-setup.exe.sha256
           if-no-files-found: error
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: integration-tests
+          path: Tests/bin/pGina.IntegrationTests.exe
+          retention-days: 7
+          if-no-files-found: error
+
       # Silent install on this (disposable) runner, check service, credential provider
       # and default settings, silent uninstall (Tests\InstallerSmokeTest.ps1).
       # Runs after the upload, so a failing installer can still be downloaded.
@@ -118,9 +126,79 @@ jobs:
           & .\Tests\InstallerSmokeTest.ps1 -Installer $setup
           if ($LASTEXITCODE -ne 0) { throw 'Installer smoke test failed' }
 
+  # Logons through the installed service, against real servers in WSL, and a real
+  # Windows session over Remote Desktop (Tests\IntegrationTests). Every suite gets
+  # its own disposable runner.
+  integration:
+    name: Integration tests (${{ matrix.name }})
+    needs: build
+    runs-on: windows-2025
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: service
+            args: service
+            upgrade: true
+          - name: mysql
+            args: servers --only mysql
+          - name: ldap-radius-ssh
+            args: servers --only ldap,radius,ssh
+          - name: ad
+            args: servers --only ad
+          - name: rdp
+            args: rdp
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: pGinaPlus-${{ needs.build.outputs.version }}-setup
+          path: dist
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: integration-tests
+          path: Tests/bin
+
+      # The released version that the upgrade test starts from
+      - name: Download the previous release
+        if: matrix.upgrade
+        shell: pwsh
+        env:
+          PREVIOUS_VERSION: '1.0.3'
+          PREVIOUS_SHA256: 49c6ff3e7c435c9e446b3516bdb9c47fea7a587a7c2feaf50140a4b89ad00ae4
+        run: |
+          $v = $env:PREVIOUS_VERSION
+          $file = Join-Path $env:RUNNER_TEMP "pGinaPlus-$v-setup.exe"
+          curl.exe -fsSL --retry 5 -o $file "https://github.com/felixmarch/pgina-plus/releases/download/v$v/pGinaPlus-$v-setup.exe"
+          if ($LASTEXITCODE -ne 0) { throw "Download of $v failed ($LASTEXITCODE)" }
+          $hash = (Get-FileHash $file -Algorithm SHA256).Hash
+          if ($hash -ne $env:PREVIOUS_SHA256) { throw "${file}: unexpected SHA-256 $hash" }
+          "PREVIOUS_INSTALLER=$file" >> $env:GITHUB_ENV
+
+      - name: Run the tests
+        shell: pwsh
+        run: |
+          $setup = (Get-Item dist\pGinaPlus-*-setup.exe).FullName
+          $arguments = @('${{ matrix.args }}' -split ' ') + @('--installer', $setup, '--output', "$env:RUNNER_TEMP\logs")
+          if ($env:PREVIOUS_INSTALLER) { $arguments += '--previous', $env:PREVIOUS_INSTALLER }
+          & Tests\bin\pGina.IntegrationTests.exe @arguments
+          if ($LASTEXITCODE -ne 0) { throw "Integration tests failed ($LASTEXITCODE)" }
+
+      - name: Upload logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-logs-${{ matrix.name }}
+          path: ${{ runner.temp }}/logs
+          retention-days: 14
+          if-no-files-found: ignore
+
   release:
     name: Attach to release
-    needs: build
+    needs: [build, integration]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:

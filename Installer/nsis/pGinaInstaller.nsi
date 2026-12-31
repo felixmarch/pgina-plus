@@ -21,8 +21,8 @@ Var ConfigPassFile
 Var ServiceStopped
 
 !define APPNAME "pGina Plus"
-!define VERSION "1.0.3"
-!define VERSION4 "1.0.3.0"  ; VIProductVersion needs 4 numbers
+!define VERSION "1.1.0"
+!define VERSION4 "1.1.0.0"  ; VIProductVersion needs 4 numbers
 
 RequestExecutionLevel admin  ; Require admin rights
 

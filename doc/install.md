@@ -11,7 +11,7 @@
 
 ## Install
 
-1. Log on as an administrator and run `pGinaPlus-1.0.3-setup.exe`.
+1. Log on as an administrator and run `pGinaPlus-1.1.0-setup.exe`.
 2. Choose the components:
    * **pGina Plus** (required): the service, the configuration tool, and the
      credential provider. (Windows XP/Vista and the GINA are not supported any more.)
@@ -77,7 +77,7 @@ The NSIS installer supports `/S` (silent) and `/D=<folder>` (installation folder
 must be the last option):
 
 ```
-pGinaPlus-1.0.3-setup.exe /S
+pGinaPlus-1.1.0-setup.exe /S
 ```
 
 **pGina Plus 1.0.1 and earlier (and pGina 3.x):** their installers set the

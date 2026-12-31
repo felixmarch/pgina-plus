@@ -1,4 +1,4 @@
-pGina Plus 1.1.0 (unreleased)
+pGina Plus 1.1.0 (2026/12/31)
 ---------------------------
  All new features are optional and disabled by default. Existing settings and
  plugins keep working (plugin API 3.2.4.1). See doc/core/security-maintenance.md.
@@ -36,8 +36,8 @@ pGina Plus 1.1.0 (unreleased)
  - Session Limit: configurable warnings before the logoff.
  - SSHAuth: opt-in host key verification (SHA256 fingerprint and/or OpenSSH
    known_hosts file), off by default.
- - SSHAuth: opt-in keyboard-interactive password prompts, and an option to
-   disable the password method, and an option to send the password only once.
+ - SSHAuth: opt-in keyboard-interactive password prompts, with options to
+   disable the password method and to send the password only once.
  - SSHAuth: opt-in UTF-8 user names and passwords. The default remains the
    Windows ANSI code page.
  - Tests/SSHAuthTest.ps1 covers the new SSHAuth options against the OpenSSH
